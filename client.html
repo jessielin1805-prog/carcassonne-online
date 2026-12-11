@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>卡卡頌線上對戰</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family: "PingFang TC","Microsoft JhengHei",system-ui,sans-serif; background:#2e4634; color:#f5f1e6; }
+  header { background:#24382a; padding:10px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  .wrap { max-width:1100px; margin:0 auto; padding:12px; }
+  .card { background:#3a5a42; border-radius:12px; padding:16px; margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+  input[type=text] { font-size:16px; padding:10px; border-radius:8px; border:1px solid #6b8a72; width:100%; margin:6px 0; background:#fff; color:#222; }
+  button { font-size:16px; padding:10px 18px; border:none; border-radius:8px; background:#e0a83c; color:#2b1d05; font-weight:700; cursor:pointer; margin:4px 4px 4px 0; }
+  button:active { transform:scale(.97); }
+  button.secondary { background:#7fae8c; color:#10251a; }
+  button.ghost { background:transparent; color:#f5f1e6; border:1px solid #9db8a5; }
+  button:disabled { opacity:.45; cursor:default; }
+  .code { font-size:42px; font-weight:800; letter-spacing:6px; text-align:center; margin:8px 0; }
+  .playerRow { display:flex; align-items:center; gap:8px; padding:8px; border-radius:8px; background:rgba(255,255,255,.07); margin:6px 0; flex-wrap:wrap; }
+  .dot { width:16px; height:16px; border-radius:50%; border:2px solid #fff; flex:none; }
+  .online { width:9px; height:9px; border-radius:50%; background:#57d977; display:inline-block; }
+  .offline { background:#888; }
+  .current { outline:2px solid #ffd75e; }
+  .scorebar { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { background:rgba(255,255,255,.09); border-radius:10px; padding:6px 10px; display:flex; align-items:center; gap:6px; font-size:14px; }
+  #boardWrap { position:relative; height:56vh; min-height:340px; background:#24402d; border-radius:12px; overflow:hidden; touch-action:none; }
+  #boardWorld { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .tile { position:absolute; width:76px; height:76px; }
+  .tile svg { width:100%; height:100%; display:block; }
+  .hl { position:absolute; width:76px; height:76px; border:3px solid #ffd75e; background:rgba(255,215,94,.28); border-radius:6px; cursor:pointer; z-index:5; }
+  .hl:hover { background:rgba(255,215,94,.5); }
+  .boardBtns { position:absolute; right:8px; top:8px; z-index:10; display:flex; flex-direction:column; gap:4px; }
+  .boardBtns button { padding:6px 10px; font-size:15px; margin:0; }
+  #log { max-height:130px; overflow-y:auto; font-size:13px; line-height:1.5; background:rgba(0,0,0,.2); border-radius:8px; padding:8px 10px; }
+  #chooser { position:fixed; left:50%; transform:translateX(-50%); bottom:14px; background:#fff; color:#222; border-radius:12px; padding:14px; box-shadow:0 6px 24px rgba(0,0,0,.45); z-index:50; max-width:92vw; text-align:center; }
+  #chooser button { margin:4px; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%); top:14px; background:#b33; color:#fff; padding:10px 16px; border-radius:8px; z-index:60; display:none; max-width:92vw; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:55; display:none; align-items:center; justify-content:center; }
+  .modal .box { background:#fff; color:#222; border-radius:12px; padding:20px; max-width:560px; max-height:85vh; overflow-y:auto; margin:12px; line-height:1.7; font-size:15px; }
+  .rowflex { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; }
+  #previewTile { width:96px; height:96px; border-radius:8px; overflow:hidden; flex:none; }
+  .small { font-size:13px; opacity:.85; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏰 卡卡頌線上對戰</h1>
+  <button class="ghost" id="rulesBtn">規則說明</button>
+  <span class="small" id="connInfo"></span>
+</header>
+<div id="toast"></div>
+
+<div class="wrap">
+  <!-- 首頁 -->
+  <section id="homeScreen">
+    <div class="card">
+      <h2>開始遊戲</h2>
+      <label>你的暱稱（最多 12 字）</label>
+      <input type="text" id="nickname" maxlength="12" placeholder="例如：小明">
+      <button id="createBtn">建立房間</button>
+      <hr style="border-color:#5c7a64">
+      <label>加入朋友的房間（輸入 5 碼房間代碼）</label>
+      <input type="text" id="joinCode" maxlength="5" placeholder="例如：AB3K7" style="text-transform:uppercase">
+      <button id="joinBtn" class="secondary">加入房間</button>
+      <p class="small">2–4 人連線對戰，也可以加入 AI 補位。把房間代碼傳給朋友，他們在這個網頁輸入代碼就能加入同一局。</p>
+    </div>
+  </section>
+
+  <!-- 大廳 -->
+  <section id="lobbyScreen" class="hidden">
+    <div class="card">
+      <h2>房間大廳</h2>
+      <div class="small" style="text-align:center">房間代碼（傳給朋友加入）</div>
+      <div class="code" id="roomCodeBig"></div>
+      <div style="text-align:center"><button id="copyBtn" class="secondary">複製房間代碼</button></div>
+      <div id="lobbyPlayers"></div>
+      <div id="hostControls" class="hidden">
+        <button id="addAiBtn">加入 AI 玩家</button>
+        <button id="startBtn">開始遊戲</button>
+        <span class="small">至少 2 位玩家（含 AI）才能開始</span>
+      </div>
+      <p id="waitHost" class="small hidden">等待房主開始遊戲…</p>
+      <button id="leaveBtn" class="ghost">離開房間</button>
+    </div>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="gameScreen" class="hidden">
+    <div class="card">
+      <div class="scorebar" id="scorebar"></div>
+      <div class="rowflex" style="margin-top:10px">
+        <div>
+          <div class="small" id="turnInfo"></div>
+          <div id="previewTile"></div>
+          <button id="rotateBtn" class="secondary">旋轉板塊 ⟳（R）</button>
+        </div>
+        <div style="flex:1; min-width:220px">
+          <div class="small">事件紀錄</div>
+          <div id="log"></div>
+        </div>
+      </div>
+    </div>
+    <div id="boardWrap">
+      <div id="boardWorld"></div>
+      <div class="boardBtns">
+        <button id="zoomIn">＋</button>
+        <button id="zoomOut">－</button>
+        <button id="recenter">置中</button>
+      </div>
+    </div>
+    <p class="small">操作：拖曳平移棋盤、按鈕縮放。輪到你時，金色格子是可以放的位置，點一下就能放置。</p>
+  </section>
+
+  <!-- 結束 -->
+  <section id="finishScreen" class="hidden">
+    <div class="card">
+      <h2>🏆 遊戲結束</h2>
+      <div id="ranking"></div>
+      <button id="rematchBtn" class="hidden">再來一局（回到大廳）</button>
+      <button id="homeBtn" class="ghost">回首頁</button>
+    </div>
+    <div class="card"><div class="small">事件紀錄</div><div id="logFinish"></div></div>
+  </section>
+</div>
+
+<div id="chooser" class="hidden"></div>
+
+<div class="modal" id="rulesModal">
+  <div class="box">
+    <h2>規則說明（簡化版）</h2>
+    <p>本遊戲為卡卡頌風格的拼板塊遊戲，共 <b>72 張板塊</b>（含 1 張起始板塊），一局約 30–40 分鐘。2–4 人，每人 7 個米寶。</p>
+    <p><b>放置板塊：</b>輪到你時會抽一張板塊，可旋轉後放到棋盤上，必須與既有板塊相鄰，且相接的邊地形要吻合（城市接城市、道路接道路、草原接草原）。若抽到的板塊無處可放，會自動棄牌重抽。</p>
+    <p><b>派米寶：</b>放好板塊後，你可以把一個米寶放到這張板塊的一個地形上宣稱它：城市＝騎士、道路＝盜賊、修道院＝修士。前提是該地形目前沒有任何人的米寶。</p>
+    <p><b>計分：</b>城市完成（所有開口都接上板塊）每張板塊 2 分；道路完成（兩端都終止）每張 1 分；修道院被周圍 8 格圍滿得 9 分。同一地形有多人米寶時，米寶最多的人得分，平手都得分。得分後米寶回到主人手上。</p>
+    <p><b>終局：</b>板塊抽完後，未完成城市每張 1 分、未完成道路每張 1 分、修道院 1 分＋周圍每張板塊 1 分。</p>
+    <p class="small">本版為簡化規則：不含農夫（草原計分）與盾牌加分。</p>
+    <button id="closeRules">知道了</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const COLORS = ['#d64541','#3b7dd8','#e6b800','#3aa655'];
+const TILE = 76;
+const DIRS = [{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
+const OPP = [2,3,0,1];
+const MID = [[50,-3],[103,50],[50,103],[-3,50]];
+let S = null; // server state
+let session = JSON.parse(localStorage.getItem('carc_session') || 'null');
+let localRot = 0, lastTileKey = '';
+let view = { ox: 0, oy: 0, scale: 1 };
+let pendingPlace = null;
+
+const $ = id => document.getElementById(id);
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3500); }
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('請求失敗 ' + res.status));
+  return data;
+}
+function saveSession() { localStorage.setItem('carc_session', JSON.stringify(session)); }
+function clearSession() { session = null; localStorage.removeItem('carc_session'); }
+
+// ---------- 地形邏輯（與伺服器相同，僅供顯示與高亮） ----------
+const key = (x,y) => x + ',' + y;
+function rotE(e,r){ return (e+r)%4; }
+function rotatedEdges(type, r){ const o=[null,null,null,null]; for(let i=0;i<4;i++) o[rotE(i,r)]=type.edges[i]; return o; }
+function rotatedSegs(type, r){ return type.segments.map(s=>({type:s.type, edges:s.edges.map(e=>rotE(e,r))})); }
+function boardMap(state){ const m=new Map(); for(const t of state.board) m.set(key(t.x,t.y), t); return m; }
+function placementLegal(bm, types, typeId, x, y, r){
+  if (bm.has(key(x,y))) return false;
+  const edges = rotatedEdges(types[typeId], r);
+  let adj = false;
+  for (let d=0;d<4;d++){
+    const n = bm.get(key(x+DIRS[d].dx, y+DIRS[d].dy));
+    if (!n) continue;
+    adj = true;
+    if (edges[d] !== rotatedEdges(types[n.type], n.rotation)[OPP[d]]) return false;
+  }
+  return adj;
+}
+function legalCells(state, r){
+  const bm = boardMap(state); const cells = new Set();
+  for (const t of state.board) for (let d=0;d<4;d++){
+    const cx=t.x+DIRS[d].dx, cy=t.y+DIRS[d].dy;
+    if (!bm.has(key(cx,cy)) && placementLegal(bm, state.tileTypes, state.currentTile, cx, cy, r)) cells.add(key(cx,cy));
+  }
+  return [...cells].map(k => { const [x,y]=k.split(',').map(Number); return {x,y}; });
+}
+function computeFeatures(bm, types){
+  const parent = new Map(); const segOf = new Map();
+  const find = a => { while(parent.get(a)!==a){ parent.set(a,parent.get(parent.get(a))); a=parent.get(a);} return a; };
+  const union = (a,b)=>{ a=find(a); b=find(b); if(a!==b) parent.set(a,b); };
+  for (const t of bm.values()){
+    const k = key(t.x,t.y);
+    rotatedSegs(types[t.type], t.rotation).forEach((s,i)=>{ parent.set(k+'|'+i, k+'|'+i); segOf.set(k+'|'+i,{type:s.type,edges:s.edges,k}); });
+  }
+  for (const t of bm.values()){
+    const k = key(t.x,t.y);
+    rotatedSegs(types[t.type], t.rotation).forEach((s,i)=>{
+      for (const d of s.edges){
+        const nk = key(t.x+DIRS[d].dx, t.y+DIRS[d].dy); const n = bm.get(nk); if(!n) continue;
+        rotatedSegs(types[n.type], n.rotation).forEach((ns,j)=>{ if(ns.type===s.type && ns.edges.includes(OPP[d])) union(k+'|'+i, nk+'|'+j); });
+      }
+    });
+  }
+  const groups = new Map();
+  for (const id of parent.keys()){ const r=find(id); if(!groups.has(r)) groups.set(r,[]); groups.get(r).push(id); }
+  const feats = [];
+  for (const ids of groups.values()){
+    const tiles=new Set(), nodes=[], meeples=[]; let complete=true;
+    for (const id of ids){
+      const info=segOf.get(id); tiles.add(info.k);
+      const seg=Number(id.split('|')[1]); nodes.push({k:info.k,seg});
+      const [tx,ty]=info.k.split(',').map(Number);
+      for (const d of info.edges) if(!bm.has(key(tx+DIRS[d].dx,ty+DIRS[d].dy))) complete=false;
+      for (const m of bm.get(info.k).meeples) if(m.seg===seg) meeples.push(m);
+    }
+    feats.push({kind:segOf.get(ids[0]).type, tiles, nodes, meeples, complete});
+  }
+  for (const t of bm.values()){
+    if (!types[t.type].monastery) continue;
+    let filled=0;
+    for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){ if(!dx&&!dy) continue; if(bm.has(key(t.x+dx,t.y+dy))) filled++; }
+    feats.push({kind:'monastery', tiles:new Set([key(t.x,t.y)]), nodes:[{k:key(t.x,t.y),seg:'monastery'}], meeples:t.meeples.filter(m=>m.seg==='monastery'), complete:filled===8, filled});
+  }
+  return feats;
+}
+
+// ---------- 板塊 SVG 繪製 ----------
+function pawnSVG(x, y, color, size){
+  const s = size/24;
+  return '<g transform="translate('+(x-12*s)+','+(y-12*s)+') scale('+s+')" fill="'+color+'" stroke="#fff" stroke-width="1.6">'
+    + '<circle cx="12" cy="6.5" r="4"/><path d="M12 10.5 C8.5 10.5 6 13.5 5.2 18 L4.4 21.5 L19.6 21.5 L18.8 18 C18 13.5 15.5 10.5 12 10.5 Z"/></g>';
+}
+function tileSVG(state, typeId, rotation, meeples){
+  const type = state.tileTypes[typeId];
+  const segs = rotatedSegs(type, rotation);
+  let s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+  s += '<rect x="0" y="0" width="100" height="100" fill="#93c572"/>';
+  s += '<circle cx="18" cy="20" r="7" fill="#7fb45e" opacity=".55"/><circle cx="82" cy="30" r="6" fill="#7fb45e" opacity=".5"/><circle cx="30" cy="82" r="7" fill="#7fb45e" opacity=".5"/><circle cx="75" cy="78" r="5" fill="#86bd66" opacity=".5"/>';
+  // 道路（先畫底層）
+  for (const seg of segs.filter(x=>x.type==='road')){
+    let d = '';
+    if (seg.edges.length === 2){
+      const a = MID[seg.edges[0]], b = MID[seg.edges[1]];
+      const straight = Math.abs(seg.edges[0]-seg.edges[1]) === 2;
+      d = 'M'+a[0]+','+a[1] + (straight ? ' L'+b[0]+','+b[1] : ' Q50,50 '+b[0]+','+b[1]);
+    } else if (seg.edges.length === 1){
+      const a = MID[seg.edges[0]];
+      d = 'M'+a[0]+','+a[1]+' L50,50';
+    }
+    if (d){
+      s += '<path d="'+d+'" fill="none" stroke="#b7a37c" stroke-width="19" stroke-linecap="round"/>';
+      s += '<path d="'+d+'" fill="none" stroke="#efe3c2" stroke-width="14" stroke-linecap="round"/>';
+      s += '<path d="'+d+'" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 4" opacity=".55"/>';
+    }
+    if (seg.edges.length === 1) s += '<circle cx="50" cy="50" r="9" fill="#efe3c2" stroke="#b7a37c" stroke-width="2"/>';
+  }
+  // 城市
+  const trap = {0:'0,0 100,0 72,34 28,34', 1:'100,0 100,100 66,72 66,28', 2:'100,100 0,100 28,66 72,66', 3:'0,100 0,0 34,28 34,72'};
+  for (const seg of segs.filter(x=>x.type==='city')){
+    for (const e of seg.edges) s += '<polygon points="'+trap[e]+'" fill="#dcb87e" stroke="#9c7c46" stroke-width="1.6"/>';
+    if (seg.edges.length >= 2){
+      s += '<rect x="28" y="28" width="44" height="44" fill="#dcb87e" stroke="#9c7c46" stroke-width="1.6"/>';
+      s += '<rect x="43" y="43" width="14" height="14" fill="#b98d4f" stroke="#8a6d3b"/>';
+      s += '<polygon points="41,43 50,35 59,43" fill="#8a5a2b"/>';
+    }
+  }
+  // 修道院
+  if (type.monastery){
+    s += '<rect x="38" y="47" width="24" height="16" fill="#a0522d" stroke="#6e3418"/>';
+    s += '<polygon points="34,47 50,33 66,47" fill="#7a3b1e"/>';
+    s += '<rect x="47" y="53" width="6" height="10" fill="#5b2d16"/>';
+    s += '<path d="M50 24 V31 M46.5 27.5 H53.5" stroke="#5b2d16" stroke-width="2"/>';
+  }
+  s += '<rect x="0.7" y="0.7" width="98.6" height="98.6" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.4"/>';
+  // 米寶
+  const colorOf = pid => { const i = state.players.findIndex(p=>p.id===pid); return COLORS[i<0?0:i]; };
+  for (const m of (meeples||[])){
+    let ax=50, ay=50;
+    if (m.seg === 'monastery'){ ax=50; ay=70; }
+    else {
+      const seg = segs[m.seg];
+      if (seg){
+        let sx=0, sy=0;
+        for (const e of seg.edges){ sx += MID[e][0]; sy += MID[e][1]; }
+        ax = 50 + (sx/seg.edges.length - 50) * 0.62;
+        ay = 50 + (sy/seg.edges.length - 50) * 0.62;
+        if (seg.type==='road' && seg.edges.length===1){ ax = 50 + (MID[seg.edges[0]][0]-50)*0.45; ay = 50 + (MID[seg.edges[0]][1]-50)*0.45; }
+      }
+    }
+    s += pawnSVG(ax, ay, colorOf(m.playerId), 30);
+  }
+  s += '</svg>';
+  return s;
+}
+
+// ---------- 畫面切換與渲染 ----------
+function show(screen){
+  for (const id of ['homeScreen','lobbyScreen','gameScreen','finishScreen']) $(id).classList.toggle('hidden', id !== screen);
+}
+function playerChip(p, idx, state){
+  const isCur = state && state.currentPlayerId === p.id;
+  return '<span class="chip'+(isCur?' current':'')+'"><span class="dot" style="background:'+COLORS[idx]+'"></span>'
+    + escapeHtml(p.name) + (p.isAI?'（AI）':'') + ' · ' + p.score + ' 分 · 米寶 ' + p.meeplesLeft
+    + ' <span class="online'+(p.online?'':' offline')+'"></span></span>';
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function render(state){
+  S = state;
+  $('connInfo').textContent = '房間 ' + state.roomCode;
+  if (state.phase === 'lobby'){
+    show('lobbyScreen');
+    $('roomCodeBig').textContent = state.roomCode;
+    $('lobbyPlayers').innerHTML = state.players.map((p,i)=>'<div class="playerRow"><span class="dot" style="background:'+COLORS[i]+'"></span><b>'+escapeHtml(p.name)+'</b>'+(p.isHost?'（房主）':'')+(p.isAI?'（AI）':'')+'<span class="online'+(p.online?'':' offline')+'"></span></div>').join('');
+    $('hostControls').classList.toggle('hidden', !state.you.isHost);
+    $('waitHost').classList.toggle('hidden', state.you.isHost);
+    $('startBtn').disabled = state.players.length < 2;
+    $('addAiBtn').disabled = state.players.length >= 4;
+    return;
+  }
+  if (state.phase === 'finished'){
+    show('finishScreen');
+    const ranked = [...state.players].sort((a,b)=>b.score-a.score);
+    $('ranking').innerHTML = ranked.map((p,i)=>'<div class="playerRow"><b>第 '+(i+1)+' 名</b><span class="dot" style="background:'+COLORS[state.players.indexOf(p)]+'"></span>'+escapeHtml(p.name)+' — '+p.score+' 分</div>').join('');
+    $('rematchBtn').classList.toggle('hidden', !state.you.isHost);
+    $('logFinish').innerHTML = state.log.map(escapeHtml).join('<br>');
+    return;
+  }
+  // playing
+  show('gameScreen');
+  $('scorebar').innerHTML = state.players.map((p,i)=>playerChip(p,i,state)).join('')
+    + '<span class="chip">剩餘板塊 ' + state.deckCount + ' / ' + state.totalTiles + '</span>';
+  const cur = state.players.find(p=>p.id===state.currentPlayerId);
+  const myTurn = state.you.isCurrent;
+  $('turnInfo').textContent = myTurn ? '輪到你了！旋轉板塊後點金色格子放置' : ('等待 ' + (cur?cur.name:'') + ' 行動…');
+  const tileKey = state.currentTile + '|' + state.currentPlayerId + '|' + state.board.length;
+  if (tileKey !== lastTileKey){ lastTileKey = tileKey; localRot = 0; hideChooser(); }
+  if (state.currentTile !== null && state.currentTile !== undefined){
+    $('previewTile').innerHTML = tileSVG(state, state.currentTile, localRot, []);
+    $('previewTile').style.opacity = myTurn ? '1' : '.55';
+  } else $('previewTile').innerHTML = '';
+  $('rotateBtn').disabled = !myTurn;
+  $('log').innerHTML = state.log.map(escapeHtml).join('<br>');
+  $('log').scrollTop = $('log').scrollHeight;
+  renderBoard(state, myTurn);
+}
+function applyView(){
+  $('boardWorld').style.transform = 'translate('+view.ox+'px,'+view.oy+'px) scale('+view.scale+')';
+}
+function renderBoard(state, myTurn){
+  const world = $('boardWorld');
+  let html = '';
+  for (const t of state.board){
+    html += '<div class="tile" style="left:'+(t.x*TILE)+'px;top:'+(t.y*TILE)+'px">'+tileSVG(state, t.type, t.rotation, t.meeples)+'</div>';
+  }
+  if (myTurn && state.currentTile !== null && state.currentTile !== undefined){
+    for (const c of legalCells(state, localRot)){
+      html += '<div class="hl" data-x="'+c.x+'" data-y="'+c.y+'" style="left:'+(c.x*TILE)+'px;top:'+(c.y*TILE)+'px"></div>';
+    }
+  }
+  world.innerHTML = html;
+  applyView();
+  world.querySelectorAll('.hl').forEach(el => el.addEventListener('click', () => {
+    if (pannedRecently) return;
+    onCellClick(Number(el.dataset.x), Number(el.dataset.y));
+  }));
+}
+
+// ---------- 放置與米寶選擇 ----------
+function onCellClick(x, y){
+  const state = S;
+  const me = state.players.find(p=>p.id===state.you.playerId);
+  const bm = boardMap(state);
+  const type = state.tileTypes[state.currentTile];
+  const newTile = { x, y, type: state.currentTile, rotation: localRot, meeples: [] };
+  bm.set(key(x,y), newTile);
+  const feats = computeFeatures(bm, state.tileTypes);
+  const options = [];
+  if (me.meeplesLeft > 0){
+    type.segments.forEach((s,i)=>{
+      const f = feats.find(f=>f.nodes.some(n=>n.k===key(x,y)&&n.seg===i));
+      if (f && f.meeples.length === 0){
+        const label = (s.type==='city'?'城市（騎士）':'道路（盜賊）') + '，目前 ' + f.tiles.size + ' 張' + (f.complete ? '，放了立即得分' : '');
+        options.push({ seg:i, label });
+      }
+    });
+    if (type.monastery){
+      const f = feats.find(f=>f.kind==='monastery' && f.nodes[0].k===key(x,y));
+      options.push({ seg:'monastery', label:'修道院（修士），周圍已填 ' + (f?f.filled:0) + '/8' });
+    }
+  }
+  pendingPlace = { x, y, rotation: localRot };
+  if (!options.length){ doPlace(null); return; }
+  const ch = $('chooser');
+  ch.innerHTML = '<div><b>要派米寶嗎？</b>（剩 ' + me.meeplesLeft + ' 個）</div>'
+    + options.map((o,i)=>'<button data-i="'+i+'">'+o.label+'</button>').join('')
+    + '<button class="secondary" id="noMeeple">不放米寶</button><button class="ghost" style="color:#333;border-color:#999" id="cancelPlace">取消</button>';
+  ch.classList.remove('hidden');
+  ch.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', ()=> doPlace(options[Number(b.dataset.i)].seg)));
+  $('noMeeple').addEventListener('click', ()=> doPlace(null));
+  $('cancelPlace').addEventListener('click', hideChooser);
+}
+function hideChooser(){ $('chooser').classList.add('hidden'); pendingPlace = null; }
+async function doPlace(meeple){
+  if (!pendingPlace) return;
+  const p = pendingPlace; hideChooser();
+  try {
+    await api('POST', '/api/rooms/'+session.code+'/place', { token: session.token, x:p.x, y:p.y, rotation:p.rotation, meeple });
+    await poll();
+  } catch (e) { toast(e.message); await poll(); }
+}
+
+// ---------- 輪詢 ----------
+async function poll(){
+  if (!session) return;
+  try {
+    const state = await api('GET', '/api/rooms/'+session.code+'/state?token='+encodeURIComponent(session.token));
+    render(state);
+  } catch (e) {
+    if (/驗證失敗|找不到/.test(e.message)){ clearSession(); show('homeScreen'); $('connInfo').textContent=''; }
+  }
+}
+setInterval(poll, 1500);
+
+// ---------- 棋盤平移/縮放 ----------
+let pannedRecently = false;
+(function(){
+  const wrap = $('boardWrap');
+  let dragging=false, sx=0, sy=0, sox=0, soy=0, moved=false;
+  wrap.addEventListener('pointerdown', e=>{ dragging=true; moved=false; sx=e.clientX; sy=e.clientY; sox=view.ox; soy=view.oy; wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if (Math.abs(dx)+Math.abs(dy) > 5) moved=true;
+    if (moved){ view.ox=sox+dx; view.oy=soy+dy; applyView(); }
+  });
+  wrap.addEventListener('pointerup', ()=>{ dragging=false; if(moved){ pannedRecently=true; setTimeout(()=>pannedRecently=false, 120); } });
+  wrap.addEventListener('wheel', e=>{ e.preventDefault(); view.scale = Math.min(2.2, Math.max(.4, view.scale * (e.deltaY<0?1.1:0.9))); applyView(); }, {passive:false});
+})();
+function recenter(){
+  const wrap = $('boardWrap');
+  view.ox = wrap.clientWidth/2 - TILE/2; view.oy = wrap.clientHeight/2 - TILE/2;
+  applyView();
+}
+$('zoomIn').addEventListener('click', ()=>{ view.scale=Math.min(2.2, view.scale*1.2); applyView(); });
+$('zoomOut').addEventListener('click', ()=>{ view.scale=Math.max(.4, view.scale/1.2); applyView(); });
+$('recenter').addEventListener('click', recenter);
+
+// ---------- 事件綁定 ----------
+$('createBtn').addEventListener('click', async ()=>{
+  try {
+    const d = await api('POST', '/api/rooms', { nickname: $('nickname').value });
+    session = { code: d.roomCode, token: d.token, playerId: d.playerId };
+    saveSession(); recenter(); await poll();
+  } catch(e){ toast(e.message); }
+});
+$('joinBtn').addEventListener('click', async ()=>{
+  const code = $('joinCode').value.trim().toUpperCase();
+  if (code.length !== 5) return toast('請輸入 5 碼房間代碼');
+  try {
+    const d = await api('POST', '/api/rooms/'+code+'/join', { nickname: $('nickname').value });
+    session = { code, token: d.token, playerId: d.playerId };
+    saveSession(); recenter(); await poll();
+  } catch(e){ toast(e.message); }
+});
+$('copyBtn').addEventListener('click', async ()=>{
+  try { await navigator.clipboard.writeText(session.code); toast('已複製房間代碼'); } catch { toast('代碼：' + session.code); }
+});
+$('addAiBtn').addEventListener('click', async ()=>{ try{ await api('POST','/api/rooms/'+session.code+'/ai',{token:session.token}); await poll(); }catch(e){ toast(e.message);} });
+$('startBtn').addEventListener('click', async ()=>{ try{ await api('POST','/api/rooms/'+session.code+'/start',{token:session.token}); recenter(); await poll(); }catch(e){ toast(e.message);} });
+$('leaveBtn').addEventListener('click', ()=>{ clearSession(); show('homeScreen'); $('connInfo').textContent=''; });
+$('rematchBtn').addEventListener('click', async ()=>{ try{ await api('POST','/api/rooms/'+session.code+'/rematch',{token:session.token}); await poll(); }catch(e){ toast(e.message);} });
+$('homeBtn').addEventListener('click', ()=>{ clearSession(); show('homeScreen'); $('connInfo').textContent=''; });
+$('rotateBtn').addEventListener('click', rotate);
+document.addEventListener('keydown', e=>{ if ((e.key==='r'||e.key==='R') && S && S.you && S.you.isCurrent) rotate(); });
+function rotate(){
+  if (!S || S.currentTile===null || S.currentTile===undefined) return;
+  localRot = (localRot+1)%4;
+  $('previewTile').innerHTML = tileSVG(S, S.currentTile, localRot, []);
+  renderBoard(S, S.you.isCurrent);
+}
+$('rulesBtn').addEventListener('click', ()=> $('rulesModal').style.display='flex');
+$('closeRules').addEventListener('click', ()=> $('rulesModal').style.display='none');
+$('rulesModal').addEventListener('click', e=>{ if(e.target===$('rulesModal')) $('rulesModal').style.display='none'; });
+
+// 重新整理後自動回房間
+if (session){ recenter(); poll(); } else show('homeScreen');
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"description":"卡卡頌風格連線對戰遊戲（72 張板塊、2–4 人、房間代碼、AI 補位）","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"carcassonne-online","scripts":{"start":"node server.js"},"version":"1.0.0"}
