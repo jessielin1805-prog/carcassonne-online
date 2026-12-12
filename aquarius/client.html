@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水瓶座線上對戰｜歡樂線上桌遊吧</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:17px;color:#14141c;
+background:#17203a;background-image:radial-gradient(rgba(255,255,255,.13) 1.6px,transparent 1.7px);background-size:14px 14px}
+header{background:#d9261c;border-bottom:5px solid #14141c;padding:16px;text-align:center;
+background-image:radial-gradient(rgba(0,0,0,.18) 1.6px,transparent 1.7px);background-size:12px 12px}
+h1{margin:0;color:#ffd23f;font-size:clamp(32px,7vw,52px);letter-spacing:3px;transform:rotate(-1.5deg);
+-webkit-text-stroke:2px #14141c;text-shadow:4px 4px 0 #14141c}
+.sub{display:inline-block;margin-top:8px;background:#fff8e7;border:3px solid #14141c;border-radius:14px;padding:5px 16px;font-weight:800;box-shadow:4px 4px 0 #14141c}
+main{max-width:1180px;margin:16px auto;padding:0 12px 40px}
+.panel{background:#fff8e7;border:4px solid #14141c;border-radius:16px;box-shadow:8px 8px 0 #14141c;padding:16px;margin-bottom:16px}
+button{font:inherit;font-weight:900;background:#ffd23f;border:3px solid #14141c;border-radius:12px;padding:10px 20px;
+box-shadow:4px 4px 0 #14141c;cursor:pointer;font-size:18px}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #14141c}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.blue{background:#1d6fd1;color:#fff}button.red{background:#d9261c;color:#fff}button.ghost{background:#fff}
+input{font:inherit;font-size:19px;padding:10px 14px;border:3px solid #14141c;border-radius:12px;width:100%;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.code{font-size:34px;font-weight:900;letter-spacing:4px;color:#d9261c;text-shadow:2px 2px 0 #14141c}
+#status{background:#fff;border:3px solid #14141c;border-radius:16px;padding:12px 18px;font-size:20px;font-weight:900;
+box-shadow:5px 5px 0 #14141c;margin-bottom:14px;text-align:center}
+#boardWrap{position:relative;height:62vh;min-height:430px;overflow:hidden;border:5px solid #14141c;border-radius:16px;
+background:#0f2a52;background-image:radial-gradient(rgba(255,255,255,.16) 1.6px,transparent 1.7px);background-size:16px 16px;
+box-shadow:8px 8px 0 #14141c;touch-action:none;cursor:grab}
+#board{position:absolute;left:0;top:0;transform-origin:0 0}
+.bcard{position:absolute;border:3.5px solid #14141c;border-radius:12px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.panelSeg{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+font-weight:900;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.55);pointer-events:none}
+.panelSeg .ic{line-height:1}
+.ghostCell{position:absolute;border:4px dashed #14141c;border-radius:12px;background:rgba(255,210,63,.55);
+display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;cursor:pointer;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(255,210,63,.0)}to{box-shadow:0 0 0 7px rgba(255,210,63,.55)}}
+.zoomBtns{position:absolute;right:10px;top:10px;display:flex;gap:8px;z-index:5}
+.zoomBtns button{padding:6px 14px;font-size:20px}
+#hand{display:flex;gap:12px;overflow-x:auto;padding:14px 4px 8px}
+.hcard{flex:0 0 auto;width:118px;height:118px;border:4px solid #14141c;border-radius:14px;overflow:hidden;position:relative;
+background:#fff;cursor:pointer;box-shadow:5px 5px 0 #14141c;transition:transform .12s}
+.hcard:hover{transform:translateY(-6px)}
+.hcard.sel{transform:translateY(-14px) rotate(-1.5deg);outline:5px solid #d9261c;box-shadow:7px 10px 0 #14141c}
+.actionCard{background:linear-gradient(150deg,#7b2ff7,#d9261c);color:#fff;display:flex;flex-direction:column;
+align-items:center;justify-content:center;text-align:center;padding:8px}
+.actionCard .t{font-size:23px;font-weight:900;text-shadow:2px 2px 0 #14141c}
+.actionCard .d{font-size:13.5px;font-weight:700;line-height:1.35;margin-top:5px}
+#goalBox{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#goalCard{width:104px;height:104px;border:4px solid #14141c;border-radius:14px;position:relative;overflow:hidden;box-shadow:5px 5px 0 #14141c;flex:0 0 auto}
+.progress{font-size:30px;font-weight:900}
+.progress b{color:#d9261c;font-size:42px}
+.seat{display:inline-block;background:#fff;border:3px solid #14141c;border-radius:14px;padding:8px 14px;margin:4px;
+font-weight:800;box-shadow:4px 4px 0 #14141c;font-size:17px}
+.seat.turn{background:#ffd23f;transform:rotate(-1deg)}
+.seat .win{color:#d9261c}
+#log{max-height:190px;overflow-y:auto;font-weight:700;line-height:1.65}
+#log div{background:#fff;border:2.5px solid #14141c;border-radius:12px;padding:5px 12px;margin:5px 0}
+.modal{position:fixed;inset:0;background:rgba(10,14,30,.62);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.open{display:flex}
+.modalBox{background:#fff8e7;border:4px solid #14141c;border-radius:18px;box-shadow:9px 9px 0 #14141c;padding:20px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto}
+.modalBox h2{margin:0 0 12px;font-size:28px}
+.pickBtn{display:block;width:100%;text-align:left;margin:8px 0}
+.rotPreview{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.rotOpt{cursor:pointer;text-align:center;font-weight:900}
+.rotOpt .bcard{position:relative;box-shadow:5px 5px 0 #14141c}
+.rotOpt:hover .bcard{outline:5px solid #d9261c}
+details{font-weight:700;line-height:1.7}
+summary{font-size:20px;font-weight:900;cursor:pointer}
+.hidden{display:none!important}
+@media(max-width:640px){.hcard{width:104px;height:104px}#boardWrap{height:56vh}.progress{font-size:24px}}
+</style></head><body>
+<header><h1>水瓶座</h1><div class="sub">歡樂線上桌遊吧・秘密目標，先連成 7 格同元素獲勝！</div></header>
+<main>
+<section id="lobby" class="panel">
+  <div id="joinBox">
+    <h2 style="margin-top:0">開始遊戲</h2>
+    <input id="nickname" maxlength="12" placeholder="你的暱稱">
+    <div class="row"><button id="createBtn">建立房間</button></div>
+    <hr style="border:2px dashed #14141c;margin:16px 0">
+    <input id="joinCode" maxlength="5" placeholder="輸入房間代碼" style="text-transform:uppercase">
+    <div class="row"><button id="joinBtn" class="blue">加入房間</button></div>
+  </div>
+  <div id="roomBox" class="hidden">
+    <div>房間代碼（傳給朋友）</div><div class="code" id="roomCode"></div>
+    <div id="lobbyPlayers" style="margin:12px 0"></div>
+    <div class="row"><button id="aiBtn" class="ghost">＋ 加 AI</button><button id="startBtn">開始遊戲（2–5 人）</button></div>
+    <p style="font-weight:700">每人一張秘密目標元素，先把自己的元素連成 7 格就贏！</p>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div id="status">載入中…</div>
+  <div id="players"></div>
+  <div id="boardWrap"><div id="board"></div>
+    <div class="zoomBtns"><button id="zoomOut">－</button><button id="zoomFit">置中</button><button id="zoomIn">＋</button></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <div id="goalBox">
+      <div><div style="font-weight:900;font-size:19px">你的秘密目標</div><div id="goalCard"></div></div>
+      <div class="progress">已連成 <b id="goalSize">0</b> / 7 格</div>
+      <div id="groupInfo" style="font-weight:800;font-size:18px"></div>
+    </div>
+    <h3 style="font-size:22px;margin:14px 0 0">你的手牌 <span id="handHint" style="color:#d9261c"></span></h3>
+    <div id="hand"></div>
+    <div class="row" id="actionRow"></div>
+  </div>
+  <div class="panel"><h3 style="margin-top:0;font-size:22px">戰況紀錄</h3><div id="log"></div></div>
+  <div class="panel" id="endBox" style="display:none"></div>
+</section>
+
+<section class="panel"><details><summary>玩法規則</summary>
+<p><b>目標：</b>每人秘密抽一張目標元素（大地／天空／火焰／海洋／宇宙），先把自己的元素面板連成 <b>7 格</b>相連群就贏。</p>
+<p><b>回合：</b>抽 1 張牌，再打 1 張。元素牌要放在版面相鄰空格，至少一格面板與鄰牌同元素相接（可旋轉）。一次接上 2 處以上，獎勵抽（接點−1）張。萬用牌可接任何牌、連接所有元素，但無獎勵。</p>
+<p><b>行動牌：</b>交換目標（跟玩家或未使用目標換）、輪轉目標（全體傳給下一位／上一位）、交換手牌、洗牌重發、移動一張（版面不能斷開）、拿回一張（收回版面牌，版面不能斷開）。</p>
+<p><b>無處可放：</b>若手上元素牌都放不下去，可以棄一張結束回合。</p>
+<p><b>計分：</b>共 3 局，贏家 5 分，其他人得自己目標群格數（最多 4 分），總分最高奪冠。局末會公開所有人的目標。</p>
+</details></section>
+</main>
+
+<div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
+<script>
+const EL = {
+  earth:{label:'大地',icon:'⛰️',color:'#3e9b4f'}, air:{label:'天空',icon:'💨',color:'#35a7e8'},
+  fire:{label:'火焰',icon:'🔥',color:'#e83a1e'}, water:{label:'海洋',icon:'🌊',color:'#1d4fd1'},
+  space:{label:'宇宙',icon:'🪐',color:'#7b2ff7'}, wild:{label:'萬用',icon:'✦',color:'#f2a007'},
+};
+const ACTION_INFO = {
+  tradeGoals:['交換目標','跟一位玩家或未使用的目標牌交換'],
+  rotateGoals:['輪轉目標','所有人的目標牌一起傳'],
+  tradeHands:['交換手牌','跟一位玩家交換全部手牌'],
+  shuffleHands:['洗牌重發','收集所有手牌洗勻重發'],
+  moveCard:['移動一張','把版面一張牌移到新位置'],
+  zapCard:['拿回一張','把版面一張牌收回手牌'],
+};
+// 面板多邊形（單位正方形座標），依版型
+const POLY = {
+  single:[[[0,0],[1,0],[1,1],[0,1]]],
+  h2:[[[0,0],[1,0],[1,.5],[0,.5]],[[0,.5],[1,.5],[1,1],[0,1]]],
+  v2:[[[0,0],[.5,0],[.5,1],[0,1]],[[.5,0],[1,0],[1,1],[.5,1]]],
+  d2a:[[[0,0],[1,0],[0,1]],[[1,0],[1,1],[0,1]]],
+  d2b:[[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]],
+  quad:[[[0,0],[.5,0],[.5,.5],[0,.5]],[[.5,0],[1,0],[1,.5],[.5,.5]],[[0,.5],[.5,.5],[.5,1],[0,1]],[[.5,.5],[1,.5],[1,1],[.5,1]]],
+};
+function rotPt([x,y],rot){ for(let i=0;i<rot;i++){ const nx=1-y, ny=x; x=nx; y=ny; } return [x,y]; }
+function cardInner(card, size, rot){
+  rot = rot||0;
+  if(card.kind==='action'){
+    const [t,d]=ACTION_INFO[card.action];
+    return '<div class="actionCard" style="width:100%;height:100%"><div class="t">'+t+'</div><div class="d">'+d+'</div></div>';
+  }
+  const polys = POLY[card.layout];
+  let html='';
+  card.panels.forEach((el,i)=>{
+    const pts = polys[i].map(p=>rotPt(p,rot));
+    const clip = 'polygon('+pts.map(p=>(p[0]*100)+'% '+(p[1]*100)+'%').join(',')+')';
+    const cx = pts.reduce((s,p)=>s+p[0],0)/pts.length, cy = pts.reduce((s,p)=>s+p[1],0)/pts.length;
+    const big = card.panels.length===1;
+    html += '<div class="panelSeg" style="inset:0;background:'+EL[el].color+';clip-path:'+clip+'">'
+      + '<div style="position:absolute;left:'+(cx*100)+'%;top:'+(cy*100)+'%;transform:translate(-50%,-50%);text-align:center">'
+      + '<div class="ic" style="font-size:'+Math.round(size*(big?.62:.44))+'px">'+EL[el].icon+'</div>'
+      + '</div></div>';
+  });
+  return html;
+}
+let S=null, session=null, selUid=null, zoom=1, panX=0, panY=0, fitted=false;
+const $=id=>document.getElementById(id);
+async function api(path, body){
+  const r = await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'發生錯誤');
+  return d;
+}
+function saveSession(){ try{sessionStorage.setItem('aquarius_room',JSON.stringify(session));}catch(e){} }
+async function createRoom(){
+  const d=await api('api/rooms',{nickname:$('nickname').value||'玩家'});
+  session={code:d.roomCode,token:d.token,id:d.playerId}; saveSession(); poll();
+}
+async function joinRoom(){
+  const code=$('joinCode').value.trim().toUpperCase(); if(!code) return alert('請輸入房間代碼');
+  const d=await api('api/rooms/'+code+'/join',{nickname:$('nickname').value||'玩家'});
+  session={code:d.roomCode,token:d.token,id:d.playerId}; saveSession(); poll();
+}
+async function act(path, body){
+  try{ S=await api('api/rooms/'+session.code+'/'+path, Object.assign({token:session.token},body||{})); selUid=null; render(); }
+  catch(e){ alert(e.message); poll(); }
+}
+async function poll(){
+  if(!session) return;
+  try{ S=await api('api/rooms/'+session.code+'/state?token='+session.token); render(); }catch(e){}
+}
+const CELL=104;
+function myTurn(){ return S && S.phase==='playing' && S.turnPlayerId===S.myId; }
+function render(){
+  if(!S) return;
+  const inLobby = S.phase==='lobby';
+  $('lobby').classList.toggle('hidden', !inLobby);
+  $('game').classList.toggle('hidden', inLobby);
+  if(inLobby){
+    $('joinBox').classList.add('hidden'); $('roomBox').classList.remove('hidden');
+    $('roomCode').textContent=S.roomCode;
+    $('lobbyPlayers').innerHTML=S.players.map(p=>'<span class="seat">'+esc(p.name)+(p.isAI?' 🤖':'')+(p.id===S.hostId?' 👑':'')+'</span>').join('');
+    $('aiBtn').disabled = S.myId!==S.hostId || S.players.length>=5;
+    $('startBtn').disabled = S.myId!==S.hostId;
+    return;
+  }
+  const turnP=S.players.find(p=>p.id===S.turnPlayerId);
+  $('status').textContent =
+    S.phase==='matchEnd' ? '🏆 比賽結束！' :
+    S.phase==='roundEnd' ? '第 '+S.round+' 局結束' :
+    myTurn() ? (S.pendingMove ? '選擇要移動到的位置（黃格）' : '輪到你了！選一張手牌') :
+    '等待 '+(turnP?turnP.name:'')+' 出牌…（第 '+S.round+' 局・牌堆 '+S.deckCount+' 張）';
+  $('players').innerHTML=S.players.map(p=>
+    '<span class="seat'+(p.id===S.turnPlayerId&&S.phase==='playing'?' turn':'')+'">'+esc(p.name)+(p.isAI?' 🤖':'')
+    +'・手牌 '+p.handCount+'・'+p.score+' 分'
+    +(p.goal?'・目標 '+EL[p.goal].icon+' '+EL[p.goal].label:'')
+    +(S.winners&&S.winners.includes(p.id)?' <span class="win">🏆</span>':'')+'</span>').join('');
+  renderBoard();
+  // 目標（牌面外可用中文說明）
+  if(S.myGoal){
+    $('goalCard').innerHTML=cardInner({kind:'element',layout:'single',panels:[S.myGoal]},104,0);
+    document.querySelector('#goalBox .progress').innerHTML='目標 '+EL[S.myGoal].icon+' '+EL[S.myGoal].label+'・已連成 <b>'+S.myGoalSize+'</b> / 7 格';
+  }
+  $('groupInfo').innerHTML='各元素最大群：'+Object.keys(EL).filter(e=>e!=='wild')
+    .map(e=>EL[e].icon+' '+(S.groupSizes[e]||0)).join('　');
+  $('handHint').textContent = myTurn() && !S.pendingMove ? '（點選手牌）' : '';
+  $('hand').innerHTML=S.myHand.map(c=>{
+    const sel=c.uid===selUid?' sel':'';
+    return '<div class="hcard'+sel+'" data-uid="'+c.uid+'">'+cardInner(c,118,0)+'</div>';
+  }).join('') || '<div style="font-weight:900;font-size:20px">沒有手牌</div>';
+  document.querySelectorAll('.hcard').forEach(el=>el.onclick=()=>onHandClick(el.dataset.uid));
+  // 操作列
+  const row=$('actionRow'); row.innerHTML='';
+  if(S.pendingMove && myTurn()){
+    row.innerHTML='<button class="ghost" id="cancelMove">取消移動</button>';
+    $('cancelMove').onclick=()=>act('cancel-pending');
+  } else if(myTurn() && S.canDiscard && selUid){
+    row.innerHTML='<button class="red" id="discardBtn">無處可放，棄掉選取的牌</button>';
+    $('discardBtn').onclick=()=>act('discard',{cardUid:selUid});
+  }
+  $('log').innerHTML=S.log.map(t=>'<div>'+esc(t)+'</div>').join('');
+  $('log').scrollTop=$('log').scrollHeight;
+  const end=$('endBox');
+  if(S.phase==='roundEnd'||S.phase==='matchEnd'){
+    const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
+    end.style.display='block';
+    end.innerHTML='<h3 style="font-size:26px;margin-top:0">'+(S.phase==='matchEnd'?'🏆 最終排名':'本局結算')+'</h3>'
+      +sorted.map((p,i)=>'<div style="font-size:20px;font-weight:900">'+(i+1)+'. '+esc(p.name)+' — '+p.score+' 分（本局 +'+p.lastRoundPts+'，目標 '+(p.goal?EL[p.goal].icon+' '+EL[p.goal].label:'')+'）</div>').join('')
+      +(S.myId===S.hostId
+        ? '<div class="row" style="margin-top:14px">'+(S.phase==='roundEnd'
+            ? '<button id="nextBtn">下一局</button>' : '<button id="rematchBtn">再來一場</button>')+'</div>'
+        : '<p style="font-weight:800">等待房主繼續…</p>');
+    const nb=$('nextBtn'); if(nb) nb.onclick=()=>act('next-round');
+    const rb=$('rematchBtn'); if(rb) rb.onclick=()=>act('rematch');
+  } else end.style.display='none';
+  if(!fitted){ fitBoard(); fitted=true; }
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function boardBounds(){
+  if(!S.layout.length) return {minX:0,minY:0,maxX:0,maxY:0};
+  return {minX:Math.min(...S.layout.map(e=>e.x)),minY:Math.min(...S.layout.map(e=>e.y)),
+          maxX:Math.max(...S.layout.map(e=>e.x)),maxY:Math.max(...S.layout.map(e=>e.y))};
+}
+function fitBoard(){
+  const wrap=$('boardWrap'), b=boardBounds();
+  const w=(b.maxX-b.minX+3)*CELL, h=(b.maxY-b.minY+3)*CELL;
+  zoom=Math.min(wrap.clientWidth/w, wrap.clientHeight/h, 1.15);
+  panX=(wrap.clientWidth-(b.maxX-b.minX+1)*CELL*zoom)/2 - b.minX*CELL*zoom;
+  panY=(wrap.clientHeight-(b.maxY-b.minY+1)*CELL*zoom)/2 - b.minY*CELL*zoom;
+  applyTransform();
+}
+function applyTransform(){ $('board').style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')'; }
+function renderBoard(){
+  const board=$('board'); let html='';
+  for(const e of S.layout){
+    const hl=S.pendingMove&&S.pendingMove.moveUid===e.card.uid?'outline:6px solid #d9261c;':'';
+    html+='<div class="bcard" data-uid="'+e.card.uid+'" style="left:'+(e.x*CELL)+'px;top:'+(e.y*CELL)+'px;width:'+(CELL-6)+'px;height:'+(CELL-6)+'px;'+hl+'">'
+      +cardInner(e.card,CELL-6,e.rot)+'</div>';
+  }
+  // 合法放置格
+  let cells=[];
+  if(myTurn() && S.pendingMove) cells=groupCells(S.pendingMove.dests);
+  else if(myTurn() && selUid && S.legalPlacements[selUid]) cells=groupCells(S.legalPlacements[selUid]);
+  for(const c of cells){
+    html+='<div class="ghostCell" data-x="'+c.x+'" data-y="'+c.y+'" style="left:'+(c.x*CELL)+'px;top:'+(c.y*CELL)+'px;width:'+(CELL-6)+'px;height:'+(CELL-6)+'px">＋</div>';
+  }
+  board.innerHTML=html;
+  document.querySelectorAll('.ghostCell').forEach(el=>el.onclick=ev=>{ev.stopPropagation();onCellClick(+el.dataset.x,+el.dataset.y);});
+  applyTransform();
+}
+function groupCells(list){
+  const m=new Map();
+  for(const mv of list){ const k=mv.x+','+mv.y; if(!m.has(k)) m.set(k,{x:mv.x,y:mv.y,opts:[]}); m.get(k).opts.push(mv); }
+  return [...m.values()];
+}
+function onHandClick(uid){
+  if(!myTurn()||S.pendingMove) return;
+  const card=S.myHand.find(c=>c.uid===uid);
+  if(card.kind==='action'){ selUid=uid; render(); openActionPicker(card); return; }
+  selUid = selUid===uid?null:uid;
+  render();
+  if(selUid && !(S.legalPlacements[uid]||[]).length && !S.canDiscard)
+    $('handHint').textContent='（這張目前放不下去，換一張或用行動牌）';
+}
+function onCellClick(x,y){
+  const list=S.pendingMove?S.pendingMove.dests:(S.legalPlacements[selUid]||[]);
+  const opts=list.filter(m=>m.x===x&&m.y===y);
+  if(!opts.length) return;
+  if(opts.length===1) return placeAt(opts[0]);
+  // 多種旋轉：預覽選擇
+  const card=S.pendingMove
+    ? S.layout.find(e=>e.card.uid===S.pendingMove.moveUid).card
+    : S.myHand.find(c=>c.uid===selUid);
+  openModal('<h2>選擇方向</h2><div class="rotPreview">'
+    +opts.map((o,i)=>'<div class="rotOpt" data-i="'+i+'"><div class="bcard" style="width:104px;height:104px">'
+      +cardInner(card,104,o.rot)+'</div><div>接上 '+o.matches+' 處</div></div>').join('')
+    +'</div><button class="ghost" onclick="closeModal()">取消</button>');
+  document.querySelectorAll('.rotOpt').forEach(el=>el.onclick=()=>{closeModal();placeAt(opts[+el.dataset.i]);});
+}
+function placeAt(mv){
+  if(S.pendingMove) act('move-dest',{x:mv.x,y:mv.y,rot:mv.rot});
+  else act('play',{cardUid:selUid,x:mv.x,y:mv.y,rot:mv.rot});
+}
+function openModal(html){ $('modalBox').innerHTML=html; $('modal').classList.add('open'); }
+function closeModal(){ $('modal').classList.remove('open'); }
+$('modal').onclick=e=>{ if(e.target.id==='modal') closeModal(); };
+function openActionPicker(card){
+  const [t,d]=ACTION_INFO[card.action];
+  const others=S.players.filter(p=>p.id!==S.myId);
+  let html='<h2>'+t+'</h2><p style="font-weight:800;font-size:19px">'+d+'</p>';
+  const btn=(label,fn)=>'<button class="pickBtn" data-fn="'+fn+'">'+label+'</button>';
+  const handlers={};
+  if(card.action==='tradeGoals'){
+    others.forEach((p,i)=>{ html+=btn('跟 '+esc(p.name)+' 交換目標','p'+i); handlers['p'+i]=()=>act('action',{cardUid:card.uid,targetPlayerId:p.id}); });
+    if(S.unusedGoalCount>0){ html+=btn('換一張未使用的目標牌','u'); handlers.u=()=>act('action',{cardUid:card.uid,targetPlayerId:'unused'}); }
+  } else if(card.action==='rotateGoals'){
+    html+=btn('傳給下一位','l')+btn('傳給上一位','r');
+    handlers.l=()=>act('action',{cardUid:card.uid,direction:'left'});
+    handlers.r=()=>act('action',{cardUid:card.uid,direction:'right'});
+  } else if(card.action==='tradeHands'){
+    others.forEach((p,i)=>{ html+=btn('跟 '+esc(p.name)+' 交換手牌（對方 '+p.handCount+' 張）','p'+i); handlers['p'+i]=()=>act('action',{cardUid:card.uid,targetPlayerId:p.id}); });
+  } else if(card.action==='shuffleHands'){
+    html+=btn('確定洗牌重發','go'); handlers.go=()=>act('action',{cardUid:card.uid});
+  } else if(card.action==='zapCard'||card.action==='moveCard'){
+    html+='<p style="font-weight:800">點選版面上的一張牌：</p>'+S.layout.map((e,i)=>
+      btn((e.card.kind==='wild'?'✦ 萬用':e.card.panels.map(el=>EL[el].icon).join(' '))+'（位置 '+e.x+','+e.y+'）','c'+i)).join('');
+    S.layout.forEach((e,i)=>{ handlers['c'+i]=()=>act('action',{cardUid:card.uid,targetUid:e.card.uid}); });
+  }
+  html+='<button class="ghost pickBtn" onclick="closeModal()">取消</button>';
+  openModal(html);
+  document.querySelectorAll('[data-fn]').forEach(el=>el.onclick=()=>{closeModal();handlers[el.dataset.fn]();});
+}
+// 平移/縮放
+(function(){
+  const wrap=$('boardWrap'); let drag=null;
+  wrap.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,px:panX,py:panY}; wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointermove',e=>{ if(!drag) return; panX=drag.px+(e.clientX-drag.x); panY=drag.py+(e.clientY-drag.y); applyTransform(); });
+  wrap.addEventListener('pointerup',()=>drag=null);
+  wrap.addEventListener('wheel',e=>{ e.preventDefault(); zoom=Math.max(.35,Math.min(2.2,zoom*(e.deltaY<0?1.1:.9))); applyTransform(); },{passive:false});
+  $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.2);applyTransform();};
+  $('zoomOut').onclick=()=>{zoom=Math.max(.35,zoom/1.2);applyTransform();};
+  $('zoomFit').onclick=fitBoard;
+})();
+$('createBtn').onclick=()=>createRoom().catch(e=>alert(e.message));
+$('joinBtn').onclick=()=>joinRoom().catch(e=>alert(e.message));
+$('aiBtn').onclick=()=>act('ai');
+$('startBtn').onclick=()=>{ fitted=false; act('start'); };
+try{ const s=sessionStorage.getItem('aquarius_room'); if(s){ session=JSON.parse(s); poll(); } }catch(e){}
+setInterval(poll,1500);
+</script></body></html>

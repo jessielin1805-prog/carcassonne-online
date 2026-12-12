@@ -1,0 +1,1 @@
+{"name":"aquarius-online","version":"1.0.0","description":"歡樂線上桌遊吧：水瓶座線上對戰","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
