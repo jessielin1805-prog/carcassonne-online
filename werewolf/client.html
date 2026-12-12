@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>狼人殺線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --ink:#14102e; --paper:#fff6dd; --yellow:#ffd23f; --red:#e63946; --blue:#3a86ff;
+    --night:#1b1b4d; --night2:#2a2a72; --green:#2ec4b6; --purple:#8338ec;
+  }
+  body{
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.14) 1.5px, transparent 1.6px) 0 0/22px 22px,
+      linear-gradient(180deg,#14143c 0%,#23235e 45%,#33337a 100%);
+    color:var(--ink); min-height:100vh; font-size:17px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:14px 12px 40px;}
+  header{text-align:center;position:relative;padding:18px 0 6px;}
+  .moon{position:absolute;right:4%;top:2px;width:74px;height:74px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fffbe6,#ffe98a 60%,#ffd23f);
+    border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.45);}
+  h1{font-size:clamp(34px,7vw,56px);letter-spacing:2px;color:var(--yellow);
+    -webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);font-weight:900;}
+  .subtitle{color:#fff;font-weight:700;text-shadow:2px 2px 0 var(--ink);margin-top:4px;}
+  .panel{background:var(--paper);border:4px solid var(--ink);border-radius:16px;
+    box-shadow:7px 7px 0 rgba(0,0,0,.5);padding:16px;margin:14px 0;}
+  .panel h2{font-size:22px;margin-bottom:10px;}
+  button{font:inherit;font-weight:900;cursor:pointer;border:3px solid var(--ink);border-radius:12px;
+    padding:10px 18px;background:var(--yellow);color:var(--ink);box-shadow:4px 4px 0 var(--ink);
+    transition:transform .06s;}
+  button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  button.primary{background:var(--red);color:#fff;font-size:20px;padding:13px 26px;}
+  button.blue{background:var(--blue);color:#fff;}
+  button.green{background:var(--green);color:#fff;}
+  button.purple{background:var(--purple);color:#fff;}
+  button.ghost{background:#fff;}
+  input[type=text]{font:inherit;padding:11px 14px;border:3px solid var(--ink);border-radius:12px;width:100%;background:#fff;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .row>*{flex:0 1 auto;}
+  .grow{flex:1 1 180px;}
+  .error{background:#ffe0e3;border:3px solid var(--red);border-radius:12px;padding:10px 14px;font-weight:700;margin:10px 0;display:none;}
+  .code{font-size:34px;font-weight:900;letter-spacing:6px;background:#fff;border:3px dashed var(--ink);
+    border-radius:12px;padding:6px 18px;display:inline-block;}
+  /* 階段橫幅 */
+  #banner{text-align:center;color:#fff;border:4px solid var(--ink);border-radius:16px;
+    box-shadow:7px 7px 0 rgba(0,0,0,.5);padding:14px;margin:14px 0;transition:background .4s;}
+  #banner.night{background:linear-gradient(90deg,#191946,#3b2a7a);}
+  #banner.day{background:linear-gradient(90deg,#ff9f1c,#ffd23f);color:var(--ink);}
+  #banner.vote{background:linear-gradient(90deg,#e63946,#8338ec);}
+  #banner.ended{background:linear-gradient(90deg,#2ec4b6,#3a86ff);}
+  #banner .phase{font-size:clamp(24px,5vw,36px);font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.35);}
+  #banner .count{font-size:20px;font-weight:900;margin-top:2px;}
+  /* 座位 */
+  .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+  .seat{background:#fff;border:4px solid var(--ink);border-radius:16px;padding:12px 8px;text-align:center;
+    box-shadow:5px 5px 0 rgba(0,0,0,.45);position:relative;cursor:default;}
+  .seat .avatar{font-size:52px;line-height:1.1;}
+  .seat .num{position:absolute;top:-12px;left:-8px;background:var(--red);color:#fff;font-weight:900;
+    border:3px solid var(--ink);border-radius:50%;width:38px;height:38px;line-height:32px;font-size:19px;}
+  .seat .name{font-weight:900;font-size:18px;word-break:break-all;}
+  .seat .meta{font-size:14px;font-weight:700;color:#555;}
+  .seat.me{outline:4px solid var(--yellow);outline-offset:-4px;background:#fffbe6;}
+  .seat.dead{filter:grayscale(1);opacity:.55;background:#ddd;}
+  .seat.dead .avatar{filter:grayscale(1);}
+  .seat.selectable{cursor:pointer;}
+  .seat.selectable:hover{transform:translateY(-3px);}
+  .seat.selected{outline:5px solid var(--red);outline-offset:-5px;background:#ffe9ec;}
+  .seat.candidate{outline:4px dashed var(--purple);outline-offset:-4px;}
+  .badge{display:inline-block;border:2.5px solid var(--ink);border-radius:999px;padding:1px 10px;
+    font-size:13px;font-weight:900;margin:2px;background:var(--yellow);}
+  .badge.wolf{background:#3b2a7a;color:#fff;}
+  .badge.good{background:var(--green);color:#fff;}
+  .badge.dead{background:#888;color:#fff;}
+  /* 身分卡 */
+  #roleCard{display:flex;gap:16px;align-items:center;}
+  #roleCard .icon{font-size:76px;line-height:1;background:var(--night);border:4px solid var(--ink);
+    border-radius:16px;padding:10px 16px;box-shadow:5px 5px 0 rgba(0,0,0,.45);}
+  #roleCard .rname{font-size:32px;font-weight:900;}
+  #roleCard .rdesc{font-weight:700;color:#444;}
+  /* 聊天與紀錄 */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:760px){.cols{grid-template-columns:1fr;} .seats{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));}
+    .seat .avatar{font-size:42px;} #roleCard .icon{font-size:56px;}}
+  .scrollbox{height:260px;overflow-y:auto;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px;}
+  .chatmsg{margin:6px 0;background:#eef3ff;border:2.5px solid var(--ink);border-radius:14px;padding:7px 11px;}
+  .chatmsg.mine{background:#fff3c4;}
+  .chatmsg.lastwords{background:#e8e0ff;font-style:italic;}
+  .chatmsg b{color:var(--purple);}
+  .logmsg{margin:5px 0;font-weight:700;}
+  .privmsg{margin:5px 0;font-weight:700;color:#5b21b6;}
+  .hint{font-weight:700;color:#444;}
+  .big{font-size:21px;font-weight:900;}
+  details summary{cursor:pointer;font-weight:900;font-size:19px;}
+  details li{margin:6px 0 6px 22px;font-weight:600;}
+  .hidden{display:none !important;}
+  .pulse{animation:pulse 1s infinite alternate;}
+  @keyframes pulse{from{transform:scale(1);}to{transform:scale(1.04);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="moon"></div>
+    <h1>🐺 狼人殺</h1>
+    <div class="subtitle">歡樂線上桌遊吧 ・ 月夜村莊推理派對（6–10 人，可加 AI）</div>
+  </header>
+
+  <div class="error" id="errorBox"></div>
+
+  <!-- 大廳入口 -->
+  <section class="panel" id="entryPanel">
+    <h2>進入村莊</h2>
+    <div class="row">
+      <div class="grow"><input type="text" id="nickname" maxlength="12" placeholder="你的暱稱"></div>
+      <button class="primary" id="createBtn">建立房間</button>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <div class="grow"><input type="text" id="joinCode" maxlength="5" placeholder="輸入 5 碼房間代碼" style="text-transform:uppercase;"></div>
+      <button class="blue" id="joinBtn">加入房間</button>
+    </div>
+    <p class="hint" style="margin-top:10px;">建立房間後把代碼傳給朋友；人不夠可以加 AI 補位，湊滿 6 人就能開始。</p>
+  </section>
+
+  <!-- 遊戲區 -->
+  <div id="gameArea" class="hidden">
+    <div id="banner" class="night">
+      <div class="phase" id="phaseText">大廳</div>
+      <div class="count" id="countText"></div>
+    </div>
+
+    <section class="panel" id="lobbyPanel">
+      <h2>房間代碼</h2>
+      <div class="row">
+        <span class="code" id="roomCodeText">-----</span>
+        <button class="ghost" id="copyCodeBtn">複製代碼</button>
+        <span class="hint" id="lobbyHint"></span>
+      </div>
+      <div class="row" id="hostControls" style="margin-top:14px;">
+        <button class="blue" id="addAiBtn">＋ 加入 AI</button>
+        <label class="hint"><input type="checkbox" id="fastMode"> 快速模式（計時縮短）</label>
+        <button class="primary" id="startBtn">開始遊戲</button>
+      </div>
+      <div class="row" id="rematchControls" style="margin-top:14px;">
+        <button class="primary" id="rematchBtn">回到大廳再來一局</button>
+      </div>
+      <p class="hint" id="tallyText" style="margin-top:10px;"></p>
+    </section>
+
+    <section class="panel" id="rolePanel">
+      <div id="roleCard">
+        <div class="icon" id="roleIcon">🎭</div>
+        <div>
+          <div class="rname" id="roleName">尚未發牌</div>
+          <div class="rdesc" id="roleDesc">遊戲開始後，你的秘密身分會出現在這裡。</div>
+          <div id="roleExtra" class="hint"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>村民座位</h2>
+      <div class="seats" id="seats"></div>
+    </section>
+
+    <section class="panel" id="actionPanel">
+      <h2 id="actionTitle">行動</h2>
+      <p class="big" id="actionText">等待中……</p>
+      <div class="row" id="actionButtons" style="margin-top:12px;"></div>
+    </section>
+
+    <div class="cols">
+      <section class="panel">
+        <h2>💬 白天討論</h2>
+        <div class="scrollbox" id="chatBox"></div>
+        <div class="row" style="margin-top:10px;">
+          <div class="grow"><input type="text" id="chatInput" maxlength="200" placeholder="討論時間才能發言"></div>
+          <button class="green" id="chatSendBtn">發言</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>📜 村莊紀錄</h2>
+        <div class="scrollbox" id="logBox"></div>
+        <h2 style="margin-top:14px;">🔒 只有你知道</h2>
+        <div class="scrollbox" id="privateBox" style="height:150px;"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <details>
+      <summary>📖 玩法規則</summary>
+      <ul>
+        <li><b>人數與身分：</b>6 人：狼人×2、預言家、女巫、平民×2；7 人加獵人；8 人再加守衛；9 人狼人×3；10 人平民×3。</li>
+        <li><b>夜晚順序：</b>守衛守護 → 狼人襲擊（狼人投票決定目標）→ 預言家查驗 → 女巫用藥（解藥/毒藥各一次，同一晚只能用一瓶，不能救自己）。</li>
+        <li><b>守衛</b>不能連續兩晚守護同一人；<b>同守同救</b>（守衛與解藥同時保護被襲擊者）該玩家仍會死亡；毒藥無視守護與解藥。</li>
+        <li><b>獵人</b>被狼人殺害或被投票放逐時可以開槍帶走一人；被毒死不能開槍。</li>
+        <li><b>白天：</b>討論聊天後投票放逐，平票會在平票者間重新投票一次，再平票則無人放逐。</li>
+        <li><b>勝負：</b>所有狼人出局，好人勝；狼人數 ≥ 好人數，狼人勝。</li>
+        <li>出局玩家不能發言投票（可留一句遺言），身分在遊戲結束時全部揭曉。</li>
+        <li>每個階段都有計時，逾時自動跳過；討論可按「準備好投票」提前結束。</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const AVATARS = ['🦊','🐰','🐻','🐼','🦉','🐸','🐯','🐵','🦁','🐷'];
+const ROLE_INFO = {
+  wolf:     { icon:'🐺', name:'狼人',   desc:'夜晚與同伴一起襲擊村民，白天偽裝成好人。狼人數 ≥ 好人數時獲勝。' },
+  seer:     { icon:'🔮', name:'預言家', desc:'每晚查驗一位玩家是狼人還是好人，帶領大家投出狼人。' },
+  witch:    { icon:'🧙‍♀️', name:'女巫',   desc:'有一瓶解藥與一瓶毒藥，各用一次，同一晚只能用一瓶，不能救自己。' },
+  hunter:   { icon:'🏹', name:'獵人',   desc:'被狼人殺害或被放逐時，可以開槍帶走一位玩家（被毒死不行）。' },
+  guard:    { icon:'🛡️', name:'守衛',   desc:'每晚守護一位玩家免於狼人襲擊，不能連續兩晚守同一人。' },
+  villager: { icon:'🧑‍🌾', name:'平民',   desc:'靠討論與投票找出狼人，保護神職玩家。' },
+};
+let roomCode = localStorage.getItem('werewolf_room') || '';
+let token = localStorage.getItem('werewolf_token') || '';
+let state = null;
+let selectedSeat = null;
+let lastPhaseKey = '';
+let clockOffset = 0;
+
+function showError(msg) {
+  const box = $('errorBox');
+  box.textContent = msg || '';
+  box.style.display = msg ? 'block' : 'none';
+  if (msg) setTimeout(() => { box.style.display = 'none'; }, 5000);
+}
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || '連線失敗，請稍後再試');
+  return data;
+}
+function saveSession() {
+  localStorage.setItem('werewolf_room', roomCode);
+  localStorage.setItem('werewolf_token', token);
+}
+async function poll() {
+  if (!roomCode || !token) return;
+  try {
+    const s = await api('api/rooms/' + roomCode + '/state?token=' + encodeURIComponent(token));
+    clockOffset = s.serverNow - Date.now();
+    const phaseKey = s.phase + '|' + s.day + '|' + (s.you ? s.you.actionNeeded : '');
+    if (phaseKey !== lastPhaseKey) { selectedSeat = null; lastPhaseKey = phaseKey; }
+    state = s;
+    render();
+  } catch (e) {
+    if (/驗證|找不到/.test(e.message)) {
+      roomCode = ''; token = ''; saveSession(); state = null; render();
+    }
+  }
+}
+setInterval(poll, 1500);
+setInterval(renderCountdown, 250);
+
+$('createBtn').onclick = async () => {
+  try {
+    const d = await api('api/rooms', { nickname: $('nickname').value });
+    roomCode = d.roomCode; token = d.token; saveSession(); poll();
+  } catch (e) { showError(e.message); }
+};
+$('joinBtn').onclick = async () => {
+  const code = $('joinCode').value.trim().toUpperCase();
+  if (!code) return showError('請輸入房間代碼');
+  try {
+    const d = await api('api/rooms/' + code + '/join', { nickname: $('nickname').value });
+    roomCode = code; token = d.token; saveSession(); poll();
+  } catch (e) { showError(e.message); }
+};
+$('copyCodeBtn').onclick = () => {
+  if (navigator.clipboard) navigator.clipboard.writeText(roomCode);
+  showError('已複製房間代碼：' + roomCode);
+};
+$('addAiBtn').onclick = async () => {
+  try { await api('api/rooms/' + roomCode + '/ai', { token }); poll(); }
+  catch (e) { showError(e.message); }
+};
+$('startBtn').onclick = async () => {
+  try {
+    await api('api/rooms/' + roomCode + '/start', { token, timerScale: $('fastMode').checked ? 0.25 : 1 });
+    poll();
+  } catch (e) { showError(e.message); }
+};
+$('rematchBtn').onclick = async () => {
+  try { await api('api/rooms/' + roomCode + '/rematch', { token }); poll(); }
+  catch (e) { showError(e.message); }
+};
+async function sendAction(body) {
+  try {
+    await api('api/rooms/' + roomCode + '/action', Object.assign({ token }, body));
+    selectedSeat = null;
+    poll();
+  } catch (e) { showError(e.message); }
+}
+function sendChat() {
+  const text = $('chatInput').value.trim();
+  if (!text) return;
+  $('chatInput').value = '';
+  sendAction({ type: 'chat', text });
+}
+$('chatSendBtn').onclick = sendChat;
+$('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
+function phaseLabel(s) {
+  const d = s.day;
+  switch (s.phase) {
+    case 'lobby': return ['🏠 大廳等待中', 'night'];
+    case 'night': return ['🌙 第 ' + d + ' 夜・天黑請閉眼', 'night'];
+    case 'night_guard': return ['🛡️ 第 ' + d + ' 夜・守衛請睜眼', 'night'];
+    case 'night_wolf': return ['🐺 第 ' + d + ' 夜・狼人請睜眼', 'night'];
+    case 'night_seer': return ['🔮 第 ' + d + ' 夜・預言家請睜眼', 'night'];
+    case 'night_witch': return ['🧙‍♀️ 第 ' + d + ' 夜・女巫請睜眼', 'night'];
+    case 'discuss': return ['☀️ 第 ' + d + ' 天・白天討論', 'day'];
+    case 'vote': return ['🗳️ 第 ' + d + ' 天・投票放逐' + (s.revote ? '（重新投票）' : ''), 'vote'];
+    case 'hunter': return ['🏹 獵人開槍時間', 'vote'];
+    case 'ended': return [s.winner === 'good' ? '🎉 好人陣營獲勝！' : '🐺 狼人陣營獲勝！', 'ended'];
+    default: return [s.phase, 'night'];
+  }
+}
+function renderCountdown() {
+  if (!state || !state.deadline) { $('countText').textContent = ''; return; }
+  const left = Math.max(0, Math.round((state.deadline - (Date.now() + clockOffset)) / 1000));
+  $('countText').textContent = '⏰ 剩餘 ' + left + ' 秒';
+}
+function selectableSeats(s) {
+  const need = s.you && s.you.actionNeeded;
+  if (!need || need === 'ready') return new Set();
+  const alive = s.players.filter(p => p.alive);
+  let list = alive;
+  if (need === 'guard') list = alive.filter(p => p.seat !== s.you.lastGuardSeat);
+  else if (need === 'wolfVote') {
+    const packSeats = new Set((s.you.pack || []).map(p => p.seat));
+    list = alive.filter(p => !packSeats.has(p.seat));
+  } else if (need === 'seerCheck') {
+    const checked = new Set((s.you.checks || []).map(c => c.seat));
+    list = alive.filter(p => p.seat !== s.you.seat && !checked.has(p.seat));
+  } else if (need === 'witch' || need === 'hunter') {
+    list = alive.filter(p => p.seat !== s.you.seat);
+  } else if (need === 'vote') {
+    list = alive.filter(p => p.seat !== s.you.seat);
+    if (s.revote) list = list.filter(p => s.revoteCandidateSeats.includes(p.seat));
+  }
+  return new Set(list.map(p => p.seat));
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function render() {
+  const inGame = !!(roomCode && token && state);
+  $('entryPanel').classList.toggle('hidden', inGame);
+  $('gameArea').classList.toggle('hidden', !inGame);
+  if (!inGame) return;
+  const s = state;
+  const [label, cls] = phaseLabel(s);
+  $('banner').className = cls;
+  $('phaseText').textContent = label;
+  renderCountdown();
+
+  const isHost = s.you && s.you.id === s.hostId;
+  $('roomCodeText').textContent = s.roomCode;
+  $('lobbyPanel').classList.toggle('hidden', s.phase !== 'lobby' && s.phase !== 'ended');
+  $('hostControls').classList.toggle('hidden', !(isHost && s.phase === 'lobby'));
+  $('rematchControls').classList.toggle('hidden', !(isHost && s.phase === 'ended'));
+  $('lobbyHint').textContent = s.phase === 'lobby'
+    ? '目前 ' + s.players.length + ' 人（需要 ' + s.minPlayers + '–' + s.maxPlayers + ' 人）' + (isHost ? '' : '，等待房主開始')
+    : '';
+  $('startBtn').disabled = s.players.length < s.minPlayers;
+  $('addAiBtn').disabled = s.players.length >= s.maxPlayers;
+  $('tallyText').textContent = '🏆 累計戰績：好人勝 ' + s.tally.good + ' 局 ・ 狼人勝 ' + s.tally.wolf + ' 局';
+
+  // 身分卡
+  const role = s.you && s.you.role;
+  if (role && ROLE_INFO[role]) {
+    $('roleIcon').textContent = ROLE_INFO[role].icon;
+    $('roleName').textContent = '你是【' + ROLE_INFO[role].name + '】' + (s.you.alive ? '' : '（已出局）');
+    $('roleDesc').textContent = ROLE_INFO[role].desc;
+    let extra = '';
+    if (role === 'wolf' && s.you.pack) {
+      extra = '狼人同伴：' + s.you.pack.filter(p => p.seat !== s.you.seat)
+        .map(p => p.seat + ' 號 ' + p.name + (p.alive ? '' : '（出局）')).join('、');
+    } else if (role === 'seer' && s.you.checks && s.you.checks.length) {
+      extra = '查驗紀錄：' + s.you.checks.map(c => c.seat + ' 號=' + (c.result === 'wolf' ? '🐺狼人' : '✅好人')).join('、');
+    } else if (role === 'witch' && s.you.potions) {
+      extra = '解藥：' + (s.you.potions.save ? '還在' : '已用') + ' ・ 毒藥：' + (s.you.potions.poison ? '還在' : '已用');
+    } else if (role === 'guard' && s.you.lastGuardSeat) {
+      extra = '上一晚守護了 ' + s.you.lastGuardSeat + ' 號（今晚不能再守他）';
+    }
+    $('roleExtra').textContent = extra;
+  } else {
+    $('roleIcon').textContent = '🎭';
+    $('roleName').textContent = '尚未發牌';
+    $('roleDesc').textContent = '遊戲開始後，你的秘密身分會出現在這裡。';
+    $('roleExtra').textContent = '';
+  }
+
+  // 座位
+  const selectable = selectableSeats(s);
+  $('seats').innerHTML = s.players.map(p => {
+    const classes = ['seat'];
+    if (!p.alive) classes.push('dead');
+    if (s.you && p.seat === s.you.seat) classes.push('me');
+    if (selectable.has(p.seat)) classes.push('selectable');
+    if (selectedSeat === p.seat) classes.push('selected');
+    if (s.revote && s.revoteCandidateSeats.includes(p.seat)) classes.push('candidate');
+    let badges = '';
+    if (p.isAI) badges += '<span class="badge">AI</span>';
+    if (p.isHost) badges += '<span class="badge">房主</span>';
+    if (!p.alive && s.phase !== 'lobby') badges += '<span class="badge dead">💀 出局</span>';
+    if (s.phase === 'discuss' && p.alive) badges += p.ready ? '<span class="badge good">✅ 準備好</span>' : '<span class="badge">💬 討論中</span>';
+    if (s.phase === 'vote' && p.alive) badges += p.voted ? '<span class="badge good">🗳️ 已投票</span>' : '<span class="badge">思考中</span>';
+    if (s.phase === 'ended' && p.role) {
+      badges += '<span class="badge ' + (p.role === 'wolf' ? 'wolf' : 'good') + '">' +
+        ROLE_INFO[p.role].icon + ' ' + ROLE_INFO[p.role].name + '</span>';
+    }
+    if (s.you && s.you.pack && s.you.pack.some(q => q.seat === p.seat) && p.seat !== s.you.seat && s.phase !== 'ended') {
+      badges += '<span class="badge wolf">🐺 同伴</span>';
+    }
+    return '<div class="' + classes.join(' ') + '" data-seat="' + p.seat + '">' +
+      '<div class="num">' + p.seat + '</div>' +
+      '<div class="avatar">' + (p.alive ? AVATARS[(p.seat - 1) % AVATARS.length] : '💀') + '</div>' +
+      '<div class="name">' + esc(p.name) + (s.you && p.seat === s.you.seat ? '（你）' : '') + '</div>' +
+      '<div class="meta">勝場 ' + p.wins + '</div><div>' + badges + '</div></div>';
+  }).join('');
+  document.querySelectorAll('.seat.selectable').forEach(el => {
+    el.onclick = () => { selectedSeat = Number(el.dataset.seat); render(); };
+  });
+
+  renderActions(s);
+  renderChat(s);
+  renderLogs(s);
+}
+function actionButton(text, cls, fn, disabled) {
+  const b = document.createElement('button');
+  b.textContent = text;
+  if (cls) b.className = cls;
+  b.disabled = !!disabled;
+  b.onclick = fn;
+  return b;
+}
+function selectedPlayer(s) {
+  return s.players.find(p => p.seat === selectedSeat) || null;
+}
+function renderActions(s) {
+  const need = s.you && s.you.actionNeeded;
+  const box = $('actionButtons');
+  box.innerHTML = '';
+  const sel = selectedPlayer(s);
+  const selText = sel ? '已選擇 ' + sel.seat + ' 號 ' + sel.name : '點選上方座位選擇目標';
+  let title = '行動', text = '等待其他玩家……';
+  if (s.phase === 'lobby') { text = '等待房主開始遊戲。'; }
+  else if (s.phase === 'ended') { text = s.winner === 'good' ? '🎉 好人獲勝！所有身分已揭曉。' : '🐺 狼人獲勝！所有身分已揭曉。'; }
+  else if (s.phase === 'night' && !need) { text = '🌙 天黑請閉眼，等待夜晚行動結束……'; }
+  else if (need === 'guard') {
+    title = '🛡️ 守衛行動'; text = '選擇今晚要守護的玩家（可守自己）。' + selText;
+    box.appendChild(actionButton('守護他', 'primary', () => sendAction({ type:'guard', targetId: sel.id }), !sel));
+  } else if (need === 'wolfVote') {
+    title = '🐺 狼人行動';
+    const votes = s.you.wolfVotes || {};
+    const voteText = Object.entries(votes).map(([v, t]) => v + ' 號→' + t + ' 號').join('、');
+    text = '投票選擇今晚襲擊的目標（多數決，可改票）。' + (voteText ? '同伴投票：' + voteText + '。' : '') + selText;
+    box.appendChild(actionButton('襲擊他', 'primary', () => sendAction({ type:'wolfVote', targetId: sel.id }), !sel));
+  } else if (need === 'seerCheck') {
+    title = '🔮 預言家行動'; text = '選擇今晚要查驗的玩家。' + selText;
+    box.appendChild(actionButton('查驗他', 'primary', () => sendAction({ type:'seerCheck', targetId: sel.id }), !sel));
+  } else if (need === 'witch') {
+    title = '🧙‍♀️ 女巫行動';
+    const victim = s.you.witchVictimSeat;
+    text = victim
+      ? '今晚被襲擊的是 ' + victim + ' 號' + (s.you.witchVictimIsSelf ? '（就是你，不能救自己）' : '') + '。解藥與毒藥同一晚只能用一瓶。' + selText
+      : '今晚沒有人被襲擊。你可以使用毒藥，或不行動。' + selText;
+    if (victim && !s.you.witchVictimIsSelf && s.you.potions.save) {
+      box.appendChild(actionButton('💊 用解藥救 ' + victim + ' 號', 'green', () => sendAction({ type:'witchSave' })));
+    }
+    if (s.you.potions.poison) {
+      box.appendChild(actionButton('☠️ 用毒藥毒他', 'purple', () => sendAction({ type:'witchPoison', targetId: sel.id }), !sel));
+    }
+    box.appendChild(actionButton('不使用藥水', 'ghost', () => sendAction({ type:'witchPass' })));
+  } else if (need === 'hunter') {
+    title = '🏹 獵人開槍'; text = '你倒下了！選擇要帶走的玩家，或不開槍。' + selText;
+    box.appendChild(actionButton('開槍帶走他', 'primary', () => sendAction({ type:'hunterShoot', targetId: sel.id }), !sel));
+    box.appendChild(actionButton('不開槍', 'ghost', () => sendAction({ type:'hunterPass' })));
+  } else if (s.phase === 'hunter') {
+    text = '🏹 ' + s.hunterSeat + ' 號獵人正在決定要不要開槍……';
+  } else if (s.phase === 'discuss') {
+    title = '💬 白天討論';
+    text = s.you.alive
+      ? (s.you.ready ? '你已準備好，等待其他人。' : '在下方聊天討論，準備好就按按鈕進入投票。')
+      : (s.you.lastWordsAvailable ? '你已出局，可以在下方留一句遺言。' : '你已出局，靜靜觀戰吧。');
+    if (need === 'ready') {
+      box.appendChild(actionButton('✅ 準備好投票', 'primary', () => sendAction({ type:'ready' })));
+    }
+  } else if (s.phase === 'vote') {
+    title = '🗳️ 投票放逐';
+    text = !s.you.alive ? '你已出局，不能投票。'
+      : (s.you.myVoteSeat ? '你已投票（可改票），等待其他人。' : '選擇你認為是狼人的玩家。') + selText;
+    if (s.you.alive) {
+      box.appendChild(actionButton('投他一票', 'primary', () => sendAction({ type:'vote', targetId: sel.id }), !sel));
+      box.appendChild(actionButton('棄票', 'ghost', () => sendAction({ type:'vote', targetId:'abstain' })));
+    }
+  }
+  $('actionTitle').textContent = title;
+  $('actionText').textContent = text;
+  $('actionPanel').classList.toggle('pulse', !!need && need !== 'ready');
+}
+function renderChat(s) {
+  const box = $('chatBox');
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = s.chat.length ? s.chat.map(m =>
+    '<div class="chatmsg' + (s.you && m.seat === s.you.seat ? ' mine' : '') + (m.lastWords ? ' lastwords' : '') + '">' +
+    '<b>' + m.seat + ' 號 ' + esc(m.name) + '</b>' + (m.lastWords ? '（遺言）' : '') + '：' + esc(m.text) + '</div>'
+  ).join('') : '<p class="hint">還沒有人發言。</p>';
+  if (atBottom) box.scrollTop = box.scrollHeight;
+  const canChat = s.phase === 'discuss' && s.you && (s.you.alive || s.you.lastWordsAvailable);
+  $('chatInput').disabled = !canChat;
+  $('chatSendBtn').disabled = !canChat;
+  $('chatInput').placeholder = s.phase !== 'discuss' ? '只有白天討論時間可以發言'
+    : (s.you && !s.you.alive ? '留下你的遺言（只能一句）' : '說說你的推理……');
+}
+function renderLogs(s) {
+  const box = $('logBox');
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  let html = s.log.map(l => '<div class="logmsg">' + esc(l.msg) + '</div>').join('');
+  if (s.lastVote && Object.keys(s.lastVote.detail).length) {
+    html += '<div class="logmsg">🗳️ 上次投票明細：' +
+      Object.entries(s.lastVote.detail).map(([v, t]) => v + ' 號→' + t + ' 號').join('、') + '</div>';
+  }
+  box.innerHTML = html || '<p class="hint">尚無紀錄。</p>';
+  if (atBottom) box.scrollTop = box.scrollHeight;
+  const priv = (s.you && s.you.privateLog) || [];
+  $('privateBox').innerHTML = priv.length
+    ? priv.map(l => '<div class="privmsg">' + esc(l.msg) + '</div>').join('')
+    : '<p class="hint">遊戲開始後，你的秘密資訊會出現在這裡。</p>';
+}
+if (roomCode && token) poll(); else render();
+</script>
+</body>
+</html>
