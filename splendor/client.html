@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>璀璨寶石線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #2a1454 radial-gradient(circle at 20% 10%, #4b2382 0, transparent 45%),
+                radial-gradient(circle at 85% 90%, #123a6d 0, transparent 45%), #2a1454;
+    background-attachment: fixed;
+    color: #1c1033; min-height: 100vh; font-size: 17px;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .18;
+    background-image: radial-gradient(#fff 1.6px, transparent 1.7px);
+    background-size: 22px 22px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 14px 12px 60px; position: relative; }
+  header { text-align: center; margin: 10px 0 16px; }
+  header h1 {
+    display: inline-block; font-size: clamp(34px, 7vw, 56px); font-weight: 900; letter-spacing: 2px;
+    color: #ffd23f; -webkit-text-stroke: 2px #14082e;
+    text-shadow: 4px 4px 0 #14082e, 8px 8px 0 rgba(0,0,0,.35);
+    transform: rotate(-1.5deg);
+  }
+  header p { color: #ffe9a8; font-weight: 700; margin-top: 6px; text-shadow: 2px 2px 0 #14082e; }
+  .panel {
+    background: #fff7e0; border: 4px solid #14082e; border-radius: 18px;
+    box-shadow: 7px 7px 0 #14082e; padding: 16px; margin-bottom: 18px;
+  }
+  .panel h2 { font-size: 24px; font-weight: 900; margin-bottom: 10px; }
+  .btn {
+    display: inline-block; border: 3px solid #14082e; border-radius: 12px; cursor: pointer;
+    background: #ffd23f; color: #14082e; font-weight: 900; font-size: 18px;
+    padding: 10px 20px; box-shadow: 4px 4px 0 #14082e; transition: transform .08s;
+    font-family: inherit;
+  }
+  .btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 #14082e; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.red { background: #ef476f; color: #fff; }
+  .btn.green { background: #06d6a0; }
+  .btn.blue { background: #4cc9f0; }
+  .btn.small { font-size: 15px; padding: 6px 12px; border-width: 2.5px; box-shadow: 3px 3px 0 #14082e; }
+  input[type=text] {
+    font-size: 19px; font-weight: 700; padding: 10px 14px; border: 3px solid #14082e;
+    border-radius: 12px; width: 100%; max-width: 320px; font-family: inherit; background: #fff;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .room-code { font-size: 34px; font-weight: 900; letter-spacing: 6px; color: #b5179e; }
+  .player-chip {
+    border: 3px solid #14082e; border-radius: 999px; padding: 6px 16px; font-weight: 900;
+    background: #fff; font-size: 17px;
+  }
+  .player-chip.me { background: #ffd23f; }
+  .banner {
+    text-align: center; font-size: clamp(20px, 4.5vw, 30px); font-weight: 900;
+    background: #ef476f; color: #fff; border: 4px solid #14082e; border-radius: 16px;
+    box-shadow: 6px 6px 0 #14082e; padding: 12px; margin-bottom: 18px;
+    text-shadow: 2px 2px 0 #14082e;
+  }
+  .banner.mine { background: #06d6a0; }
+  .banner.final { background: #b5179e; }
+
+  /* 寶石 */
+  .gem {
+    display: inline-block; width: 30px; height: 30px; flex: none; position: relative;
+    clip-path: polygon(50% 0, 100% 32%, 78% 100%, 22% 100%, 0 32%);
+    filter: drop-shadow(2px 2px 0 rgba(20,8,46,.85));
+  }
+  .gem::after {
+    content: ""; position: absolute; left: 18%; top: 8%; width: 34%; height: 26%;
+    background: rgba(255,255,255,.85); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .gem.white { background: linear-gradient(145deg,#ffffff,#c9d6e8 55%,#8fb3d9); }
+  .gem.blue  { background: linear-gradient(145deg,#7dd3fc,#2563eb 55%,#1e3a8a); }
+  .gem.green { background: linear-gradient(145deg,#6ee7b7,#059669 55%,#064e3b); }
+  .gem.red   { background: linear-gradient(145deg,#fda4af,#e11d48 55%,#881337); }
+  .gem.black { background: linear-gradient(145deg,#9ca3af,#374151 55%,#030712); }
+  .gem.gold  { background: linear-gradient(145deg,#fde68a,#f59e0b 55%,#92400e); }
+  .gem.big { width: 54px; height: 54px; }
+  .gem.small { width: 22px; height: 22px; }
+
+  /* 供應區 */
+  .supply { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .supply-item {
+    border: 3.5px solid #14082e; border-radius: 16px; background: #fff; cursor: pointer;
+    padding: 10px 8px 8px; width: 104px; text-align: center; box-shadow: 4px 4px 0 #14082e;
+    font-family: inherit; position: relative; transition: transform .08s;
+  }
+  .supply-item .count {
+    position: absolute; top: -12px; right: -10px; background: #14082e; color: #ffd23f;
+    font-weight: 900; font-size: 20px; border-radius: 999px; min-width: 36px; padding: 2px 6px;
+    border: 2.5px solid #ffd23f;
+  }
+  .supply-item .name { font-weight: 900; font-size: 16px; margin-top: 4px; }
+  .supply-item.selected { background: #ffe66d; transform: translateY(-6px) rotate(-2deg); outline: 4px solid #ef476f; }
+  .supply-item:disabled { opacity: .5; cursor: not-allowed; }
+  .supply-item.gold-item { cursor: default; background: #fff3c4; }
+
+  /* 貴族 */
+  .nobles { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .noble {
+    width: 150px; border: 4px solid #14082e; border-radius: 16px; text-align: center;
+    background: linear-gradient(160deg,#ffe9a8,#f4b942); box-shadow: 5px 5px 0 #14082e; padding: 10px 6px;
+  }
+  .noble .crown { font-size: 40px; line-height: 1; filter: drop-shadow(2px 2px 0 rgba(20,8,46,.6)); }
+  .noble .pts { font-weight: 900; font-size: 22px; }
+  .req { display: flex; justify-content: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .req-item { display: flex; align-items: center; gap: 3px; font-weight: 900; font-size: 19px; }
+
+  /* 發展卡 */
+  .tier-row { display: flex; gap: 12px; overflow-x: auto; padding: 8px 2px 14px; }
+  .tier-label { font-weight: 900; font-size: 20px; margin: 6px 0 0; }
+  .card {
+    flex: none; width: 168px; border: 4px solid #14082e; border-radius: 18px; overflow: hidden;
+    background: #fff; box-shadow: 6px 6px 0 #14082e; display: flex; flex-direction: column;
+  }
+  .card .art {
+    height: 92px; display: flex; align-items: center; justify-content: center; position: relative;
+    border-bottom: 3.5px solid #14082e;
+  }
+  .card .art::before {
+    content: ""; position: absolute; inset: 0; opacity: .25;
+    background-image: radial-gradient(#fff 1.8px, transparent 1.9px); background-size: 14px 14px;
+  }
+  .art.white { background: linear-gradient(150deg,#e0f2fe,#94a3b8); }
+  .art.blue  { background: linear-gradient(150deg,#38bdf8,#1d4ed8); }
+  .art.green { background: linear-gradient(150deg,#34d399,#065f46); }
+  .art.red   { background: linear-gradient(150deg,#fb7185,#9f1239); }
+  .art.black { background: linear-gradient(150deg,#6b7280,#111827); }
+  .card .prestige {
+    position: absolute; top: 6px; left: 8px; z-index: 2; background: #ffd23f; color: #14082e;
+    border: 3px solid #14082e; border-radius: 999px; font-weight: 900; font-size: 22px;
+    min-width: 42px; text-align: center; padding: 1px 6px; box-shadow: 3px 3px 0 #14082e;
+  }
+  .card .tier-tag {
+    position: absolute; top: 8px; right: 8px; z-index: 2; background: #14082e; color: #ffd23f;
+    font-weight: 900; font-size: 14px; border-radius: 8px; padding: 2px 8px;
+  }
+  .card .body { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card .bonus-name { font-weight: 900; font-size: 17px; text-align: center; }
+  .cost { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 30px; }
+  .cost-item {
+    display: flex; align-items: center; gap: 3px; font-weight: 900; font-size: 20px;
+    background: #f1e9ff; border: 2.5px solid #14082e; border-radius: 999px; padding: 1px 9px 1px 4px;
+  }
+  .card .actions { display: flex; gap: 7px; margin-top: auto; }
+  .card .actions .btn { flex: 1; padding: 8px 2px; font-size: 16px; }
+  .card.affordable { outline: 4px solid #06d6a0; }
+  .deck-card {
+    flex: none; width: 168px; border: 4px dashed #14082e; border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: repeating-linear-gradient(45deg,#3b1d6e,#3b1d6e 14px,#2a1454 14px,#2a1454 28px);
+    color: #ffd23f; font-weight: 900; font-size: 19px; text-align: center; padding: 14px 8px;
+    box-shadow: 6px 6px 0 #14082e;
+  }
+  .deck-card .btn { margin-top: 6px; }
+
+  /* 玩家區 */
+  .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .player-box {
+    border: 4px solid #14082e; border-radius: 18px; background: #fff; padding: 13px;
+    box-shadow: 6px 6px 0 #14082e;
+  }
+  .player-box.turn { background: #fff3b0; outline: 4px solid #ef476f; }
+  .player-box.me { background: #e0fbff; }
+  .player-box.me.turn { background: #fff3b0; }
+  .player-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .player-name { font-weight: 900; font-size: 21px; }
+  .prestige-badge {
+    background: #b5179e; color: #fff; border: 3px solid #14082e; border-radius: 999px;
+    font-weight: 900; font-size: 20px; padding: 2px 14px; box-shadow: 3px 3px 0 #14082e; white-space: nowrap;
+  }
+  .stat-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; align-items: center; }
+  .stat-label { font-weight: 900; font-size: 15px; width: 62px; flex: none; }
+  .mini {
+    display: inline-flex; align-items: center; gap: 3px; font-weight: 900; font-size: 18px;
+    border: 2.5px solid #14082e; border-radius: 999px; padding: 1px 9px 1px 4px; background: #f8f4ff;
+  }
+  .mini.zero { opacity: .35; }
+  .reserved-row { display: flex; gap: 12px; overflow-x: auto; padding: 8px 2px 12px; }
+  .empty-note { font-weight: 700; color: #6b5b8f; padding: 8px 2px; }
+
+  .log { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  .log-item {
+    background: #fff; border: 3px solid #14082e; border-radius: 14px; padding: 7px 13px;
+    font-weight: 700; box-shadow: 3px 3px 0 #14082e; width: fit-content; max-width: 100%;
+  }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(20,8,46,.72); display: none;
+    align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #fff7e0; border: 5px solid #14082e; border-radius: 22px; box-shadow: 9px 9px 0 #14082e;
+    padding: 22px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: center;
+  }
+  .modal h2 { font-size: 28px; font-weight: 900; margin-bottom: 12px; }
+  .discard-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 14px 0; }
+  .discard-item {
+    border: 3.5px solid #14082e; border-radius: 16px; background: #fff; cursor: pointer;
+    padding: 10px; width: 100px; font-family: inherit; box-shadow: 4px 4px 0 #14082e; position: relative;
+  }
+  .discard-item .pick {
+    position: absolute; top: -12px; right: -10px; background: #ef476f; color: #fff;
+    border: 2.5px solid #14082e; border-radius: 999px; font-weight: 900; min-width: 34px; padding: 1px 6px;
+  }
+  .noble-choice { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 14px 0; }
+  .noble-choice .noble { cursor: pointer; font-family: inherit; }
+  .noble-choice .noble:hover { transform: translateY(-4px) rotate(-1deg); }
+  details.rules summary { font-weight: 900; font-size: 20px; cursor: pointer; }
+  details.rules li { margin: 7px 0 7px 22px; font-weight: 600; line-height: 1.55; }
+  .mode-btn.active { background: #ef476f; color: #fff; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 80;
+    background: #14082e; color: #ffd23f; font-weight: 900; font-size: 18px;
+    border: 3px solid #ffd23f; border-radius: 14px; padding: 12px 22px; display: none;
+    box-shadow: 5px 5px 0 rgba(0,0,0,.4); max-width: 92vw; text-align: center;
+  }
+  @media (max-width: 640px) {
+    .card, .deck-card { width: 150px; }
+    .supply-item { width: 92px; }
+    .noble { width: 132px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💎 璀璨寶石 💎</h1>
+    <p>收集寶石・買下礦場・贏得貴族青睞，先到 15 聲望!</p>
+  </header>
+
+  <!-- 大廳 -->
+  <section id="lobby" class="panel">
+    <h2>🏰 寶石商人大廳</h2>
+    <div id="lobby-join">
+      <div class="row" style="margin-bottom:14px">
+        <input type="text" id="nickname" maxlength="12" placeholder="你的暱稱">
+      </div>
+      <div class="row">
+        <button class="btn red" id="btn-create">建立房間</button>
+        <input type="text" id="join-code" maxlength="5" placeholder="房間代碼" style="max-width:170px;text-transform:uppercase">
+        <button class="btn blue" id="btn-join">加入房間</button>
+      </div>
+    </div>
+    <div id="lobby-room" class="hidden">
+      <p style="font-weight:900;font-size:19px">房間代碼(傳給朋友加入):</p>
+      <p class="room-code" id="room-code"></p>
+      <div class="row" id="lobby-players" style="margin:14px 0"></div>
+      <div class="row" id="host-controls">
+        <button class="btn blue" id="btn-ai">＋ 加入 AI</button>
+        <button class="btn green" id="btn-start">開始遊戲(2–4 人)</button>
+      </div>
+      <p id="lobby-wait" class="hidden" style="font-weight:800">等待房主開始遊戲…</p>
+    </div>
+  </section>
+
+  <!-- 遊戲 -->
+  <main id="game" class="hidden">
+    <div class="banner" id="banner"></div>
+
+    <section class="panel">
+      <h2>👑 貴族拜訪(獎勵色達標自動 +3 聲望)</h2>
+      <div class="nobles" id="nobles"></div>
+    </section>
+
+    <section class="panel">
+      <h2>💎 寶石供應區</h2>
+      <div class="row" style="justify-content:center;margin-bottom:12px">
+        <button class="btn small mode-btn active" id="mode-3">拿 3 種不同</button>
+        <button class="btn small mode-btn" id="mode-2">拿 2 個同色(供應 ≥4)</button>
+        <button class="btn small green" id="btn-take" disabled>確認拿取</button>
+      </div>
+      <div class="supply" id="supply"></div>
+      <p id="take-hint" style="text-align:center;font-weight:800;margin-top:10px"></p>
+    </section>
+
+    <section class="panel">
+      <h2>🃏 發展卡市場</h2>
+      <div id="market"></div>
+    </section>
+
+    <section class="panel">
+      <h2>🎒 我的保留卡(<span id="reserved-count">0</span>/3)</h2>
+      <div class="reserved-row" id="my-reserved"></div>
+    </section>
+
+    <section class="panel">
+      <h2>🧑‍🤝‍🧑 商人們</h2>
+      <div class="players" id="players"></div>
+      <div class="row" style="margin-top:16px;justify-content:center">
+        <button class="btn red hidden" id="btn-pass">無法行動，跳過</button>
+        <button class="btn green hidden" id="btn-rematch">再來一局(回大廳)</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>📜 村莊紀錄</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+
+  <section class="panel">
+    <details class="rules">
+      <summary>📖 玩法規則(點開看)</summary>
+      <ul>
+        <li><b>目標:</b>收集聲望,有人在自己回合結束時達到 <b>15 聲望</b>就觸發最後一輪(每人回合數相同),聲望最高者獲勝;平手比發展卡張數,少者勝。</li>
+        <li><b>每回合做一件事:</b>①拿 3 種不同寶石(供應不足時拿現有的種類)②拿 2 個同色寶石(該色供應至少 4 枚)③保留一張發展卡並拿 1 枚黃金(保留上限 3 張)④買一張發展卡。</li>
+        <li><b>發展卡:</b>卡面大寶石是獎勵色,之後買牌時該色費用永久 -1(可累積);左上角數字是聲望;下方是費用。付款自動計算,黃金是萬用籌碼。</li>
+        <li><b>籌碼上限 10 枚:</b>回合結束超過要歸還超額部分。</li>
+        <li><b>貴族:</b>回合結束時若你的獎勵色數量達到貴族要求,貴族自動拜訪 +3 聲望(不花行動;同時符合多位時選一位)。</li>
+        <li>寶石:鑽石(白)、藍寶石(藍)、祖母綠(綠)、紅寶石(紅)、縞瑪瑙(黑)、黃金(萬用)。</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<!-- 歸還籌碼 -->
+<div class="modal-bg" id="discard-modal">
+  <div class="modal">
+    <h2>🎒 籌碼超過 10 枚!</h2>
+    <p style="font-weight:800" id="discard-text"></p>
+    <div class="discard-grid" id="discard-grid"></div>
+    <button class="btn green" id="btn-discard" disabled>確認歸還</button>
+  </div>
+</div>
+
+<!-- 選貴族 -->
+<div class="modal-bg" id="noble-modal">
+  <div class="modal">
+    <h2>👑 多位貴族想拜訪你!</h2>
+    <p style="font-weight:800">選擇一位貴族(+3 聲望):</p>
+    <div class="noble-choice" id="noble-choice"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const COLORS = ['white','blue','green','red','black'];
+const COLOR_NAMES = { white:'鑽石', blue:'藍寶石', green:'祖母綠', red:'紅寶石', black:'縞瑪瑙', gold:'黃金' };
+let roomCode = localStorage.getItem('splendor_room') || '';
+let token = localStorage.getItem('splendor_token') || '';
+let myId = localStorage.getItem('splendor_id') || '';
+let state = null;
+let takeMode = 3;           // 3 = 三種不同, 2 = 兩枚同色
+let takeSelected = [];      // 已選顏色
+let discardSelected = {};   // 歸還選擇 {color:n}
+let pollTimer = null;
+
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2800);
+}
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || '連線失敗');
+  return data;
+}
+function gem(color, size) { return '<span class="gem ' + color + (size ? ' ' + size : '') + '"></span>'; }
+function me() { return state && state.players.find(p => p.id === myId); }
+function isMyTurn() { return state && state.phase === 'playing' && state.actorId === myId && !state.pending; }
+function myPending() { return state && state.pending && state.pending.playerId === myId ? state.pending : null; }
+
+// ---------- 大廳 ----------
+$('btn-create').onclick = async () => {
+  try {
+    const d = await api('api/rooms', { nickname: $('nickname').value.trim() || '玩家' });
+    saveSession(d.roomCode, d.playerId, d.token);
+    startPolling();
+  } catch (e) { toast(e.message); }
+};
+$('btn-join').onclick = async () => {
+  const code = $('join-code').value.trim().toUpperCase();
+  if (code.length !== 5) return toast('請輸入 5 碼房間代碼');
+  try {
+    const d = await api('api/rooms/' + code + '/join', { nickname: $('nickname').value.trim() || '玩家' });
+    saveSession(code, d.playerId, d.token);
+    startPolling();
+  } catch (e) { toast(e.message); }
+};
+function saveSession(code, id, tok) {
+  roomCode = code; myId = id; token = tok;
+  localStorage.setItem('splendor_room', code);
+  localStorage.setItem('splendor_id', id);
+  localStorage.setItem('splendor_token', tok);
+}
+$('btn-ai').onclick = () => act('ai');
+$('btn-start').onclick = () => act('start');
+$('btn-rematch').onclick = () => act('rematch');
+async function act(action, extra) {
+  try {
+    await api('api/rooms/' + roomCode + '/' + action, Object.assign({ token }, extra || {}));
+    await refresh();
+  } catch (e) { toast(e.message); }
+}
+async function gameAction(body) {
+  try {
+    await api('api/rooms/' + roomCode + '/action', Object.assign({ token }, body));
+    takeSelected = []; discardSelected = {};
+    await refresh();
+  } catch (e) { toast(e.message); }
+}
+
+// ---------- 拿籌碼 ----------
+$('mode-3').onclick = () => { takeMode = 3; takeSelected = []; render(); };
+$('mode-2').onclick = () => { takeMode = 2; takeSelected = []; render(); };
+function clickSupply(color) {
+  if (!isMyTurn() || color === 'gold') return;
+  if (takeMode === 2) {
+    takeSelected = takeSelected[0] === color ? [] : [color, color];
+  } else {
+    const i = takeSelected.indexOf(color);
+    if (i >= 0) takeSelected.splice(i, 1);
+    else if (takeSelected.length < 3) takeSelected.push(color);
+  }
+  render();
+}
+$('btn-take').onclick = () => { if (takeSelected.length) gameAction({ type: 'take', colors: takeSelected }); };
+$('btn-pass').onclick = () => gameAction({ type: 'pass' });
+
+// ---------- 歸還 / 貴族 ----------
+function clickDiscard(color) {
+  const p = myPending(); if (!p || p.type !== 'discard') return;
+  const held = me().tokens[color];
+  const cur = discardSelected[color] || 0;
+  const total = Object.values(discardSelected).reduce((s, n) => s + n, 0);
+  if (cur < held && total < p.excess) discardSelected[color] = cur + 1;
+  else if (cur > 0) discardSelected[color] = 0;
+  renderDiscard();
+}
+$('btn-discard').onclick = () => gameAction({ type: 'discard', tokens: discardSelected });
+
+// ---------- 輪詢 / 渲染 ----------
+async function refresh() {
+  if (!roomCode || !token) return;
+  try {
+    state = await api('api/rooms/' + roomCode + '/state?token=' + encodeURIComponent(token));
+    render();
+  } catch (e) {
+    if (/驗證|找不到/.test(e.message)) {
+      localStorage.removeItem('splendor_room'); localStorage.removeItem('splendor_token');
+      roomCode = ''; token = ''; state = null; render();
+    }
+  }
+}
+function startPolling() {
+  refresh();
+  if (!pollTimer) pollTimer = setInterval(refresh, 1500);
+}
+
+function cardHtml(card, source, tier, index) {
+  const legal = state.you && state.you.legal;
+  const affordable = legal && (source === 'market'
+    ? legal.affordableMarket.some(a => a.tier === tier && a.index === index)
+    : legal.affordableReserved.includes(index));
+  const cost = COLORS.filter(c => card.cost[c])
+    .map(c => '<span class="cost-item">' + gem(c, 'small') + card.cost[c] + '</span>').join('');
+  let buttons = '';
+  if (state.phase === 'playing') {
+    buttons = '<div class="actions">' +
+      '<button class="btn small green" ' + (isMyTurn() && affordable ? '' : 'disabled') +
+        ' onclick="buyCard(\'' + source + '\',' + (tier || 0) + ',' + index + ')">購買</button>' +
+      (source === 'market'
+        ? '<button class="btn small blue" ' + (isMyTurn() && legal && legal.canReserve ? '' : 'disabled') +
+          ' onclick="reserveCard(' + tier + ',' + index + ')">保留+黃金</button>'
+        : '') +
+      '</div>';
+  }
+  return '<div class="card' + (affordable && isMyTurn() ? ' affordable' : '') + '">' +
+    '<div class="art ' + card.bonus + '"><span class="prestige">' + card.prestige + '</span>' +
+    '<span class="tier-tag">' + '★'.repeat(card.tier) + '</span>' + gem(card.bonus, 'big') + '</div>' +
+    '<div class="body"><div class="bonus-name">' + COLOR_NAMES[card.bonus] + '獎勵</div>' +
+    '<div class="cost">' + cost + '</div>' + buttons + '</div></div>';
+}
+window.buyCard = (source, tier, index) =>
+  gameAction(source === 'market' ? { type: 'buy', source, tier, index } : { type: 'buy', source, index });
+window.reserveCard = (tier, index) => gameAction({ type: 'reserve', tier, index });
+window.clickSupply = clickSupply;
+window.clickDiscard = clickDiscard;
+window.chooseNoble = id => gameAction({ type: 'noble', nobleId: id });
+
+function nobleHtml(n, clickable) {
+  const req = COLORS.filter(c => n.req[c])
+    .map(c => '<span class="req-item">' + gem(c) + '×' + n.req[c] + '</span>').join('');
+  const tag = clickable ? 'button' : 'div';
+  const onclick = clickable ? ' onclick="chooseNoble(\'' + n.id + '\')"' : '';
+  return '<' + tag + ' class="noble"' + onclick + '><div class="crown">👑</div>' +
+    '<div class="pts">+3 聲望</div><div class="req">' + req + '</div></' + tag + '>';
+}
+function statRow(label, values, includeGold) {
+  const colors = includeGold ? [...COLORS, 'gold'] : COLORS;
+  return '<div class="stat-row"><span class="stat-label">' + label + '</span>' +
+    colors.map(c => '<span class="mini' + (values[c] ? '' : ' zero') + '">' + gem(c, 'small') + values[c] + '</span>').join('') +
+    '</div>';
+}
+
+function render() {
+  const inRoom = !!state;
+  $('lobby-join').classList.toggle('hidden', inRoom);
+  $('lobby-room').classList.toggle('hidden', !inRoom || state.phase !== 'lobby');
+  $('lobby').classList.toggle('hidden', inRoom && state.phase !== 'lobby');
+  $('game').classList.toggle('hidden', !inRoom || state.phase === 'lobby');
+  if (!inRoom) return;
+
+  if (state.phase === 'lobby') {
+    $('room-code').textContent = state.roomCode;
+    $('lobby-players').innerHTML = state.players.map(p =>
+      '<span class="player-chip' + (p.id === myId ? ' me' : '') + '">' +
+      (p.isAI ? '🤖 ' : '🧑 ') + esc(p.name) + (p.isHost ? ' 👑房主' : '') +
+      (p.wins ? ' 🏆×' + p.wins : '') + '</span>').join('');
+    const isHost = state.hostId === myId;
+    $('host-controls').classList.toggle('hidden', !isHost);
+    $('lobby-wait').classList.toggle('hidden', isHost);
+    $('btn-start').disabled = state.players.length < 2;
+    $('btn-ai').disabled = state.players.length >= 4;
+    return;
+  }
+
+  // 橫幅
+  const banner = $('banner');
+  const actor = state.players.find(p => p.id === state.actorId);
+  banner.className = 'banner';
+  if (state.phase === 'finished') {
+    const winners = state.players.filter(p => state.winners.includes(p.id));
+    banner.textContent = '🏆 ' + winners.map(w => w.name).join('、') + ' 獲勝!(' +
+      winners.map(w => w.prestige).join('/') + ' 聲望)';
+    banner.classList.add('final');
+  } else if (myPending()) {
+    banner.textContent = myPending().type === 'discard' ? '🎒 輪到你:歸還超額籌碼' : '👑 輪到你:選擇一位貴族';
+    banner.classList.add('mine');
+  } else if (isMyTurn()) {
+    banner.textContent = '💎 輪到你了!拿寶石 / 保留 / 買卡,選一件事做';
+    banner.classList.add('mine');
+  } else {
+    banner.textContent = '⏳ 等待 ' + (actor ? actor.name : '') + ' 行動…' +
+      (state.finalTriggered ? '(最後一輪!)' : '');
+    if (state.finalTriggered) banner.classList.add('final');
+  }
+
+  // 貴族
+  $('nobles').innerHTML = state.nobles.length
+    ? state.nobles.map(n => nobleHtml(n, false)).join('')
+    : '<span class="empty-note">貴族都已被拜訪完畢</span>';
+
+  // 供應區
+  $('mode-3').classList.toggle('active', takeMode === 3);
+  $('mode-2').classList.toggle('active', takeMode === 2);
+  const available = COLORS.filter(c => state.supply[c] > 0);
+  $('supply').innerHTML = [...COLORS, 'gold'].map(c => {
+    const selected = takeSelected.includes(c);
+    const disabled = !isMyTurn() || c === 'gold' || state.supply[c] === 0 ||
+      (takeMode === 2 && state.supply[c] < 4);
+    return '<button class="supply-item' + (c === 'gold' ? ' gold-item' : '') + (selected ? ' selected' : '') +
+      '" ' + (disabled ? 'disabled' : '') + ' onclick="clickSupply(\'' + c + '\')">' +
+      '<span class="count">' + state.supply[c] + '</span>' + gem(c, 'big') +
+      '<div class="name">' + COLOR_NAMES[c] + (c === 'gold' ? '(萬用)' : '') + '</div></button>';
+  }).join('');
+  const must = Math.min(3, available.length);
+  const takeValid = isMyTurn() && (takeMode === 2
+    ? takeSelected.length === 2
+    : takeSelected.length === must && must > 0);
+  $('btn-take').disabled = !takeValid;
+  $('take-hint').textContent = !isMyTurn() ? '' : takeMode === 2
+    ? '點一種供應 ≥4 的寶石,拿 2 枚同色'
+    : '點選 ' + must + ' 種不同寶石(已選 ' + takeSelected.length + '/' + must + ')';
+
+  // 市場 (三階在上)
+  $('market').innerHTML = [3, 2, 1].map(tier =>
+    '<div class="tier-label">' + '★'.repeat(tier) + ' 第 ' + tier + ' 階</div>' +
+    '<div class="tier-row">' +
+    '<div class="deck-card"><div>牌堆</div><div style="font-size:30px">' + state.deckCounts[tier] + ' 張</div>' +
+      (state.phase === 'playing'
+        ? '<button class="btn small blue" ' + (isMyTurn() && state.you.legal && state.you.legal.canReserve && state.deckCounts[tier] > 0 ? '' : 'disabled') +
+          ' onclick="reserveCard(' + tier + ',-1)">盲抽保留</button>' : '') +
+    '</div>' +
+    state.market[tier].map((card, i) => cardHtml(card, 'market', tier, i)).join('') +
+    '</div>').join('');
+
+  // 我的保留
+  const myReserved = state.you ? state.you.reserved : [];
+  $('reserved-count').textContent = myReserved.length;
+  $('my-reserved').innerHTML = myReserved.length
+    ? myReserved.map((card, i) => cardHtml(card, 'reserved', 0, i)).join('')
+    : '<span class="empty-note">還沒有保留卡。保留市場卡可拿 1 枚黃金,之後再買。</span>';
+
+  // 玩家
+  $('players').innerHTML = state.players.map(p =>
+    '<div class="player-box' + (p.id === myId ? ' me' : '') +
+      (state.phase === 'playing' && state.turnPlayerId === p.id ? ' turn' : '') + '">' +
+    '<div class="player-head"><span class="player-name">' + (p.isAI ? '🤖 ' : '🧑 ') + esc(p.name) +
+      (p.id === myId ? '(你)' : '') + (p.wins ? ' 🏆×' + p.wins : '') + '</span>' +
+    '<span class="prestige-badge">⭐ ' + p.prestige + '</span></div>' +
+    statRow('籌碼', p.tokens, true) +
+    statRow('獎勵', p.bonus, false) +
+    '<div class="stat-row"><span class="stat-label">其他</span>' +
+      '<span class="mini">🃏 發展卡 ' + p.devCount + '</span>' +
+      '<span class="mini">🎒 保留 ' + p.reservedCount + '/3</span>' +
+      '<span class="mini">👑 貴族 ' + p.nobles.length + '</span></div>' +
+    '</div>').join('');
+
+  $('btn-pass').classList.toggle('hidden',
+    !(isMyTurn() && state.you.legal && state.you.legal.canPass));
+  $('btn-rematch').classList.toggle('hidden',
+    !(state.phase === 'finished' && state.hostId === myId));
+
+  // 紀錄
+  const logEl = $('log');
+  logEl.innerHTML = state.log.slice().reverse().map(l =>
+    '<div class="log-item">' + esc(l.text) + '</div>').join('');
+
+  renderDiscard();
+  renderNobleChoice();
+}
+function renderDiscard() {
+  const p = myPending();
+  const show = p && p.type === 'discard';
+  $('discard-modal').classList.toggle('show', !!show);
+  if (!show) return;
+  const total = Object.values(discardSelected).reduce((s, n) => s + n, 0);
+  $('discard-text').textContent = '點選要歸還的籌碼,共 ' + p.excess + ' 枚(已選 ' + total + '/' + p.excess + '),再點一次取消';
+  $('discard-grid').innerHTML = [...COLORS, 'gold'].filter(c => me().tokens[c] > 0).map(c =>
+    '<button class="discard-item" onclick="clickDiscard(\'' + c + '\')">' +
+    (discardSelected[c] ? '<span class="pick">-' + discardSelected[c] + '</span>' : '') +
+    gem(c, 'big') + '<div style="font-weight:900">' + COLOR_NAMES[c] + ' ×' + me().tokens[c] + '</div></button>'
+  ).join('');
+  $('btn-discard').disabled = total !== p.excess;
+}
+function renderNobleChoice() {
+  const p = myPending();
+  const show = p && p.type === 'noble';
+  $('noble-modal').classList.toggle('show', !!show);
+  if (!show) return;
+  $('noble-choice').innerHTML = state.nobles
+    .filter(n => p.options.includes(n.id))
+    .map(n => nobleHtml(n, true)).join('');
+}
+
+if (roomCode && token) startPolling(); else render();
+</script>
+</body>
+</html>
