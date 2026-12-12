@@ -1,0 +1,1 @@
+{"name":"catan-online","version":"1.0.0","description":"歡樂線上桌遊吧卡坦島線上對戰","main":"server.js","scripts":{"start":"node server.js","test":"node test.js"},"engines":{"node":">=18"}}
