@@ -89,28 +89,59 @@
   .dir-arrow { font-size: 44px; display: inline-block; text-shadow: 3px 3px 0 #ffd166; }
   .dir-box .dtxt { background: #14213d; color: #ffd166; border: 3px solid #14141c; padding: 2px 12px; box-shadow: 4px 4px 0 #14141c; }
   .last-card { text-align: center; }
-  .last-card .cap { font-weight: 900; margin-bottom: 4px; }
+  .last-card .cap { font-weight: 900; margin-bottom: 6px; }
+  .pcard-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; vertical-align: top; }
   .pcard {
-    width: 86px; height: 122px; background: #fff; border: 4px solid #14141c; border-radius: 10px;
-    box-shadow: 6px 6px 0 #14141c; display: inline-flex; flex-direction: column;
-    align-items: center; justify-content: center; position: relative; padding: 4px;
+    width: 104px; height: 148px; flex: 0 0 auto;
+    background: linear-gradient(160deg, #ffffff 0%, #fdfbf5 72%, #f4efe2 100%);
+    border: 1.5px solid #cfc8b8; border-radius: 14px;
+    box-shadow: 0 10px 22px rgba(10,14,28,.28), 0 2px 5px rgba(10,14,28,.20), inset 0 0 0 5px #fff, inset 0 0 0 6px rgba(20,20,28,.07);
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; padding: 10px; user-select: none;
   }
-  .pcard .rank { font-size: 40px; font-weight: 900; line-height: 1; }
-  .pcard .suit { font-size: 30px; line-height: 1.05; }
-  .pcard.red-suit { color: #d90429; } .pcard.black-suit { color: #14141c; }
-  .pcard.joker { background: repeating-linear-gradient(45deg,#7209b7 0 12px,#4cc9f0 12px 24px); color: #fff; }
-  .pcard.joker .rank { font-size: 25px; -webkit-text-stroke: 1.5px #14141c; text-shadow: 3px 3px 0 #14141c; }
-  .pcard .corner { position: absolute; top: 3px; left: 6px; font-size: 15px; font-weight: 900; line-height: 1; text-align: center; }
+  .pcard .rank { display: none; }
+  .pcard .suit { font-size: 68px; line-height: 1; font-weight: 400; text-shadow: 0 2px 3px rgba(20,20,28,.14); }
+  .pcard.red-suit { color: #c8102e; } .pcard.black-suit { color: #1a1a22; }
+  .pcard .corner {
+    position: absolute; top: 8px; left: 10px; font-size: 21px; font-weight: 800;
+    line-height: 1.02; text-align: center; letter-spacing: -.5px;
+  }
+  .pcard .corner small { display: block; font-size: 17px; font-weight: 400; margin-top: 1px; }
+  .pcard .corner-br { top: auto; left: auto; bottom: 8px; right: 10px; transform: rotate(180deg); }
+  .pcard.joker { color: #5b2a86; }
+  .pcard.joker .joker-word { font-size: 19px; font-weight: 900; letter-spacing: 3px; }
+  .pcard.joker .suit { font-size: 58px; color: #7b3fb3; }
+  .pcard.back {
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 9px),
+      linear-gradient(155deg, #8f1220, #5d0a16 58%, #17264a);
+    border-color: #3c0a12;
+    box-shadow: 0 10px 22px rgba(10,14,28,.30), 0 2px 5px rgba(10,14,28,.22), inset 0 0 0 6px #fdfbf5, inset 0 0 0 8px rgba(20,20,28,.22);
+  }
   .effect-tag {
-    margin-top: 5px; background: #14213d; color: #ffd166; font-size: 12.5px; font-weight: 900;
-    padding: 1px 7px; border: 2px solid #14141c; white-space: nowrap;
+    background: #14213d; color: #ffd166; font-size: 12.5px; font-weight: 900;
+    padding: 2px 10px; border: 2px solid #14141c; border-radius: 999px; white-space: nowrap;
+    box-shadow: 2.5px 2.5px 0 #14141c; line-height: 1.35;
   }
-  .hand { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding-top: 8px; }
-  .hand .pcard { width: clamp(86px, 17vw, 104px); height: clamp(124px, 24vw, 148px); cursor: pointer; transition: transform .1s; }
-  .hand .pcard.playable:hover { transform: translateY(-12px) rotate(-1.5deg); }
-  .hand .pcard.selected { transform: translateY(-14px) rotate(-1.5deg); box-shadow: 0 0 0 4px #e63946, 8px 8px 0 #14141c; }
-  .hand .pcard.unplayable { opacity: .42; filter: grayscale(.7); cursor: not-allowed; }
-  .hand .pcard .opts { font-size: 11.5px; font-weight: 900; color: #0077b6; margin-top: 3px; text-align: center; }
+  .hand { display: flex; gap: clamp(6px, 1.6vw, 12px); justify-content: center; flex-wrap: nowrap; padding-top: 10px; }
+  .hand-card { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+  .hand .pcard {
+    width: clamp(58px, 16.5vw, 100px); height: clamp(84px, 23.5vw, 144px);
+    cursor: pointer; transition: transform .14s ease, box-shadow .14s ease, opacity .14s ease, filter .14s ease;
+  }
+  .hand .pcard .suit { font-size: clamp(38px, 10vw, 64px); }
+  .hand .pcard .corner { font-size: clamp(15px, 4vw, 21px); top: 6px; left: 8px; }
+  .hand .pcard .corner small { font-size: clamp(12px, 3.2vw, 17px); }
+  .hand .pcard .corner-br { top: auto; left: auto; bottom: 6px; right: 8px; }
+  .hand .pcard.joker .joker-word { font-size: clamp(11px, 3vw, 18px); letter-spacing: 2px; }
+  .hand .pcard.joker .suit { font-size: clamp(32px, 8.5vw, 54px); }
+  .hand .pcard.playable:hover { transform: translateY(-12px); box-shadow: 0 20px 30px rgba(10,14,28,.34), 0 4px 8px rgba(10,14,28,.22), inset 0 0 0 5px #fff, inset 0 0 0 6px rgba(20,20,28,.07); }
+  .hand .pcard.selected { transform: translateY(-14px); box-shadow: 0 0 0 3px #e63946, 0 20px 30px rgba(10,14,28,.34), inset 0 0 0 5px #fff; }
+  .hand .pcard.unplayable { opacity: .52; filter: grayscale(.45); cursor: not-allowed; }
+  .hand .opts { font-size: 11.5px; font-weight: 900; color: #0077b6; text-align: center; line-height: 1.35; }
+  .last-card .pcard { width: 112px; height: 160px; }
+  .last-card .pcard .suit { font-size: 74px; }
   .hint { text-align: center; font-weight: 900; font-size: 17px; margin: 6px 0 0; }
   .hint .bubble {
     display: inline-block; background: #fff; border: 3.5px solid #14141c; border-radius: 16px;
@@ -145,7 +176,11 @@
   @media (max-width: 560px) {
     .panel { box-shadow: 5px 5px 0 #14141c; padding: 12px; }
     .seat { min-width: 104px; padding: 6px 8px; }
-    .pcard .rank { font-size: 32px; } .pcard .suit { font-size: 24px; }
+    .last-card .pcard { width: 92px; height: 132px; }
+    .last-card .pcard .suit { font-size: 58px; }
+    .effect-tag { font-size: 11px; padding: 1px 7px; }
+    .hand .effect-tag { font-size: 10.5px; padding: 1px 6px; }
+    .hand .opts { font-size: 10px; }
   }
 </style>
 </head>
@@ -200,7 +235,7 @@
         </div>
         <div class="last-card">
           <div class="cap" id="lastCap">上一張牌</div>
-          <div id="lastCardBox"><div class="pcard" style="opacity:.35"><div class="rank">?</div><div class="effect-tag">尚未出牌</div></div></div>
+          <div id="lastCardBox"><div class="pcard-wrap"><div class="pcard back"></div><div class="effect-tag">尚未出牌</div></div></div>
           <div style="font-weight:800;font-size:13.5px;margin-top:6px;max-width:150px" id="lastEffect"></div>
         </div>
       </div>
@@ -295,17 +330,20 @@ async function api(path, body) {
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function coins(lives) { return '🪙'.repeat(lives) + '⚫'.repeat(Math.max(0, 3 - lives)); }
 
-function cardHTML(card, extra) {
+function cardHTML(card, extra, caption) {
+  const chip = '<div class="effect-tag">' + esc(card.effect || '') + '</div>' + (caption || '');
   if (card.rank === 'JOKER') {
-    return '<div class="pcard joker ' + (extra || '') + '"><div class="rank">鬼牌</div><div class="suit">🃏</div>' +
-      '<div class="effect-tag">歸零</div></div>';
+    return '<div class="pcard-wrap"><div class="pcard joker ' + (extra || '') + '">' +
+      '<div class="corner">★<small>J</small></div>' +
+      '<div class="joker-word">JOKER</div><div class="suit">★</div>' +
+      '<div class="corner corner-br">★<small>J</small></div></div>' + chip + '</div>';
   }
   const suitSym = { S: '♠', H: '♥', D: '♦', C: '♣' }[card.suit];
   const cls = (card.suit === 'H' || card.suit === 'D') ? 'red-suit' : 'black-suit';
-  return '<div class="pcard ' + cls + ' ' + (extra || '') + '">' +
-    '<div class="corner">' + card.rank + '<br>' + suitSym + '</div>' +
-    '<div class="rank">' + card.rank + '</div><div class="suit">' + suitSym + '</div>' +
-    '<div class="effect-tag">' + esc(card.effect || '') + '</div></div>';
+  const corner = '<div class="corner">' + card.rank + '<small>' + suitSym + '</small></div>';
+  const cornerBr = '<div class="corner corner-br">' + card.rank + '<small>' + suitSym + '</small></div>';
+  return '<div class="pcard-wrap"><div class="pcard ' + cls + ' ' + (extra || '') + '">' +
+    corner + '<div class="suit">' + suitSym + '</div>' + cornerBr + '</div>' + chip + '</div>';
 }
 
 async function refresh() {
@@ -363,7 +401,7 @@ function render() {
     $('lastEffect').textContent = state.lastPlay.effectText;
   } else {
     $('lastCap').textContent = '上一張牌';
-    $('lastCardBox').innerHTML = '<div class="pcard" style="opacity:.35"><div class="rank">?</div><div class="effect-tag">尚未出牌</div></div>';
+    $('lastCardBox').innerHTML = '<div class="pcard-wrap"><div class="pcard back"></div><div class="effect-tag">尚未出牌</div></div>';
     $('lastEffect').textContent = '';
   }
 
@@ -383,7 +421,7 @@ function render() {
     const cls = myTurn ? (playable ? 'playable' : 'unplayable') : '';
     const opts = card.options.length
       ? '<div class="opts">' + card.options.map(o => o.label + '→' + o.resultTotal).join(' / ') + '</div>' : '';
-    return '<div data-idx="' + card.index + '">' + cardHTML(card, cls).replace('</div>', opts + '</div>') + '</div>';
+    return '<div class="hand-card" data-idx="' + card.index + '">' + cardHTML(card, cls, opts) + '</div>';
   }).join('');
   $('handHint').textContent = state.you && !state.you.alive
     ? '你已出局，觀戰中 👀'

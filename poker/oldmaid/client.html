@@ -105,11 +105,12 @@
   .tag.turn { background:var(--red); color:#fff; }
   .mini-backs { margin-top:8px; display:flex; }
   .mini-back {
-    width:20px; height:29px; border:2.5px solid var(--ink); border-radius:4px; margin-left:-9px;
+    width:22px; height:32px; border:1.5px solid #fdfcf8; border-radius:4px; margin-left:-10px;
     background:
-      radial-gradient(circle, rgba(255,255,255,.5) 1.3px, transparent 1.4px) 0 0/7px 7px,
-      linear-gradient(145deg,var(--blue),var(--navy));
-    box-shadow:2px 2px 0 rgba(20,20,28,.55);
+      repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.16) 0 1px, transparent 1px 5px),
+      linear-gradient(150deg,#8e1626,#5c0d1a);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.85), 0 1px 3px rgba(20,20,28,.4);
   }
   .mini-back:first-child { margin-left:0; }
   .count-big { font-size:22px; font-weight:900; color:var(--navy); }
@@ -127,50 +128,61 @@
   }
   .bubble .who { color:var(--red); }
   .fan {
-    display:flex; justify-content:center; align-items:flex-end; min-height:170px;
-    padding:34px 6px 8px; flex-wrap:nowrap; overflow-x:auto;
+    display:flex; justify-content:center; align-items:flex-end; min-height:196px;
+    padding:38px 6px 10px; flex-wrap:nowrap; overflow-x:auto;
   }
   .fan-card {
-    flex:0 0 auto; width:74px; height:106px; margin-left:-26px; border:3.5px solid var(--ink);
-    border-radius:9px; position:relative; transform-origin:50% 115%;
+    flex:0 0 auto; width:84px; height:120px; margin-left:-30px;
+    border:1.5px solid #fdfcf8; border-radius:10px; position:relative; transform-origin:50% 115%;
     background:
-      radial-gradient(circle, rgba(255,255,255,.55) 2px, transparent 2.1px) 0 0/11px 11px,
-      radial-gradient(circle, rgba(255,210,63,.6) 2px, transparent 2.1px) 5px 5px/11px 11px,
-      linear-gradient(150deg,var(--blue),var(--navy) 70%);
-    box-shadow:4px 4px 0 rgba(20,20,28,.6);
-    transition:transform .15s;
+      repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 1px, transparent 1px 7px),
+      linear-gradient(150deg,#96182b,#5c0d1a 75%);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.9), inset 0 0 0 5px rgba(92,13,26,.55),
+      0 3px 8px rgba(20,20,28,.35);
+    transition:transform .15s, box-shadow .15s;
   }
   .fan-card:first-child { margin-left:0; }
-  .fan-card:before {
-    content:"?"; position:absolute; inset:0; display:grid; place-items:center;
-    font-family:"Arial Black",sans-serif; font-size:38px; color:var(--yellow);
-    -webkit-text-stroke:1.5px var(--ink); text-shadow:3px 3px 0 var(--ink);
-  }
   .fan.clickable .fan-card { cursor:pointer; }
-  .fan.clickable .fan-card:hover { transform:translateY(-24px) rotate(0deg) !important; z-index:5; outline:4px solid var(--yellow); }
+  .fan.clickable .fan-card:hover {
+    transform:translateY(-28px) rotate(0deg) !important; z-index:5;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.9), inset 0 0 0 5px rgba(92,13,26,.55),
+      0 0 0 3px var(--yellow), 0 14px 22px rgba(20,20,28,.4);
+  }
   .stage-meta { font-weight:800; color:#333; margin-top:6px; font-size:14px; }
   /* ---------- 自己的手牌 ---------- */
-  .hand { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding-top:4px; }
+  .hand { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding-top:6px; }
   .card {
-    width:66px; height:94px; background:#fff; border:3.5px solid var(--ink); border-radius:9px;
-    box-shadow:4px 4px 0 var(--ink); position:relative; padding:5px 7px; font-weight:900;
-    transition:transform .12s;
+    width:92px; height:130px; flex:0 0 auto;
+    background:linear-gradient(165deg,#ffffff,#f7f3e8);
+    border:1.5px solid #d8d2c2; border-radius:11px;
+    box-shadow:0 2px 5px rgba(20,20,28,.18), 0 8px 18px rgba(20,20,28,.14);
+    position:relative; font-weight:700;
+    font-family:Georgia,"Times New Roman","PingFang TC",serif;
+    transition:transform .12s, box-shadow .12s;
   }
-  .card:hover { transform:translateY(-6px) rotate(-1deg); }
-  .card .rank { font-size:21px; line-height:1; font-family:"Arial Black",sans-serif; }
-  .card .suit { font-size:19px; line-height:1.1; }
-  .card .big { position:absolute; right:5px; bottom:2px; font-size:34px; opacity:.92; }
-  .card.red-suit { color:var(--red); } .card.black-suit { color:var(--navy); }
+  .card:hover { transform:translateY(-8px); box-shadow:0 4px 8px rgba(20,20,28,.2), 0 16px 26px rgba(20,20,28,.2); }
+  .card .corner { position:absolute; display:flex; flex-direction:column; align-items:center; line-height:1.05; }
+  .card .corner.tl { top:7px; left:9px; }
+  .card .corner.br { bottom:7px; right:9px; transform:rotate(180deg); }
+  .card .rank { font-size:24px; font-weight:700; letter-spacing:.5px; }
+  .card .suit { font-size:20px; }
+  .card .pip {
+    position:absolute; inset:0; display:grid; place-items:center;
+    font-size:56px; line-height:1;
+  }
+  .card.red-suit { color:#b3122e; } .card.black-suit { color:#1c1c26; }
   .card.joker {
-    background:
-      radial-gradient(circle, rgba(255,210,63,.55) 2px, transparent 2.1px) 0 0/11px 11px,
-      linear-gradient(160deg,#a55eea,var(--purple) 70%);
-    color:#fff; outline:3px solid var(--yellow); outline-offset:-8px;
+    background:linear-gradient(165deg,#ffffff,#f4effc);
+    border-color:#b79ae0; color:var(--purple);
+    box-shadow:inset 0 0 0 2px rgba(123,47,190,.35),
+      0 2px 5px rgba(20,20,28,.18), 0 8px 18px rgba(20,20,28,.14);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   }
-  .card.joker .face { font-size:36px; text-align:center; margin-top:6px; filter:drop-shadow(2px 2px 0 var(--ink)); }
+  .card.joker .jstar { font-size:34px; line-height:1; }
   .card.joker .jlabel {
-    text-align:center; font-weight:900; letter-spacing:3px; font-size:15px;
-    text-shadow:2px 2px 0 var(--ink);
+    writing-mode:vertical-rl; letter-spacing:6px; font-size:19px; font-weight:700;
+    font-family:Georgia,"Times New Roman",serif;
   }
   .joker-warn {
     display:inline-block; background:var(--purple); color:#fff; font-weight:900;
@@ -209,8 +221,13 @@
   .rules b { color:var(--red); }
   .hidden { display:none !important; }
   @media (max-width:560px){
-    .card{ width:54px;height:78px; } .card .big{ font-size:26px; }
-    .fan-card{ width:60px;height:88px;margin-left:-24px; }
+    .card{ width:70px;height:100px;border-radius:9px; }
+    .card .rank{ font-size:19px; } .card .suit{ font-size:16px; }
+    .card .pip{ font-size:42px; }
+    .card .corner.tl{ top:5px;left:7px; } .card .corner.br{ bottom:5px;right:7px; }
+    .card.joker .jstar{ font-size:26px; } .card.joker .jlabel{ font-size:15px;letter-spacing:4px; }
+    .fan{ min-height:158px;padding-top:30px; }
+    .fan-card{ width:66px;height:96px;margin-left:-26px; }
     .btn{ padding:9px 14px; font-size:15px; }
   }
 </style>
@@ -483,12 +500,14 @@ async function drawCard(index) {
 
 function cardHtml(c) {
   if (c.suit === 'joker') {
-    return '<div class="card joker"><div class="face">🤡</div><div class="jlabel">鬼牌</div></div>';
+    return '<div class="card joker"><div class="jstar">★</div><div class="jlabel">JOKER</div></div>';
   }
   const [sym, cls] = SUIT[c.suit];
   const rank = RANK[c.rank] || c.rank;
-  return '<div class="card ' + cls + '"><div class="rank">' + rank + '</div>' +
-    '<div class="suit">' + sym + '</div><div class="big">' + sym + '</div></div>';
+  const corner = '<div class="rank">' + rank + '</div><div class="suit">' + sym + '</div>';
+  return '<div class="card ' + cls + '"><div class="corner tl">' + corner + '</div>' +
+    '<div class="pip">' + sym + '</div>' +
+    '<div class="corner br">' + corner + '</div></div>';
 }
 function renderHand() {
   const panel = $('handPanel');

@@ -37,10 +37,15 @@
   .burst{display:inline-block;background:#ffd60a;border:4px solid #14141c;box-shadow:6px 6px 0 #14141c;
     padding:10px 22px;font-weight:900;font-size:clamp(20px,5vw,30px);transform:rotate(-2deg)}
   .burst .big{color:#e63946;font-size:1.5em;-webkit-text-stroke:1.5px #14141c;text-shadow:3px 3px 0 #14141c}
-  .pile{margin:18px auto 6px;position:relative;width:120px;height:150px}
-  .pile .pc{position:absolute;inset:0;border:4px solid #14141c;background:#3a86ff radial-gradient(circle,rgba(255,255,255,.35) 2px,transparent 2.2px) 0 0/12px 12px;
-    display:flex;align-items:center;justify-content:center;color:#ffd60a;font-size:44px;font-weight:900;
-    -webkit-text-stroke:2px #14141c;text-shadow:3px 3px 0 #14141c;box-shadow:5px 5px 0 #14141c}
+  .pile{margin:22px auto 10px;position:relative;width:136px;height:190px}
+  .pile .pc{position:absolute;inset:0;border-radius:13px;border:1px solid #12244a;
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 9px),
+      linear-gradient(150deg,#274b8f,#16294f 70%);
+    display:flex;align-items:center;justify-content:center;color:#f5ecd7;font-size:46px;font-weight:700;
+    font-family:Georgia,"Times New Roman",serif;
+    box-shadow:inset 0 0 0 3px #16294f,inset 0 0 0 5px rgba(245,236,215,.85),0 10px 22px rgba(10,16,40,.35)}
   .pile .pc:nth-child(1){transform:rotate(-7deg) translate(-8px,4px)}
   .pile .pc:nth-child(2){transform:rotate(5deg) translate(8px,2px)}
   .claim{font-weight:900;font-size:18px;background:#fff;border:3px solid #14141c;display:inline-block;
@@ -51,16 +56,24 @@
     box-shadow:6px 6px 0 #14141c;transform:rotate(-2deg);margin:8px 0}
   .verdict.liar{background:#e63946;color:#ffd60a;-webkit-text-stroke:1px #14141c}
   .verdict.honest{background:#06d6a0;color:#fff}
-  .hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:14px}
-  .card{width:62px;height:88px;background:#fffdf4;border:3px solid #14141c;box-shadow:4px 4px 0 #14141c;
-    position:relative;cursor:pointer;transition:transform .1s;user-select:none}
-  .card:hover{transform:translateY(-6px) rotate(-1deg)}
-  .card.sel{transform:translateY(-16px) rotate(-2deg);background:#fff3b0;box-shadow:5px 8px 0 #e63946;outline:3px solid #ffd60a}
-  .card .r{position:absolute;top:3px;left:6px;font-weight:900;font-size:19px;line-height:1}
-  .card .s{position:absolute;top:23px;left:6px;font-size:16px}
-  .card .big-s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}
-  .card.red-s{color:#e63946}.card.blk-s{color:#14141c}
-  .card.mini{width:52px;height:74px;cursor:default;display:inline-block;margin:3px;vertical-align:top}
+  .hand{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding-top:24px}
+  .card{width:92px;height:129px;font-size:16px;border-radius:12px;
+    background:linear-gradient(160deg,#ffffff,#fdfaf1 75%);
+    border:1px solid #d9d2bf;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 3px 8px rgba(10,16,40,.22),0 10px 20px rgba(10,16,40,.14);
+    position:relative;cursor:pointer;transition:transform .12s,box-shadow .12s;user-select:none;
+    font-family:Georgia,"Times New Roman",serif}
+  .card:hover{transform:translateY(-7px)}
+  .card.sel{transform:translateY(-19px);border-color:#c8102e;outline:3px solid #e8b93c;outline-offset:1px;
+    box-shadow:0 16px 30px rgba(10,16,40,.32),0 4px 10px rgba(200,16,46,.25)}
+  .card .r,.card .r2{position:absolute;width:1.35em;text-align:center;font-weight:700;font-size:1.62em;line-height:1;letter-spacing:-.04em}
+  .card .s,.card .s2{position:absolute;width:1.35em;text-align:center;font-size:1.18em;line-height:1.15}
+  .card .r{top:.34em;left:.22em}.card .s{top:1.78em;left:.4em}
+  .card .r2{bottom:.34em;right:.22em;transform:rotate(180deg)}
+  .card .s2{bottom:1.78em;right:.4em;transform:rotate(180deg)}
+  .card .big-s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.6em;line-height:1}
+  .card.red-s{color:#c8102e}.card.blk-s{color:#1a1a22}
+  .card.mini{width:78px;height:109px;font-size:13.5px;cursor:default;display:inline-block;margin:5px;vertical-align:top}
   .card.mini:hover{transform:none}
   .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
   .actions button{font-size:19px;padding:13px 24px}
@@ -77,7 +90,10 @@
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) rotate(-1.5deg);background:#e63946;color:#fff;
     font-weight:900;border:4px solid #14141c;box-shadow:6px 6px 0 #14141c;padding:12px 22px;z-index:50;max-width:90vw;text-align:center}
   details summary{cursor:pointer;font-weight:900;color:#1b2a6b}
-  @media(max-width:560px){.card{width:52px;height:76px}.card .big-s{font-size:27px}.seat{min-width:96px}}
+  @media(max-width:560px){.card{width:74px;height:104px;font-size:13px;border-radius:10px}
+    .card.mini{width:66px;height:92px;font-size:11.5px}
+    .pile{width:112px;height:157px}.pile .pc{font-size:38px;border-radius:11px}
+    .hand{gap:9px}.seat{min-width:96px}}
 </style>
 </head>
 <body>
@@ -211,7 +227,8 @@ function cardHTML(c,mini,sel){
   const red=(c.suit===1||c.suit===2);
   return '<div class="card '+(mini?'mini ':'')+(red?'red-s':'blk-s')+(sel?' sel':'')+'" data-key="'+cardKey(c)+'">'
     +'<div class="r">'+rl(c.rank)+'</div><div class="s">'+SUITS[c.suit]+'</div>'
-    +'<div class="big-s">'+SUITS[c.suit]+'</div></div>';
+    +'<div class="big-s">'+SUITS[c.suit]+'</div>'
+    +'<div class="r2">'+rl(c.rank)+'</div><div class="s2">'+SUITS[c.suit]+'</div></div>';
 }
 function seatHTML(p){
   return '<div class="seat'+(p.isTurn?' turn':'')+'"><div class="nm">'+esc(p.name)+(p.isHost?' 👑':'')+'</div>'
