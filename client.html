@@ -6,43 +6,100 @@
 <title>卡卡頌線上對戰</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; font-family: "PingFang TC","Microsoft JhengHei",system-ui,sans-serif; background:#2e4634; color:#f5f1e6; }
-  header { background:#24382a; padding:10px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; }
-  .wrap { max-width:1100px; margin:0 auto; padding:12px; }
-  .card { background:#3a5a42; border-radius:12px; padding:16px; margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,.3); }
-  input[type=text] { font-size:16px; padding:10px; border-radius:8px; border:1px solid #6b8a72; width:100%; margin:6px 0; background:#fff; color:#222; }
-  button { font-size:16px; padding:10px 18px; border:none; border-radius:8px; background:#e0a83c; color:#2b1d05; font-weight:700; cursor:pointer; margin:4px 4px 4px 0; }
-  button:active { transform:scale(.97); }
-  button.secondary { background:#7fae8c; color:#10251a; }
-  button.ghost { background:transparent; color:#f5f1e6; border:1px solid #9db8a5; }
-  button:disabled { opacity:.45; cursor:default; }
-  .code { font-size:42px; font-weight:800; letter-spacing:6px; text-align:center; margin:8px 0; }
-  .playerRow { display:flex; align-items:center; gap:8px; padding:8px; border-radius:8px; background:rgba(255,255,255,.07); margin:6px 0; flex-wrap:wrap; }
-  .dot { width:16px; height:16px; border-radius:50%; border:2px solid #fff; flex:none; }
-  .online { width:9px; height:9px; border-radius:50%; background:#57d977; display:inline-block; }
-  .offline { background:#888; }
-  .current { outline:2px solid #ffd75e; }
-  .scorebar { display:flex; gap:8px; flex-wrap:wrap; }
-  .chip { background:rgba(255,255,255,.09); border-radius:10px; padding:6px 10px; display:flex; align-items:center; gap:6px; font-size:14px; }
-  #boardWrap { position:relative; height:56vh; min-height:340px; background:#24402d; border-radius:12px; overflow:hidden; touch-action:none; }
+  body { margin:0; font-family:"Arial Black","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; color:#141414;
+    background-color:#101a3a;
+    background-image:radial-gradient(rgba(255,255,255,.14) 1.6px, transparent 1.7px),radial-gradient(rgba(255,210,63,.16) 1.6px, transparent 1.7px);
+    background-size:18px 18px,18px 18px; background-position:0 0,9px 9px; }
+  header { background:#e63946; border-bottom:5px solid #111; box-shadow:0 5px 0 rgba(0,0,0,.55);
+    padding:12px 14px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    background-image:radial-gradient(rgba(0,0,0,.22) 1.8px, transparent 1.9px); background-size:14px 14px; }
+  header h1 { font-size:24px; margin:0; color:#ffd23f; letter-spacing:2px; font-weight:900;
+    -webkit-text-stroke:1.5px #111; text-shadow:3px 3px 0 #111; transform:rotate(-1.2deg); }
+  header .small { color:#fff; font-weight:800; text-shadow:2px 2px 0 #111; opacity:1; }
+  .wrap { max-width:1100px; margin:0 auto; padding:16px 12px; }
+  .card { position:relative; background:#fff8e7; color:#141414; border:4px solid #111; border-radius:6px;
+    padding:18px; margin-bottom:16px; box-shadow:8px 8px 0 #111; }
+  .card::before { content:""; position:absolute; top:0; right:0; width:110px; height:64px; pointer-events:none;
+    background-image:radial-gradient(rgba(230,57,70,.5) 2.2px, transparent 2.4px); background-size:11px 11px;
+    -webkit-mask-image:linear-gradient(225deg,#000 30%,transparent 75%); mask-image:linear-gradient(225deg,#000 30%,transparent 75%); }
+  .card h2 { margin:2px 0 12px; font-size:24px; letter-spacing:2px; color:#1d3557;
+    text-shadow:2.5px 2.5px 0 #ffd23f; }
+  .card hr { border:none; border-top:3px dashed #111; margin:16px 0; }
+  label { font-weight:800; }
+  input[type=text] { font-size:16px; font-weight:700; padding:11px; border-radius:4px; border:3px solid #111;
+    width:100%; margin:7px 0 10px; background:#fff; color:#111; box-shadow:4px 4px 0 #111; outline:none; }
+  input[type=text]:focus { background:#fff3bf; }
+  button { font-family:inherit; font-size:16px; font-weight:900; letter-spacing:1px; padding:11px 20px;
+    border:3px solid #111; border-radius:6px; background:#ffd23f; color:#111; cursor:pointer;
+    margin:4px 6px 4px 0; box-shadow:5px 5px 0 #111; transition:transform .06s, box-shadow .06s; }
+  button:hover:not(:disabled) { transform:translate(-1px,-1px); box-shadow:6px 6px 0 #111; }
+  button:active:not(:disabled) { transform:translate(4px,4px); box-shadow:1px 1px 0 #111; }
+  button.secondary { background:#2a9d8f; color:#fff; text-shadow:1.5px 1.5px 0 rgba(0,0,0,.45); }
+  button.ghost { background:#fff; color:#111; }
+  header button.ghost { background:#fff8e7; }
+  button:disabled { opacity:.45; cursor:default; box-shadow:3px 3px 0 #111; }
+  .code { font-size:46px; font-weight:900; letter-spacing:8px; text-align:center; margin:12px auto; color:#111;
+    background:#ffd23f; border:4px solid #111; border-radius:6px; box-shadow:6px 6px 0 #e63946;
+    padding:6px 10px 6px 18px; width:fit-content; max-width:100%; transform:rotate(-1deg);
+    background-image:radial-gradient(rgba(0,0,0,.16) 1.8px, transparent 1.9px); background-size:12px 12px; }
+  .playerRow { display:flex; align-items:center; gap:9px; padding:9px 11px; border:3px solid #111; border-radius:6px;
+    background:#fff; margin:8px 0; flex-wrap:wrap; font-weight:700; box-shadow:4px 4px 0 rgba(17,17,17,.85); }
+  .dot { width:18px; height:18px; border-radius:50%; border:3px solid #111; flex:none; box-shadow:2px 2px 0 #111; }
+  .online { width:11px; height:11px; border-radius:50%; background:#2ecc71; border:2px solid #111; display:inline-block; }
+  .offline { background:#9aa0a6; }
+  .current { outline:4px solid #e63946; outline-offset:1px; background:#fff3bf !important; }
+  .scorebar { display:flex; gap:9px; flex-wrap:wrap; }
+  .chip { background:#fff; border:3px solid #111; border-radius:6px; padding:6px 11px; display:flex;
+    align-items:center; gap:7px; font-size:14px; font-weight:800; box-shadow:4px 4px 0 #111; }
+  #turnInfo { display:inline-block; background:#1d3557; color:#ffd23f; border:3px solid #111; border-radius:6px;
+    padding:6px 12px; font-weight:900; letter-spacing:1px; box-shadow:4px 4px 0 #111; margin-bottom:10px; opacity:1; }
+  #boardWrap { position:relative; height:56vh; min-height:340px; border:5px solid #111; border-radius:8px;
+    overflow:hidden; touch-action:none; box-shadow:8px 8px 0 rgba(0,0,0,.7);
+    background-color:#16265c;
+    background-image:radial-gradient(rgba(255,255,255,.16) 1.8px, transparent 1.9px),radial-gradient(rgba(255,210,63,.14) 1.8px, transparent 1.9px);
+    background-size:16px 16px,16px 16px; background-position:0 0,8px 8px; }
   #boardWorld { position:absolute; left:0; top:0; transform-origin:0 0; }
   .tile { position:absolute; width:76px; height:76px; }
   .tile svg { width:100%; height:100%; display:block; }
-  .hl { position:absolute; width:76px; height:76px; border:3px solid #ffd75e; background:rgba(255,215,94,.28); border-radius:6px; cursor:pointer; z-index:5; }
-  .hl:hover { background:rgba(255,215,94,.5); }
-  .boardBtns { position:absolute; right:8px; top:8px; z-index:10; display:flex; flex-direction:column; gap:4px; }
-  .boardBtns button { padding:6px 10px; font-size:15px; margin:0; }
-  #log { max-height:130px; overflow-y:auto; font-size:13px; line-height:1.5; background:rgba(0,0,0,.2); border-radius:8px; padding:8px 10px; }
-  #chooser { position:fixed; left:50%; transform:translateX(-50%); bottom:14px; background:#fff; color:#222; border-radius:12px; padding:14px; box-shadow:0 6px 24px rgba(0,0,0,.45); z-index:50; max-width:92vw; text-align:center; }
+  .hl { position:absolute; width:76px; height:76px; border:4px dashed #111; outline:4px solid #ffd23f;
+    outline-offset:-8px; background:rgba(255,210,63,.34); border-radius:4px; cursor:pointer; z-index:5;
+    animation:hlPulse .8s ease-in-out infinite alternate; }
+  .hl:hover { background:rgba(255,210,63,.62); }
+  @keyframes hlPulse { from { box-shadow:inset 0 0 0 3px rgba(230,57,70,.0); } to { box-shadow:inset 0 0 0 5px rgba(230,57,70,.85); } }
+  .boardBtns { position:absolute; right:10px; top:10px; z-index:10; display:flex; flex-direction:column; gap:7px; }
+  .boardBtns button { padding:6px 12px; font-size:15px; margin:0; background:#fff8e7; }
+  #log { max-height:130px; overflow-y:auto; font-size:13px; font-weight:600; line-height:1.55; color:#141414;
+    background:#fff; border:3px solid #111; border-radius:6px; padding:9px 11px; box-shadow:4px 4px 0 #111;
+    background-image:radial-gradient(rgba(29,53,87,.14) 1.5px, transparent 1.6px); background-size:12px 12px; }
+  #logFinish { font-size:13px; font-weight:600; line-height:1.55; }
+  #chooser { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; background:#fff; color:#111;
+    border:4px solid #111; border-radius:14px; padding:16px; box-shadow:7px 7px 0 #111; z-index:50;
+    max-width:92vw; text-align:center; font-weight:800; }
+  #chooser::after { content:""; position:absolute; left:50%; bottom:-16px; width:22px; height:22px; background:#fff;
+    border-right:4px solid #111; border-bottom:4px solid #111; transform:translateX(-50%) rotate(45deg); }
   #chooser button { margin:4px; }
-  #toast { position:fixed; left:50%; transform:translateX(-50%); top:14px; background:#b33; color:#fff; padding:10px 16px; border-radius:8px; z-index:60; display:none; max-width:92vw; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:55; display:none; align-items:center; justify-content:center; }
-  .modal .box { background:#fff; color:#222; border-radius:12px; padding:20px; max-width:560px; max-height:85vh; overflow-y:auto; margin:12px; line-height:1.7; font-size:15px; }
-  .rowflex { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; }
-  #previewTile { width:96px; height:96px; border-radius:8px; overflow:hidden; flex:none; }
-  .small { font-size:13px; opacity:.85; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%) rotate(-2deg); top:16px; background:#e63946; color:#fff;
+    font-weight:900; letter-spacing:1px; padding:12px 20px; border:4px solid #111; border-radius:6px;
+    box-shadow:6px 6px 0 #111; text-shadow:2px 2px 0 rgba(0,0,0,.5); z-index:60; display:none; max-width:92vw; }
+  .modal { position:fixed; inset:0; background:rgba(10,14,40,.72); z-index:55; display:none; align-items:center; justify-content:center;
+    background-image:radial-gradient(rgba(255,255,255,.13) 1.8px, transparent 1.9px); background-size:16px 16px; }
+  .modal .box { background:#fff8e7; color:#141414; border:4px solid #111; border-radius:8px; padding:22px;
+    max-width:560px; max-height:85vh; overflow-y:auto; margin:12px; line-height:1.7; font-size:15px;
+    box-shadow:9px 9px 0 #e63946; }
+  .modal .box h2 { color:#1d3557; letter-spacing:2px; text-shadow:2.5px 2.5px 0 #ffd23f; margin-top:0; }
+  .rowflex { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; }
+  #previewTile { width:96px; height:96px; border:4px solid #111; border-radius:6px; overflow:hidden; flex:none;
+    box-shadow:5px 5px 0 #111; background:#7ec850; }
+  #previewTile svg { width:100%; height:100%; display:block; }
+  .small { font-size:13px; opacity:.9; font-weight:600; }
+  .wrap > .small, section > .small { color:#fff8e7; text-shadow:1.5px 1.5px 0 #111; }
   .hidden { display:none !important; }
+  @media (max-width:560px) {
+    header h1 { font-size:20px; }
+    .card { box-shadow:5px 5px 0 #111; padding:14px; }
+    .code { font-size:36px; letter-spacing:5px; }
+    button { padding:10px 15px; }
+  }
 </style>
 </head>
 <body>
@@ -231,19 +288,33 @@ function computeFeatures(bm, types){
   return feats;
 }
 
-// ---------- 板塊 SVG 繪製 ----------
+// ---------- 板塊 SVG 繪製（美系漫畫風：粗墨線、平塗鮮色、半調網點） ----------
 function pawnSVG(x, y, color, size){
   const s = size/24;
-  return '<g transform="translate('+(x-12*s)+','+(y-12*s)+') scale('+s+')" fill="'+color+'" stroke="#fff" stroke-width="1.6">'
-    + '<circle cx="12" cy="6.5" r="4"/><path d="M12 10.5 C8.5 10.5 6 13.5 5.2 18 L4.4 21.5 L19.6 21.5 L18.8 18 C18 13.5 15.5 10.5 12 10.5 Z"/></g>';
+  return '<g transform="translate('+(x-12*s)+','+(y-12*s)+') scale('+s+')">'
+    + '<ellipse cx="13.5" cy="22.6" rx="8.5" ry="2.1" fill="rgba(0,0,0,.38)"/>'
+    + '<g fill="'+color+'" stroke="#111" stroke-width="2.1" stroke-linejoin="round">'
+    + '<circle cx="12" cy="6.5" r="4.1"/><path d="M12 10.5 C8.5 10.5 6 13.5 5.2 18 L4.4 21.5 L19.6 21.5 L18.8 18 C18 13.5 15.5 10.5 12 10.5 Z"/></g>'
+    + '<circle cx="10.6" cy="5.2" r="1.25" fill="rgba(255,255,255,.85)"/>'
+    + '<path d="M7.6 13.4 C7 15.6 6.7 17.8 6.6 20" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.5" stroke-linecap="round"/></g>';
 }
 function tileSVG(state, typeId, rotation, meeples){
   const type = state.tileTypes[typeId];
   const segs = rotatedSegs(type, rotation);
   let s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
-  s += '<rect x="0" y="0" width="100" height="100" fill="#93c572"/>';
-  s += '<circle cx="18" cy="20" r="7" fill="#7fb45e" opacity=".55"/><circle cx="82" cy="30" r="6" fill="#7fb45e" opacity=".5"/><circle cx="30" cy="82" r="7" fill="#7fb45e" opacity=".5"/><circle cx="75" cy="78" r="5" fill="#86bd66" opacity=".5"/>';
-  // 道路（先畫底層）
+  s += '<defs>'
+    + '<pattern id="htField" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2.2" cy="2.2" r="1.7" fill="rgba(20,90,30,.30)"/><circle cx="6.7" cy="6.7" r="1.7" fill="rgba(255,255,255,.20)"/></pattern>'
+    + '<pattern id="htCity" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="rgba(150,60,0,.28)"/><circle cx="6" cy="6" r="1.5" fill="rgba(255,255,255,.28)"/></pattern>'
+    + '</defs>';
+  // 草原：鮮綠平塗 + 半調網點 + 漫畫風草叢筆觸
+  s += '<rect x="0" y="0" width="100" height="100" fill="#7ec850"/>';
+  s += '<rect x="0" y="0" width="100" height="100" fill="url(#htField)"/>';
+  s += '<g stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" fill="none">'
+    + '<path d="M14 24 l3 -6 M18 25 l1 -7 M22 24 l-2 -6"/>'
+    + '<path d="M78 82 l3 -6 M82 83 l1 -7 M86 82 l-2 -6"/>'
+    + '<path d="M84 18 l3 -5 M88 19 l1 -6"/></g>';
+  s += '<circle cx="24" cy="76" r="2.6" fill="#ffd23f" stroke="#111" stroke-width="1.2"/><circle cx="72" cy="24" r="2.4" fill="#ff8fab" stroke="#111" stroke-width="1.2"/>';
+  // 道路（先畫底層）：粗墨線描邊 + 奶油色路面 + 紅色虛線中線
   for (const seg of segs.filter(x=>x.type==='road')){
     let d = '';
     if (seg.edges.length === 2){
@@ -255,30 +326,41 @@ function tileSVG(state, typeId, rotation, meeples){
       d = 'M'+a[0]+','+a[1]+' L50,50';
     }
     if (d){
-      s += '<path d="'+d+'" fill="none" stroke="#b7a37c" stroke-width="19" stroke-linecap="round"/>';
-      s += '<path d="'+d+'" fill="none" stroke="#efe3c2" stroke-width="14" stroke-linecap="round"/>';
-      s += '<path d="'+d+'" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 4" opacity=".55"/>';
+      s += '<path d="'+d+'" fill="none" stroke="#111" stroke-width="21" stroke-linecap="round"/>';
+      s += '<path d="'+d+'" fill="none" stroke="#fff3d6" stroke-width="15" stroke-linecap="round"/>';
+      s += '<path d="'+d+'" fill="none" stroke="#e63946" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/>';
     }
-    if (seg.edges.length === 1) s += '<circle cx="50" cy="50" r="9" fill="#efe3c2" stroke="#b7a37c" stroke-width="2"/>';
+    if (seg.edges.length === 1) s += '<circle cx="50" cy="50" r="9.5" fill="#fff3d6" stroke="#111" stroke-width="3"/><circle cx="50" cy="50" r="3" fill="#e63946" stroke="#111" stroke-width="1.4"/>';
   }
-  // 城市
+  // 城市：金黃城牆 + 半調網點 + 粗墨線 + 紅瓦塔樓
   const trap = {0:'0,0 100,0 72,34 28,34', 1:'100,0 100,100 66,72 66,28', 2:'100,100 0,100 28,66 72,66', 3:'0,100 0,0 34,28 34,72'};
+  const cren = {0:'M28 34 h44', 1:'M66 28 v44', 2:'M28 66 h44', 3:'M34 28 v44'};
   for (const seg of segs.filter(x=>x.type==='city')){
-    for (const e of seg.edges) s += '<polygon points="'+trap[e]+'" fill="#dcb87e" stroke="#9c7c46" stroke-width="1.6"/>';
+    for (const e of seg.edges){
+      s += '<polygon points="'+trap[e]+'" fill="#ffb703" stroke="#111" stroke-width="3" stroke-linejoin="round"/>';
+      s += '<polygon points="'+trap[e]+'" fill="url(#htCity)"/>';
+      s += '<path d="'+cren[e]+'" stroke="#111" stroke-width="5" stroke-dasharray="6 5" fill="none"/>';
+    }
     if (seg.edges.length >= 2){
-      s += '<rect x="28" y="28" width="44" height="44" fill="#dcb87e" stroke="#9c7c46" stroke-width="1.6"/>';
-      s += '<rect x="43" y="43" width="14" height="14" fill="#b98d4f" stroke="#8a6d3b"/>';
-      s += '<polygon points="41,43 50,35 59,43" fill="#8a5a2b"/>';
+      s += '<rect x="27" y="27" width="46" height="46" fill="#ffb703" stroke="#111" stroke-width="3"/>';
+      s += '<rect x="27" y="27" width="46" height="46" fill="url(#htCity)"/>';
+      s += '<rect x="42" y="44" width="16" height="17" fill="#fff3d6" stroke="#111" stroke-width="2.6"/>';
+      s += '<polygon points="39,45 50,33 61,45" fill="#e63946" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/>';
+      s += '<rect x="47.4" y="52" width="5.2" height="9" fill="#1d3557" stroke="#111" stroke-width="1.4"/>';
+      s += '<path d="M50 33 V26 M50 26 l8 2.6 -8 2.6" fill="#2a9d8f" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>';
     }
   }
-  // 修道院
+  // 修道院：白牆藍窗紅屋頂 + 粗墨線
   if (type.monastery){
-    s += '<rect x="38" y="47" width="24" height="16" fill="#a0522d" stroke="#6e3418"/>';
-    s += '<polygon points="34,47 50,33 66,47" fill="#7a3b1e"/>';
-    s += '<rect x="47" y="53" width="6" height="10" fill="#5b2d16"/>';
-    s += '<path d="M50 24 V31 M46.5 27.5 H53.5" stroke="#5b2d16" stroke-width="2"/>';
+    s += '<ellipse cx="52" cy="65" rx="17" ry="3.4" fill="rgba(0,0,0,.28)"/>';
+    s += '<rect x="37" y="46" width="26" height="17" fill="#ffffff" stroke="#111" stroke-width="3"/>';
+    s += '<polygon points="33,47 50,32 67,47" fill="#e63946" stroke="#111" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<rect x="46.6" y="52" width="6.8" height="11" fill="#1d3557" stroke="#111" stroke-width="1.6"/>';
+    s += '<rect x="40" y="50" width="4.6" height="5.6" fill="#4cc9f0" stroke="#111" stroke-width="1.4"/>';
+    s += '<rect x="55.4" y="50" width="4.6" height="5.6" fill="#4cc9f0" stroke="#111" stroke-width="1.4"/>';
+    s += '<path d="M50 20 V29 M45.8 24.5 H54.2" stroke="#111" stroke-width="3.2" stroke-linecap="round"/>';
   }
-  s += '<rect x="0.7" y="0.7" width="98.6" height="98.6" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.4"/>';
+  s += '<rect x="1.6" y="1.6" width="96.8" height="96.8" fill="none" stroke="#111" stroke-width="3.2"/>';
   // 米寶
   const colorOf = pid => { const i = state.players.findIndex(p=>p.id===pid); return COLORS[i<0?0:i]; };
   for (const m of (meeples||[])){
@@ -294,7 +376,7 @@ function tileSVG(state, typeId, rotation, meeples){
         if (seg.type==='road' && seg.edges.length===1){ ax = 50 + (MID[seg.edges[0]][0]-50)*0.45; ay = 50 + (MID[seg.edges[0]][1]-50)*0.45; }
       }
     }
-    s += pawnSVG(ax, ay, colorOf(m.playerId), 30);
+    s += pawnSVG(ax, ay, colorOf(m.playerId), 32);
   }
   s += '</svg>';
   return s;

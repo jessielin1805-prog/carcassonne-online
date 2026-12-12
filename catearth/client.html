@@ -5,91 +5,152 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>天空貓城線上對戰｜歡樂線上桌遊吧</title>
 <style>
+  /* ===== 美系漫畫風：粗黑墨線 + 半調網點 + 硬陰影 ===== */
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink:#14141c; --paper:#fff6e0; --yellow:#ffd23e; --red:#ff4757; --blue:#1e90ff; }
   body {
     font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-    background: linear-gradient(180deg, #7ec8f7 0%, #aee3ff 45%, #e8f9ff 100%);
-    min-height: 100vh; color: #234; overflow-x: hidden;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.38) 2px, transparent 2.6px) 0 0/22px 22px,
+      radial-gradient(circle, rgba(20,20,28,.10) 1.6px, transparent 2.2px) 11px 11px/22px 22px,
+      linear-gradient(180deg, #0f8bff 0%, #35b6ff 42%, #9fe3ff 78%, #d8f6ff 100%);
+    min-height: 100vh; color: var(--ink); overflow-x: hidden;
   }
-  .cloud { position: fixed; background: #fff; border-radius: 999px; opacity: .85;
-    filter: blur(1px); pointer-events: none; animation: drift linear infinite; z-index: 0; }
-  .cloud::before, .cloud::after { content:''; position:absolute; background:#fff; border-radius:50%; }
-  .cloud::before { width:55%; height:160%; left:15%; top:-80%; }
-  .cloud::after { width:40%; height:120%; right:12%; top:-55%; }
+  .cloud { position: fixed; background: #fff; border: 3px solid var(--ink); border-radius: 999px;
+    pointer-events: none; animation: drift linear infinite; z-index: 0;
+    box-shadow: 5px 5px 0 rgba(20,20,28,.85); }
+  .cloud::before, .cloud::after { content:''; position:absolute; background:#fff;
+    border: 3px solid var(--ink); border-bottom: none; border-radius: 50% 50% 0 0; }
+  .cloud::before { width:52%; height:150%; left:14%; top:-78%; }
+  .cloud::after { width:38%; height:112%; right:12%; top:-52%; }
   @keyframes drift { from { transform: translateX(-15vw); } to { transform: translateX(115vw); } }
-  header { position: relative; z-index: 2; text-align: center; padding: 14px 10px 4px; }
-  header h1 { font-size: clamp(26px, 5vw, 40px); color: #fff; letter-spacing: 2px;
-    text-shadow: 0 2px 0 #4a90c4, 0 4px 14px rgba(30,90,140,.45); }
-  header p { color: #14507e; font-weight: 600; margin-top: 2px; }
-  main { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 10px; }
-  .card { background: rgba(255,255,255,.92); border-radius: 18px; padding: 18px;
-    box-shadow: 0 10px 30px rgba(30,90,140,.25); margin-bottom: 14px; }
+  header { position: relative; z-index: 2; text-align: center; padding: 18px 10px 8px; }
+  header h1 { display: inline-block; font-family: "Arial Black", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: clamp(28px, 5.5vw, 44px); font-weight: 900; letter-spacing: 3px; color: var(--yellow);
+    background: var(--red); border: 4px solid var(--ink); border-radius: 10px; padding: 4px 22px 7px;
+    transform: rotate(-1.6deg); box-shadow: 7px 7px 0 var(--ink);
+    text-shadow: 3px 3px 0 var(--ink); -webkit-text-stroke: 1.5px var(--ink); }
+  header p { display: table; margin: 14px auto 0; background: #fff; color: var(--ink); font-weight: 800;
+    border: 3px solid var(--ink); border-radius: 999px; padding: 5px 18px;
+    box-shadow: 4px 4px 0 var(--ink); transform: rotate(.6deg); }
+  main { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 12px 10px 30px; }
+  h2, h3 { font-family: "Arial Black", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    letter-spacing: 1.5px; text-shadow: 2px 2px 0 var(--yellow); margin-bottom: 8px; }
+  .card { background:
+      radial-gradient(circle, rgba(255,71,87,.14) 1.8px, transparent 2.4px) 0 0/18px 18px,
+      var(--paper);
+    border: 4px solid var(--ink); border-radius: 8px; padding: 18px;
+    box-shadow: 8px 8px 0 rgba(20,20,28,.92); margin-bottom: 18px; }
   .hidden { display: none !important; }
-  input[type=text] { width: 100%; padding: 12px; border: 2px solid #bcd9ef; border-radius: 12px;
-    font-size: 16px; margin: 8px 0; }
-  button { cursor: pointer; border: none; border-radius: 12px; padding: 11px 18px;
-    font-size: 16px; font-weight: 700; background: #ffb340; color: #5b3a00;
-    box-shadow: 0 3px 0 #d98e1c; transition: transform .08s; }
-  button:hover { transform: translateY(-1px); }
-  button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-  button.secondary { background: #e8f4fd; color: #14507e; box-shadow: 0 3px 0 #b9d6ee; }
-  button.danger { background: #ff8a7a; color: #6e1408; box-shadow: 0 3px 0 #d95f4c; }
+  input[type=text] { width: 100%; padding: 12px; border: 3px solid var(--ink); border-radius: 6px;
+    font-size: 16px; font-weight: 700; margin: 8px 0; background: #fff;
+    box-shadow: inset 3px 3px 0 rgba(20,20,28,.12); }
+  input[type=text]:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
+  hr { border: none !important; border-top: 3px dashed var(--ink) !important; }
+  button { cursor: pointer; border: 3px solid var(--ink); border-radius: 8px; padding: 11px 18px;
+    font-size: 16px; font-weight: 900; letter-spacing: 1px; background: var(--yellow); color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink); transition: transform .07s, box-shadow .07s; }
+  button:hover:not(:disabled) { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink); }
+  button:active:not(:disabled) { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.secondary { background: #4dc3ff; color: var(--ink); }
+  button.danger { background: var(--red); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .room-code { font-size: 44px; font-weight: 900; letter-spacing: 8px; text-align: center; color: #14507e; }
-  .player-chip { display: inline-flex; align-items: center; gap: 6px; background: #f2f9ff;
-    border: 2px solid #d6ecfb; border-radius: 999px; padding: 6px 12px; margin: 4px; font-weight: 700; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .room-code { font-family: "Arial Black", sans-serif; font-size: clamp(38px, 9vw, 54px); font-weight: 900;
+    letter-spacing: 10px; text-align: center; color: var(--red); -webkit-text-stroke: 2px var(--ink);
+    text-shadow: 4px 4px 0 var(--yellow), 7px 7px 0 var(--ink); margin: 4px 0 12px; }
+  .player-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff;
+    border: 3px solid var(--ink); border-radius: 999px; padding: 6px 13px; margin: 4px; font-weight: 800;
+    box-shadow: 3px 3px 0 var(--ink); }
+  .dot { width: 15px; height: 15px; border-radius: 50%; display: inline-block; border: 2.5px solid var(--ink); }
   /* 棋盤 / 天空島 */
-  #gameWrap { display: flex; gap: 14px; align-items: flex-start; }
+  #gameWrap { display: flex; gap: 18px; align-items: flex-start; }
   #boardSide { flex: 1 1 auto; min-width: 0; }
-  #sidePanel { flex: 0 0 270px; }
+  #sidePanel { flex: 0 0 278px; }
   @media (max-width: 820px) { #gameWrap { flex-direction: column; } #sidePanel { flex: none; width: 100%; } }
-  .island { position: relative; background: linear-gradient(180deg,#8ee08a,#5cb85c);
-    border-radius: 26px; padding: 10px; max-width: 640px; margin: 0 auto;
-    box-shadow: 0 18px 0 #8a5a33, 0 26px 0 #6e4525, 0 44px 34px rgba(30,90,140,.35); }
-  .island::after { content:''; position:absolute; left:8%; right:8%; bottom:-58px; height:52px;
-    background: linear-gradient(180deg,#6e4525,#4c2e16); clip-path: polygon(0 0,100% 0,72% 100%,28% 100%);
-    z-index:-1; }
-  #board { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; }
-  .cell { aspect-ratio: 1; border-radius: 18%; background: rgba(255,255,255,.20);
+  .island { position: relative; max-width: 640px; margin: 0 auto; padding: 12px;
+    background:
+      radial-gradient(circle, rgba(20,20,28,.16) 2px, transparent 2.6px) 0 0/20px 20px,
+      linear-gradient(180deg, #5ee85e 0%, #2fbf4a 70%, #25a53e 100%);
+    border: 5px solid var(--ink); border-radius: 20px;
+    box-shadow: 0 12px 0 #a85b1e, 0 17px 0 var(--ink), 10px 26px 0 rgba(20,20,28,.35); }
+  .island::after { content:''; position:absolute; left:9%; right:9%; bottom:-64px; height:56px; z-index:-1;
+    background: repeating-linear-gradient(180deg, #c97b3d 0 9px, #9c5a24 9px 18px, #7a4416 18px 27px);
+    clip-path: polygon(0 0,100% 0,70% 100%,30% 100%);
+    filter: drop-shadow(4px 4px 0 rgba(20,20,28,.85)); }
+  #board { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
+  .cell { aspect-ratio: 1; border-radius: 6px; background: rgba(255,255,255,.28);
+    border: 2px solid rgba(20,20,28,.55);
     display: flex; align-items: center; justify-content: center; position: relative; }
-  .cell.edge { background: rgba(255,240,200,.45); }
-  .cell.center { background: rgba(255,215,120,.65); }
-  .cell.valid { outline: 3px dashed #ffd23e; outline-offset: -3px; cursor: pointer; background: rgba(255,210,62,.35); }
-  .cell.valid:hover { background: rgba(255,210,62,.6); }
-  .cell.preview { background: rgba(255,120,180,.45); }
-  .cell.dest { outline: 3px solid #ff5da2; outline-offset: -3px; background: rgba(255,93,162,.35); }
-  .cell.swapSel { outline: 3px solid #7c4dff; outline-offset: -3px; }
-  .cell svg { width: 92%; height: 92%; pointer-events: none; }
+  .cell.edge { background:
+      radial-gradient(circle, rgba(20,20,28,.22) 1.6px, transparent 2.2px) 0 0/12px 12px, #ffe08a; }
+  .cell.center { background:
+      radial-gradient(circle, #fff3b0 0 26%, var(--yellow) 27% 55%, #ff9f1a 56% 100%); }
+  .cell.valid { outline: 4px dashed var(--ink); outline-offset: -4px; cursor: pointer;
+    background: var(--yellow); animation: validPulse .7s ease-in-out infinite alternate; z-index: 1; }
+  .cell.valid:hover { background: #ffe14d; }
+  @keyframes validPulse { from { box-shadow: inset 0 0 0 3px #fff; } to { box-shadow: inset 0 0 0 6px var(--red); } }
+  .cell.preview { background:
+      radial-gradient(circle, rgba(255,255,255,.65) 2px, transparent 2.6px) 0 0/11px 11px, #ff8fb5; }
+  .cell.dest { outline: 4px solid var(--ink); outline-offset: -4px; background: var(--red);
+    box-shadow: inset 0 0 0 4px var(--yellow); animation: validPulse .5s ease-in-out infinite alternate; z-index: 2; }
+  .cell.swapSel { outline: 4px solid #7c4dff; outline-offset: -4px; background: #d9c8ff;
+    box-shadow: inset 0 0 0 3px #fff; z-index: 2; }
+  .cell svg { width: 96%; height: 96%; pointer-events: none; filter: drop-shadow(2px 2px 0 rgba(20,20,28,.45)); }
   .catBob { animation: bob 1.6s ease-in-out infinite; }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
-  .ghostCat { opacity: .55; }
-  /* 手牌 */
-  #hand { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 64px; }
-  .play-card { width: 104px; height: 146px; border-radius: 14px; background: linear-gradient(180deg,#fffdf4,#ffedb8);
-    border: 3px solid #e8c96a; box-shadow: 0 6px 14px rgba(90,60,0,.25); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; padding: 6px 4px;
-    transition: transform .12s; position: relative; }
-  .play-card:hover { transform: translateY(-8px); }
-  .play-card.selected { border-color: #ff5da2; transform: translateY(-12px); box-shadow: 0 12px 20px rgba(255,93,162,.4); }
-  .play-card.discardMark { border-color: #e74c3c; opacity: .65; }
-  .play-card.discardMark::after { content:'棄'; position:absolute; top:4px; right:6px; color:#e74c3c; font-weight:900; }
-  .play-card .cname { font-weight: 900; font-size: 15px; color: #7a4d00; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6%) rotate(1.5deg); } }
+  .ghostCat { opacity: .8; }
+  /* 手牌：漫畫格 */
+  #hand { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 72px; }
+  .play-card { width: 106px; height: 150px; border-radius: 8px;
+    background:
+      radial-gradient(circle, rgba(30,144,255,.20) 1.8px, transparent 2.4px) 0 0/15px 15px,
+      linear-gradient(180deg, #fffdf4, #ffeec2);
+    border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; padding: 7px 5px;
+    transition: transform .12s, box-shadow .12s; position: relative; }
+  .play-card:hover { transform: translateY(-9px) rotate(-1.5deg); box-shadow: 7px 9px 0 var(--ink); }
+  .play-card.selected { background:
+      radial-gradient(circle, rgba(255,71,87,.28) 2px, transparent 2.6px) 0 0/14px 14px, #ffe14d;
+    transform: translateY(-14px) rotate(-2deg); box-shadow: 6px 8px 0 var(--red), 9px 11px 0 var(--ink); }
+  .play-card.discardMark { filter: grayscale(.75); opacity: .7; }
+  .play-card.discardMark::after { content:'棄'; position:absolute; top:-11px; right:-11px;
+    width: 32px; height: 32px; line-height: 28px; text-align: center; background: var(--red); color: #fff;
+    border: 3px solid var(--ink); border-radius: 50%; font-weight: 900; font-size: 16px;
+    box-shadow: 2px 2px 0 var(--ink); transform: rotate(12deg); }
+  .play-card .cname { font-weight: 900; font-size: 15px; letter-spacing: 2px; color: var(--yellow);
+    background: var(--ink); border-radius: 4px; padding: 2px 10px; transform: rotate(-1deg); }
   .play-card svg { flex: 1; width: 100%; }
-  .chip-btn { padding: 7px 12px; font-size: 14px; border-radius: 999px; background: #e8f4fd;
-    color: #14507e; box-shadow: 0 2px 0 #b9d6ee; }
-  .chip-btn.selected { background: #ff5da2; color: #fff; box-shadow: 0 2px 0 #c93a7d; }
-  #prompt { text-align: center; font-size: 18px; font-weight: 800; color: #14507e; min-height: 26px; margin: 8px 0; }
-  #log { max-height: 180px; overflow-y: auto; font-size: 14px; line-height: 1.55; }
-  .stat { display:flex; justify-content:space-between; padding:4px 2px; border-bottom:1px dashed #d6ecfb; font-weight:600; }
-  .turnGlow { outline: 3px solid #ffd23e; }
+  .chip-btn { padding: 8px 14px; font-size: 14.5px; border-radius: 999px; background: #fff; color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .chip-btn.selected { background: var(--red); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+  #prompt { position: relative; display: table; margin: 4px auto 16px; max-width: 96%;
+    background: #fff; border: 3.5px solid var(--ink); border-radius: 16px; padding: 9px 20px;
+    text-align: center; font-size: clamp(16px, 3.4vw, 19px); font-weight: 900;
+    box-shadow: 5px 5px 0 var(--ink); }
+  #prompt::after { content:''; position:absolute; left:50%; bottom:-14px; transform: translateX(-50%);
+    border: 8px solid transparent; border-top: 10px solid var(--ink); border-bottom: none; }
+  #log { max-height: 190px; overflow-y: auto; font-size: 14px; line-height: 1.5; padding-right: 2px; }
+  #log > div { background: #fff; border: 2.5px solid var(--ink); border-radius: 12px;
+    padding: 5px 10px; margin: 0 2px 8px; box-shadow: 3px 3px 0 rgba(20,20,28,.85); font-weight: 600; }
+  .stat { display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:6px 4px; border-bottom: 2.5px dashed rgba(20,20,28,.5); font-weight: 800; }
+  .turnGlow { outline: 4px solid var(--red); background: #ffe14d; box-shadow: 3px 3px 0 var(--ink); }
   .eliminated { opacity: .45; text-decoration: line-through; }
-  details.rules { font-size: 14.5px; line-height: 1.65; }
-  details.rules summary { cursor: pointer; font-weight: 800; color: #14507e; }
-  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 50;
-    background: #234; color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700;
+  details.rules { font-size: 14.5px; line-height: 1.7; font-weight: 600; }
+  details.rules summary { cursor: pointer; font-weight: 900; letter-spacing: 1px; display: inline-block;
+    background: var(--blue); color: #fff; border: 3px solid var(--ink); border-radius: 999px;
+    padding: 5px 16px; box-shadow: 3px 3px 0 var(--ink); text-shadow: 1px 1px 0 var(--ink); }
+  details.rules p { margin-top: 9px; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) rotate(-1deg); z-index: 50;
+    background: var(--ink); color: var(--yellow); padding: 12px 22px; border: 3.5px solid var(--yellow);
+    border-radius: 10px; font-weight: 900; letter-spacing: 1px; box-shadow: 6px 6px 0 rgba(20,20,28,.6);
     opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 92vw; text-align: center; }
-  .mode-btn.selected { background: #ff5da2; color: #fff; box-shadow: 0 3px 0 #c93a7d; }
+  .mode-btn.selected { background: var(--red); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+  #winCard { background: repeating-conic-gradient(from -8deg at 50% 42%, #ffe14d 0 14deg, #fff3b0 14deg 28deg);
+    text-align: center; }
+  #winTitle { color: var(--red); font-size: clamp(24px, 5vw, 34px); -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 3px 3px 0 #fff, 5px 5px 0 var(--ink); }
 </style>
 </head>
 <body>
@@ -209,41 +270,70 @@ function show(which) {
 
 // ---------- SVG 美術 ----------
 function catSVG(ghost) {
+  const ink = '#14141c';
+  const speed = ghost ? `<path d="M4 30 H34 M0 48 H30 M6 66 H32" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M10 38 H30 M8 57 H28" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` : '';
   return `<svg viewBox="0 0 100 100" class="${ghost ? 'ghostCat' : 'catBob'}">
-    <path d="M78 78 Q98 70 92 48 Q88 34 76 40 Q86 52 78 64 Z" fill="#2b2b3a"/>
-    <ellipse cx="50" cy="68" rx="30" ry="24" fill="#34344a"/>
-    <circle cx="50" cy="42" r="26" fill="#3d3d57"/>
-    <path d="M30 28 L24 6 L44 18 Z" fill="#34344a"/><path d="M70 28 L76 6 L56 18 Z" fill="#34344a"/>
-    <path d="M32 24 L29 13 L40 19 Z" fill="#ff9db8"/><path d="M68 24 L71 13 L60 19 Z" fill="#ff9db8"/>
-    <circle cx="41" cy="42" r="4.5" fill="#ffd23e"/><circle cx="59" cy="42" r="4.5" fill="#ffd23e"/>
-    <circle cx="41" cy="42" r="2" fill="#222"/><circle cx="59" cy="42" r="2" fill="#222"/>
-    <path d="M47 50 Q50 53 53 50" stroke="#ff9db8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <path d="M18 46 L34 48 M19 55 L34 52 M82 46 L66 48 M81 55 L66 52" stroke="#cfd6e4" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="36" cy="90" rx="10" ry="6" fill="#2b2b3a"/><ellipse cx="64" cy="90" rx="10" ry="6" fill="#2b2b3a"/>
+    ${speed}
+    <path d="M76 80 Q100 74 94 46 Q90 28 74 36 Q88 50 76 64 Z" fill="#23233a" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="70" rx="30" ry="23" fill="#2e2e47" stroke="${ink}" stroke-width="4"/>
+    <ellipse cx="50" cy="76" rx="15" ry="12" fill="#f4f6ff"/>
+    <path d="M28 30 L20 4 L46 17 Z" fill="#2e2e47" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M72 30 L80 4 L54 17 Z" fill="#2e2e47" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M31 24 L27 12 L41 19 Z" fill="#ff7aa2"/>
+    <path d="M69 24 L73 12 L59 19 Z" fill="#ff7aa2"/>
+    <circle cx="50" cy="42" r="27" fill="#38385a" stroke="${ink}" stroke-width="4"/>
+    <path d="M31 33 Q39 28 46 32 M69 33 Q61 28 54 32" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="40" cy="43" r="7" fill="#ffd23e" stroke="${ink}" stroke-width="3"/>
+    <circle cx="60" cy="43" r="7" fill="#ffd23e" stroke="${ink}" stroke-width="3"/>
+    <circle cx="41.5" cy="44" r="3" fill="${ink}"/><circle cx="61.5" cy="44" r="3" fill="${ink}"/>
+    <circle cx="38.5" cy="40.5" r="1.8" fill="#fff"/><circle cx="58.5" cy="40.5" r="1.8" fill="#fff"/>
+    <path d="M46 52 L54 52 L50 57 Z" fill="#ff7aa2" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M50 57 Q45 63 39 59 M50 57 Q55 63 61 59" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M12 45 L33 48 M13 56 L33 53 M88 45 L67 48 M87 56 L67 53" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="34" cy="91" rx="12" ry="7" fill="#23233a" stroke="${ink}" stroke-width="3.5"/>
+    <ellipse cx="66" cy="91" rx="12" ry="7" fill="#23233a" stroke="${ink}" stroke-width="3.5"/>
+    <path d="M30 88 V93 M38 88 V93 M62 88 V93 M70 88 V93" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
   </svg>`;
 }
 function houseSVG(color) {
+  const ink = '#14141c';
   return `<svg viewBox="0 0 100 100">
-    <rect x="24" y="46" width="52" height="42" rx="4" fill="#fff7e8" stroke="#c9a86a" stroke-width="2"/>
-    <path d="M14 50 L50 18 L86 50 Z" fill="${color}" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
-    <rect x="62" y="26" width="10" height="16" fill="#b08968"/>
-    <rect x="43" y="64" width="15" height="24" rx="6" fill="#8a5a33"/>
-    <circle cx="54" cy="77" r="2" fill="#ffd23e"/>
-    <rect x="29" y="56" width="12" height="12" rx="2" fill="#aee3ff" stroke="#c9a86a"/>
-    <rect x="60" y="56" width="12" height="12" rx="2" fill="#aee3ff" stroke="#c9a86a"/>
+    <rect x="63" y="22" width="12" height="20" fill="#c97b3d" stroke="${ink}" stroke-width="3.5"/>
+    <rect x="22" y="46" width="56" height="44" fill="#fff7e8" stroke="${ink}" stroke-width="4"/>
+    <circle cx="30" cy="80" r="1.8" fill="rgba(20,20,28,.28)"/><circle cx="38" cy="85" r="1.8" fill="rgba(20,20,28,.28)"/>
+    <circle cx="66" cy="84" r="1.8" fill="rgba(20,20,28,.28)"/><circle cx="73" cy="79" r="1.8" fill="rgba(20,20,28,.28)"/>
+    <path d="M10 50 L50 14 L90 50 L80 50 L50 24 L20 50 Z" fill="${color}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M32 36 L68 36 M41 27 L59 27" stroke="rgba(20,20,28,.45)" stroke-width="3" stroke-linecap="round"/>
+    <rect x="42" y="63" width="17" height="27" rx="7" fill="#a85b1e" stroke="${ink}" stroke-width="3.5"/>
+    <circle cx="55" cy="77" r="2.6" fill="#ffd23e" stroke="${ink}" stroke-width="1.8"/>
+    <rect x="27" y="55" width="14" height="14" fill="#59d6ff" stroke="${ink}" stroke-width="3.5"/>
+    <rect x="60" y="55" width="14" height="14" fill="#59d6ff" stroke="${ink}" stroke-width="3.5"/>
+    <path d="M34 55 V69 M27 62 H41 M67 55 V69 M60 62 H74" stroke="${ink}" stroke-width="2.2"/>
+    <path d="M29 67 L37 57 M62 67 L70 57" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M14 92 Q22 82 30 92 Q38 82 46 92 M56 92 Q64 82 72 92 Q80 82 88 92" fill="#2fbf4a" stroke="${ink}" stroke-width="3"/>
   </svg>`;
 }
 function treeSVG() {
+  const ink = '#14141c';
   return `<svg viewBox="0 0 100 100">
-    <rect x="45" y="62" width="10" height="26" rx="3" fill="#8a5a33"/>
-    <circle cx="50" cy="40" r="27" fill="#2e9e4f"/>
-    <circle cx="32" cy="54" r="18" fill="#37b85c"/><circle cx="68" cy="54" r="18" fill="#37b85c"/>
-    <circle cx="42" cy="34" r="4" fill="#ff6b81"/><circle cx="60" cy="46" r="4" fill="#ff6b81"/>
-    <circle cx="50" cy="56" r="4" fill="#ffd23e"/>
+    <path d="M43 92 L47 60 H54 L58 92 Z" fill="#a85b1e" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M50 68 L36 54 M51 62 L65 48" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="30" cy="54" r="19" fill="#2fbf4a" stroke="${ink}" stroke-width="4"/>
+    <circle cx="70" cy="54" r="19" fill="#2fbf4a" stroke="${ink}" stroke-width="4"/>
+    <circle cx="50" cy="36" r="28" fill="#3ddc5a" stroke="${ink}" stroke-width="4"/>
+    <path d="M33 24 Q42 15 54 17" stroke="#b8ffc9" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="40" cy="42" r="2" fill="rgba(20,20,28,.3)"/><circle cx="58" cy="30" r="2" fill="rgba(20,20,28,.3)"/>
+    <circle cx="64" cy="50" r="2" fill="rgba(20,20,28,.3)"/><circle cx="34" cy="60" r="2" fill="rgba(20,20,28,.3)"/>
+    <circle cx="41" cy="33" r="5" fill="#ff4757" stroke="${ink}" stroke-width="3"/>
+    <circle cx="61" cy="45" r="5" fill="#ff4757" stroke="${ink}" stroke-width="3"/>
+    <circle cx="50" cy="57" r="5" fill="#ffd23e" stroke="${ink}" stroke-width="3"/>
+    <circle cx="39.5" cy="31.5" r="1.6" fill="#fff"/><circle cx="59.5" cy="43.5" r="1.6" fill="#fff"/>
   </svg>`;
 }
 function patternSVG(steps) {
-  // 以朝北為前方畫路線: 起點貓爪, 每步一個腳印, 終點箭頭
+  // 以朝北為前方畫路線: 起點貓頭, 每步一個腳印, 終點星芒標記
+  const ink = '#14141c';
   const pts = [[0,0]];
   let x = 0, y = 0;
   for (const ch of steps) {
@@ -252,40 +342,74 @@ function patternSVG(steps) {
   }
   const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const cell = 22, pad = 16;
+  const cell = 22, pad = 18;
   const W = (maxX-minX)*cell + pad*2, H = (maxY-minY)*cell + pad*2;
   const px = p => [pad + (p[0]-minX)*cell, pad + (p[1]-minY)*cell];
   let s = `<svg viewBox="0 0 ${W} ${H}">`;
-  s += `<polyline points="${pts.map(p=>px(p).join(',')).join(' ')}" fill="none" stroke="#ff8fb5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/>`;
+  for (let gy = 8; gy < H; gy += 14) for (let gx = 8; gx < W; gx += 14)
+    s += `<circle cx="${gx}" cy="${gy}" r="1.6" fill="rgba(30,144,255,.30)"/>`;
+  const line = pts.map(p=>px(p).join(',')).join(' ');
+  s += `<polyline points="${line}" fill="none" stroke="${ink}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<polyline points="${line}" fill="none" stroke="#ff4757" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 10"/>`;
   pts.forEach((p,i) => {
     const [cx,cy] = px(p);
-    if (i === 0) s += `<circle cx="${cx}" cy="${cy}" r="8" fill="#34344a"/><path d="M${cx-6} ${cy-5} L${cx-8} ${cy-13} L${cx-1} ${cy-8} Z M${cx+6} ${cy-5} L${cx+8} ${cy-13} L${cx+1} ${cy-8} Z" fill="#34344a"/><circle cx="${cx-3}" cy="${cy-1}" r="1.8" fill="#ffd23e"/><circle cx="${cx+3}" cy="${cy-1}" r="1.8" fill="#ffd23e"/>`;
-    else if (i === pts.length-1) s += `<circle cx="${cx}" cy="${cy}" r="7" fill="#ff5da2"/><path d="M${cx-4} ${cy+2} L${cx} ${cy-4} L${cx+4} ${cy+2}" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-    else s += `<ellipse cx="${cx}" cy="${cy}" rx="5" ry="6.5" fill="#c98a4b" opacity=".85"/>`;
+    if (i === 0) s += `<path d="M${cx-8} ${cy-4} L${cx-11} ${cy-15} L${cx-1} ${cy-9} Z M${cx+8} ${cy-4} L${cx+11} ${cy-15} L${cx+1} ${cy-9} Z" fill="#2e2e47" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="${cx}" cy="${cy}" r="10" fill="#38385a" stroke="${ink}" stroke-width="3"/>
+      <circle cx="${cx-3.6}" cy="${cy-1}" r="2.4" fill="#ffd23e"/><circle cx="${cx+3.6}" cy="${cy-1}" r="2.4" fill="#ffd23e"/>
+      <path d="M${cx-2} ${cy+4} Q${cx} ${cy+6.5} ${cx+2} ${cy+4}" stroke="#ff7aa2" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    else if (i === pts.length-1) {
+      let burst = '';
+      for (let k = 0; k < 16; k++) {
+        const a = k * Math.PI / 8, r = k % 2 ? 8.5 : 14.5;
+        burst += `${(cx + r*Math.cos(a)).toFixed(1)},${(cy + r*Math.sin(a)).toFixed(1)} `;
+      }
+      s += `<polygon points="${burst}" fill="#ffd23e" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="${cx}" cy="${cy}" r="6" fill="#ff4757" stroke="${ink}" stroke-width="2.4"/>
+        <path d="M${cx-3.4} ${cy+2.4} L${cx} ${cy-3.4} L${cx+3.4} ${cy+2.4}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    else s += `<ellipse cx="${cx}" cy="${cy+1.5}" rx="5.4" ry="6.8" fill="#ffb340" stroke="${ink}" stroke-width="2.4"/>
+      <circle cx="${cx-6}" cy="${cy-5}" r="2.6" fill="#ffb340" stroke="${ink}" stroke-width="2"/>
+      <circle cx="${cx}" cy="${cy-7.5}" r="2.6" fill="#ffb340" stroke="${ink}" stroke-width="2"/>
+      <circle cx="${cx+6}" cy="${cy-5}" r="2.6" fill="#ffb340" stroke="${ink}" stroke-width="2"/>`;
   });
   return s + '</svg>';
 }
+function burstBadge(fill) {
+  let pts = '';
+  for (let k = 0; k < 24; k++) {
+    const a = k * Math.PI / 12, r = k % 2 ? 37 : 47;
+    pts += `${(50 + r*Math.cos(a)).toFixed(1)},${(50 + r*Math.sin(a)).toFixed(1)} `;
+  }
+  return `<polygon points="${pts}" fill="${fill}" stroke="#14141c" stroke-width="3.5" stroke-linejoin="round"/>`;
+}
 function specialSVG(kind) {
-  if (kind === 'teleport') return `<svg viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="34" fill="none" stroke="#7c4dff" stroke-width="7" stroke-dasharray="14 8"/>
-    <circle cx="50" cy="50" r="20" fill="none" stroke="#b388ff" stroke-width="6" stroke-dasharray="10 7"/>
-    <circle cx="50" cy="50" r="7" fill="#ffd23e"/>
-    <path d="M20 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#ffd23e"/>
-    <path d="M82 66 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 Z" fill="#ff8fb5"/></svg>`;
-  if (kind === 'catnip') return `<svg viewBox="0 0 100 100">
-    <path d="M50 88 Q46 55 50 26" stroke="#2e9e4f" stroke-width="5" fill="none"/>
-    <path d="M50 58 Q24 58 18 32 Q46 30 50 58Z" fill="#37b85c"/>
-    <path d="M50 46 Q76 46 82 20 Q54 18 50 46Z" fill="#2e9e4f"/>
-    <path d="M50 30 Q36 14 50 6 Q64 14 50 30Z" fill="#57cc72"/>
-    <circle cx="30" cy="76" r="4" fill="#ff9db8"/><circle cx="70" cy="80" r="4" fill="#ff9db8"/>
-    <circle cx="50" cy="88" r="4" fill="#ffd23e"/></svg>`;
-  return `<svg viewBox="0 0 100 100">
-    <g transform="translate(2,26) scale(.52)">${houseSVG('#e74c3c').replace(/<\/?svg[^>]*>/g,'')}</g>
-    <g transform="translate(46,26) scale(.52)">${houseSVG('#3498db').replace(/<\/?svg[^>]*>/g,'')}</g>
-    <path d="M28 18 Q50 4 72 18" stroke="#7c4dff" stroke-width="5" fill="none" marker-end="url(#ah)"/>
-    <path d="M72 88 Q50 100 28 88" stroke="#ff5da2" stroke-width="5" fill="none"/>
-    <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#7c4dff"/></marker></defs></svg>`;
+  const ink = '#14141c';
+  if (kind === 'teleport') return `<svg viewBox="0 0 100 100">${burstBadge('#c9b8ff')}
+    <circle cx="50" cy="50" r="29" fill="#7c4dff" stroke="${ink}" stroke-width="4"/>
+    <path d="M50 26 A24 24 0 1 1 27 58" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="13 9"/>
+    <circle cx="50" cy="50" r="15" fill="#b388ff" stroke="${ink}" stroke-width="3.5"/>
+    <path d="M50 39 A11 11 0 1 0 61 55" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="8 6"/>
+    <circle cx="50" cy="50" r="5.5" fill="#ffd23e" stroke="${ink}" stroke-width="2.6"/>
+    <path d="M16 14 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6 Z" fill="#ffd23e" stroke="${ink}" stroke-width="2"/>
+    <path d="M85 72 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2 Z" fill="#ff7aa2" stroke="${ink}" stroke-width="2"/></svg>`;
+  if (kind === 'catnip') return `<svg viewBox="0 0 100 100">${burstBadge('#b8ffc9')}
+    <path d="M50 90 Q45 56 50 24" stroke="${ink}" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M50 90 Q45 56 50 24" stroke="#25a53e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M50 60 Q20 62 14 30 Q46 26 50 60Z" fill="#3ddc5a" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M50 47 Q80 49 86 17 Q54 13 50 47Z" fill="#2fbf4a" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M50 32 Q34 14 50 4 Q66 14 50 32Z" fill="#7bed8f" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M47 54 Q34 46 24 36 M53 41 Q66 33 76 23" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M26 78 q-6 -8 1 -12 q5 -3 8 2 q3 -5 8 -2 q7 4 1 12 l-9 8 Z" fill="#ff4757" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M72 84 q-5 -7 1 -10 q4 -2.4 6.6 1.6 q2.6 -4 6.6 -1.6 q6 3 1 10 l-7.6 6.6 Z" fill="#ff7aa2" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  return `<svg viewBox="0 0 100 100">${burstBadge('#ffe08a')}
+    <g transform="translate(0,28) scale(.5)">${houseSVG('#ff4757').replace(/<\/?svg[^>]*>/g,'')}</g>
+    <g transform="translate(50,28) scale(.5)">${houseSVG('#1e90ff').replace(/<\/?svg[^>]*>/g,'')}</g>
+    <path d="M24 20 Q50 4 74 17" stroke="${ink}" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M24 20 Q50 4 74 17" stroke="#7c4dff" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M66 8 L80 17 L64 24 Z" fill="#7c4dff" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M76 84 Q50 99 26 87" stroke="${ink}" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M76 84 Q50 99 26 87" stroke="#ff4757" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M34 96 L20 87 L36 80 Z" fill="#ff4757" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
 function cardArt(card) {
   return card.kind === 'move' ? patternSVG(card.steps) : specialSVG(card.kind);

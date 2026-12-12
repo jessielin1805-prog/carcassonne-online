@@ -5,91 +5,138 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>矮人礦坑線上對戰｜歡樂線上桌遊吧</title>
 <style>
+  /* ===== 美系漫畫風 (American comic book) ===== */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --ink:#14100c; --paper:#fff3d6; --cream:#fffaf0; --red:#e63946; --yellow:#ffc914;
+    --blue:#1d6fb8; --orange:#f2762e; --navy:#1b2340; --green:#2a9d5c;
+    --display:"Arial Black","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    --dots:radial-gradient(rgba(20,16,12,.14) 1.3px, transparent 1.4px);
+  }
   body { margin:0; font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-    background:radial-gradient(1200px 700px at 50% -10%, #4a3421 0%, #2b1d12 55%, #1c120a 100%);
-    color:#f7ead2; min-height:100vh; }
-  header { background:linear-gradient(180deg,#3a2817,#2b1d12); padding:10px 14px; display:flex;
-    align-items:center; gap:10px; flex-wrap:wrap; border-bottom:2px solid #6b4a26; }
-  header h1 { font-size:19px; margin:0; color:#ffd98a; text-shadow:0 2px 4px rgba(0,0,0,.6); }
-  .wrap { max-width:1150px; margin:0 auto; padding:12px; }
-  .card { background:linear-gradient(160deg,#3d2b18,#2e2013); border:1px solid #6b4a26; border-radius:14px;
-    padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,.45); }
-  input[type=text] { font-size:16px; padding:10px; border-radius:8px; border:1px solid #8a6535; width:100%;
-    margin:6px 0; background:#fff8ec; color:#2b1d12; }
-  button { font-size:16px; padding:10px 18px; border:none; border-radius:9px; font-weight:700; cursor:pointer;
-    margin:4px 4px 4px 0; background:linear-gradient(180deg,#f2b84b,#d98f26); color:#2b1d05;
-    box-shadow:0 3px 0 #9a6214, 0 5px 10px rgba(0,0,0,.35); }
-  button:active { transform:translateY(2px); box-shadow:0 1px 0 #9a6214; }
-  button.secondary { background:linear-gradient(180deg,#7fb069,#588157); color:#0f2412; box-shadow:0 3px 0 #3c5a3e; }
-  button.ghost { background:transparent; color:#f7ead2; border:1px solid #a07c4a; box-shadow:none; }
-  button.danger { background:linear-gradient(180deg,#e0655a,#b23a30); color:#fff; box-shadow:0 3px 0 #7c271e; }
+    background:
+      radial-gradient(rgba(255,201,20,.16) 1.6px, transparent 1.7px),
+      radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.3px),
+      radial-gradient(1200px 700px at 50% -10%, #2c3a6e 0%, var(--navy) 55%, #0d1126 100%);
+    background-size:22px 22px, 15px 15px, cover;
+    background-position:0 0, 7px 9px, 0 0;
+    color:var(--ink); min-height:100vh; }
+  header { background:var(--red); padding:10px 14px; display:flex;
+    align-items:center; gap:10px; flex-wrap:wrap; border-bottom:4px solid var(--ink);
+    box-shadow:0 5px 0 rgba(0,0,0,.35);
+    background-image:radial-gradient(rgba(0,0,0,.18) 1.4px, transparent 1.5px);
+    background-size:16px 16px; }
+  header h1 { font-family:var(--display); font-size:21px; margin:0; color:var(--yellow);
+    letter-spacing:1px; text-shadow:2.5px 2.5px 0 var(--ink); }
+  header .small { color:#fff; font-weight:700; text-shadow:1.5px 1.5px 0 var(--ink); opacity:1; }
+  h2 { font-family:var(--display); letter-spacing:.5px; color:var(--ink);
+    text-shadow:2px 2px 0 var(--yellow); margin:.35em 0 .5em; }
+  .wrap { max-width:1150px; margin:0 auto; padding:14px 12px; }
+  .card { background:var(--paper); background-image:var(--dots); background-size:14px 14px;
+    border:3.5px solid var(--ink); border-radius:12px;
+    padding:16px; margin-bottom:14px; box-shadow:6px 6px 0 var(--ink); color:var(--ink); }
+  input[type=text] { font-size:16px; padding:10px; border-radius:8px; border:3px solid var(--ink);
+    width:100%; margin:6px 0; background:var(--cream); color:var(--ink); font-weight:700;
+    box-shadow:3px 3px 0 var(--ink); outline:none; }
+  input[type=text]:focus { background:#fff; box-shadow:3px 3px 0 var(--red); }
+  button { font-family:inherit; font-size:16px; padding:10px 18px; border:3px solid var(--ink);
+    border-radius:10px; font-weight:900; letter-spacing:.5px; cursor:pointer;
+    margin:4px 4px 4px 0; background:var(--yellow); color:var(--ink);
+    box-shadow:4px 4px 0 var(--ink); transition:transform .07s, box-shadow .07s; }
+  button:hover:not(:disabled) { transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--ink); }
+  button:active:not(:disabled) { transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink); }
+  button.secondary { background:var(--blue); color:#fff; text-shadow:1.5px 1.5px 0 rgba(0,0,0,.45); }
+  button.ghost { background:var(--cream); color:var(--ink); }
+  button.danger { background:var(--red); color:#fff; text-shadow:1.5px 1.5px 0 rgba(0,0,0,.45); }
   button:disabled { opacity:.45; cursor:default; }
-  .code { font-size:44px; font-weight:800; letter-spacing:7px; text-align:center; margin:8px 0; color:#ffd98a; }
-  .playerRow { display:flex; align-items:center; gap:8px; padding:8px; border-radius:9px;
-    background:rgba(255,220,160,.08); margin:6px 0; flex-wrap:wrap; }
-  .online { width:9px; height:9px; border-radius:50%; background:#57d977; display:inline-block; }
-  .offline { background:#888; }
-  .small { font-size:13px; opacity:.88; }
+  .code { font-family:var(--display); font-size:46px; letter-spacing:8px; text-align:center;
+    margin:8px 0; color:var(--red); text-shadow:3px 3px 0 var(--ink); }
+  .playerRow { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px;
+    background:var(--cream); border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink);
+    margin:8px 0; flex-wrap:wrap; font-weight:700; }
+  .online { width:11px; height:11px; border-radius:50%; background:#37d95a; display:inline-block;
+    border:2px solid var(--ink); }
+  .offline { background:#9a9aa2; }
+  .small { font-size:13px; opacity:.85; font-weight:600; }
   .hidden { display:none !important; }
-  #toast { position:fixed; left:50%; transform:translateX(-50%); top:14px; background:#b23a30; color:#fff;
-    padding:10px 16px; border-radius:9px; z-index:80; display:none; max-width:92vw; box-shadow:0 6px 20px rgba(0,0,0,.5); }
-  .modal { position:fixed; inset:0; background:rgba(10,6,3,.72); z-index:70; display:none;
-    align-items:center; justify-content:center; }
-  .modal .box { background:linear-gradient(165deg,#fff6e3,#f3e2c2); color:#2b1d12; border-radius:16px;
-    padding:20px; max-width:600px; max-height:86vh; overflow-y:auto; margin:12px; line-height:1.7; font-size:15px;
-    border:3px solid #a07c4a; box-shadow:0 14px 44px rgba(0,0,0,.6); }
+  #toast { position:fixed; left:50%; transform:translateX(-50%) rotate(-1deg); top:14px;
+    background:var(--red); color:#fff; font-weight:900; padding:11px 18px; border-radius:12px;
+    border:3.5px solid var(--ink); z-index:80; display:none; max-width:92vw;
+    box-shadow:5px 5px 0 var(--ink); text-shadow:1.5px 1.5px 0 rgba(0,0,0,.4); }
+  .modal { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center;
+    background:rgba(13,17,38,.78);
+    background-image:radial-gradient(rgba(255,255,255,.13) 1.5px, transparent 1.6px);
+    background-size:18px 18px; }
+  .modal .box { background:var(--paper); background-image:var(--dots); background-size:14px 14px;
+    color:var(--ink); border-radius:14px; padding:20px; max-width:600px; max-height:86vh;
+    overflow-y:auto; margin:12px; line-height:1.7; font-size:15px;
+    border:4px solid var(--ink); box-shadow:8px 8px 0 var(--ink); }
   /* 玩家面板 */
-  #playerBar { display:flex; gap:8px; flex-wrap:wrap; }
-  .pchip { background:linear-gradient(160deg,#46331d,#33240f); border:2px solid #6b4a26; border-radius:12px;
-    padding:7px 10px; min-width:118px; cursor:default; transition:all .15s; }
-  .pchip.current { border-color:#ffd75e; box-shadow:0 0 0 2px rgba(255,215,94,.5), 0 0 16px rgba(255,190,60,.45); }
-  .pchip.targetable { cursor:pointer; border-color:#ff9d5c; animation:pulse 1s infinite alternate; }
-  @keyframes pulse { from { box-shadow:0 0 4px rgba(255,157,92,.4);} to { box-shadow:0 0 16px rgba(255,157,92,.95);} }
-  .pchip .pname { font-weight:800; font-size:14px; display:flex; align-items:center; gap:5px; }
-  .pchip .pmeta { font-size:12px; opacity:.9; display:flex; align-items:center; gap:6px; margin-top:2px; }
-  .tools { display:flex; gap:3px; margin-top:4px; }
-  .tools .tool { width:30px; height:30px; border-radius:7px; background:rgba(255,240,210,.12);
-    display:flex; align-items:center; justify-content:center; }
-  .tools .tool.broken { background:rgba(200,50,40,.35); outline:1px solid #e0655a; }
-  .tools svg { width:24px; height:24px; }
+  #playerBar { display:flex; gap:10px; flex-wrap:wrap; }
+  .pchip { background:var(--cream); border:3px solid var(--ink); border-radius:12px;
+    padding:7px 10px; min-width:118px; cursor:default; box-shadow:4px 4px 0 var(--ink);
+    transition:transform .12s, box-shadow .12s, background .12s; }
+  .pchip.current { background:var(--yellow); transform:rotate(-1deg) scale(1.03);
+    box-shadow:5px 5px 0 var(--red); }
+  .pchip.targetable { cursor:pointer; background:#ffd9a8; animation:pulse .55s infinite alternate; }
+  @keyframes pulse { from { box-shadow:3px 3px 0 var(--ink); transform:scale(1); }
+    to { box-shadow:6px 6px 0 var(--orange); transform:scale(1.05) rotate(-1deg); } }
+  .pchip .pname { font-weight:900; font-size:14px; display:flex; align-items:center; gap:5px; }
+  .pchip .pmeta { font-size:12px; font-weight:700; display:flex; align-items:center; gap:6px; margin-top:2px; }
+  .tools { display:flex; gap:4px; margin-top:5px; }
+  .tools .tool { width:32px; height:32px; border-radius:8px; background:#fff;
+    border:2.5px solid var(--ink); display:flex; align-items:center; justify-content:center; }
+  .tools .tool.broken { background:#ffc9c2; }
+  .tools svg { width:25px; height:25px; }
   /* 棋盤 */
   #boardWrap { position:relative; height:52vh; min-height:330px; border-radius:14px; overflow:hidden;
-    touch-action:none; border:2px solid #6b4a26;
+    touch-action:none; border:4px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
     background:
-      radial-gradient(700px 380px at 78% 50%, rgba(255,190,80,.13), transparent 60%),
-      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 76px),
-      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 76px),
-      linear-gradient(160deg,#241708,#170e05); }
+      radial-gradient(rgba(255,201,20,.15) 1.7px, transparent 1.8px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 2px, transparent 2px 76px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 2px, transparent 2px 76px),
+      linear-gradient(160deg,#232c52,#121736);
+    background-size:20px 20px, auto, auto, cover; }
   #boardWorld { position:absolute; left:0; top:0; transform-origin:0 0; }
   .cell { position:absolute; width:76px; height:76px; }
-  .cell svg { width:100%; height:100%; display:block; filter:drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+  .cell svg { width:100%; height:100%; display:block; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55)); }
   .cell.clickable { cursor:pointer; }
-  .cell.clickable:hover { outline:3px solid #ff9d5c; outline-offset:-3px; border-radius:8px; }
-  .hl { position:absolute; width:76px; height:76px; border:3px dashed #ffd75e; background:rgba(255,215,94,.22);
-    border-radius:9px; cursor:pointer; z-index:5; animation:hlpulse 1s infinite alternate; }
-  @keyframes hlpulse { from { background:rgba(255,215,94,.14);} to { background:rgba(255,215,94,.38);} }
-  .boardBtns { position:absolute; right:8px; top:8px; z-index:10; display:flex; flex-direction:column; gap:4px; }
+  .cell.clickable:hover { outline:4px solid var(--orange); outline-offset:-4px; border-radius:8px; }
+  .hl { position:absolute; width:76px; height:76px; border:4px dashed var(--ink);
+    background:rgba(255,201,20,.5); border-radius:9px; cursor:pointer; z-index:5;
+    box-shadow:inset 0 0 0 3px var(--yellow), 4px 4px 0 rgba(0,0,0,.6);
+    animation:hlpulse .5s infinite alternate; }
+  @keyframes hlpulse { from { background:rgba(255,201,20,.32); transform:scale(.97); }
+    to { background:rgba(255,201,20,.62); transform:scale(1.02); } }
+  .boardBtns { position:absolute; right:8px; top:8px; z-index:10; display:flex; flex-direction:column; gap:6px; }
   .boardBtns button { padding:6px 11px; font-size:15px; margin:0; }
   /* 手牌 */
-  #handWrap { display:flex; gap:10px; overflow-x:auto; padding:14px 6px 10px; min-height:158px; }
+  #handWrap { display:flex; gap:12px; overflow-x:auto; padding:16px 8px 12px; min-height:162px; }
   .handCard { flex:none; width:96px; height:136px; border-radius:11px; cursor:pointer; position:relative;
-    transition:transform .15s, box-shadow .15s; box-shadow:0 5px 12px rgba(0,0,0,.55); }
+    transition:transform .14s, box-shadow .14s; box-shadow:5px 5px 0 var(--ink); }
   .handCard svg { width:100%; height:100%; display:block; border-radius:11px; }
-  .handCard:hover { transform:translateY(-7px); }
-  .handCard.selected { transform:translateY(-14px); box-shadow:0 0 0 3px #ffd75e, 0 14px 24px rgba(0,0,0,.6); }
-  .handCard.unplayable { filter:grayscale(.55) brightness(.75); }
-  #actionBar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; min-height:46px; }
-  #banner { background:linear-gradient(90deg,#7a4d16,#a86e1f); border:1px solid #ffd98a; color:#fff6e3;
-    border-radius:10px; padding:9px 13px; font-weight:700; margin-bottom:10px; display:none; }
-  #log { max-height:118px; overflow-y:auto; font-size:13px; line-height:1.55; background:rgba(0,0,0,.32);
-    border-radius:9px; padding:8px 11px; border:1px solid #57401f; }
-  .roleCard { display:flex; gap:12px; align-items:center; background:linear-gradient(150deg,#503a1e,#38270f);
-    border:2px solid #c99a4b; border-radius:13px; padding:10px 14px; }
+  .handCard:hover { transform:translateY(-8px) rotate(-1.2deg); box-shadow:7px 9px 0 var(--ink); }
+  .handCard.selected { transform:translateY(-15px) rotate(-1.2deg);
+    box-shadow:0 0 0 4px var(--yellow), 0 0 0 7px var(--ink), 8px 10px 0 var(--red); }
+  .handCard.unplayable { filter:grayscale(.55) brightness(.78); }
+  #actionBar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; min-height:46px; font-weight:700; }
+  #banner { position:relative; background:var(--yellow); border:3.5px solid var(--ink); color:var(--ink);
+    border-radius:14px; padding:10px 14px; font-weight:900; margin-bottom:14px; display:none;
+    box-shadow:5px 5px 0 var(--ink); }
+  #banner::after { content:""; position:absolute; left:34px; bottom:-14px; width:20px; height:20px;
+    background:var(--yellow); border-right:3.5px solid var(--ink); border-bottom:3.5px solid var(--ink);
+    transform:rotate(45deg) skew(12deg,12deg); }
+  #log, #logRound, #logFinish { max-height:118px; overflow-y:auto; font-size:13px; line-height:1.6;
+    font-weight:600; background:var(--cream); color:var(--ink); border-radius:10px;
+    padding:8px 11px; border:3px solid var(--ink); box-shadow:4px 4px 0 var(--ink); }
+  .roleCard { display:flex; gap:12px; align-items:center; background:var(--cream);
+    border:3.5px solid var(--ink); border-radius:13px; padding:10px 14px;
+    box-shadow:5px 5px 0 var(--ink); transform:rotate(-.6deg); }
   .roleCard svg { width:58px; height:58px; flex:none; }
   .rankRow { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px;
-    background:rgba(255,220,160,.09); margin:6px 0; font-size:16px; }
-  .goldNum { color:#ffd75e; font-weight:800; }
+    background:var(--cream); border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink);
+    margin:8px 0; font-size:16px; font-weight:800; }
+  .goldNum { color:var(--red); font-weight:900; }
   .rowflex { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; }
 </style>
 </head>
@@ -110,7 +157,7 @@
       <label>你的暱稱（最多 12 字）</label>
       <input type="text" id="nickname" maxlength="12" placeholder="例如：小明">
       <button id="createBtn">建立房間</button>
-      <hr style="border-color:#6b4a26">
+      <hr style="border:none;border-top:3.5px dashed #14100c;margin:16px 0">
       <label>加入朋友的房間（輸入 5 碼房間代碼）</label>
       <input type="text" id="joinCode" maxlength="5" placeholder="例如：AB3K7" style="text-transform:uppercase">
       <button id="joinBtn" class="secondary">加入房間</button>
@@ -204,7 +251,7 @@
   <div class="box" style="text-align:center">
     <h2 id="chooseTitle">請選擇</h2>
     <div id="chooseBtns"></div>
-    <button class="ghost" id="closeChoose" style="color:#2b1d12;border-color:#a07c4a">取消</button>
+    <button class="ghost" id="closeChoose" style="color:#14100c">取消</button>
   </div>
 </div>
 
@@ -234,42 +281,65 @@ function cardSeed(card) {
   let h = 7; for (let i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) % 100000;
   return h + 11;
 }
-// 岩壁背景 + 水晶 + 小石子 (viewBox 0 0 100 H)
+// 漫畫爆炸星芒 (starburst)
+function burstSVG(cx, cy, r, fill, opacity) {
+  let pts = '';
+  for (let i = 0; i < 24; i++) {
+    const a = Math.PI * i / 12, rr = (i % 2 === 0) ? r : r * 0.68;
+    pts += (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1) + ' ';
+  }
+  return '<polygon points="' + pts + '" fill="' + fill + '" stroke="#14100c" stroke-width="2.4" ' +
+    'stroke-linejoin="round" opacity="' + (opacity == null ? 1 : opacity) + '"/>';
+}
+function sparkleSVG(cx, cy, r) {
+  return '<path d="M' + cx + ' ' + (cy - r) + ' Q' + (cx + r * 0.22) + ' ' + (cy - r * 0.22) + ' ' +
+    (cx + r) + ' ' + cy + ' Q' + (cx + r * 0.22) + ' ' + (cy + r * 0.22) + ' ' + cx + ' ' + (cy + r) +
+    ' Q' + (cx - r * 0.22) + ' ' + (cy + r * 0.22) + ' ' + (cx - r) + ' ' + cy +
+    ' Q' + (cx - r * 0.22) + ' ' + (cy - r * 0.22) + ' ' + cx + ' ' + (cy - r) +
+    ' Z" fill="#ffffff" stroke="#14100c" stroke-width="1.3"/>';
+}
+// 岩壁背景 + 半調網點 + 水晶 (viewBox 0 0 100 H)
 function rockBg(id, H, seed) {
   const rnd = seededRand(seed);
   let deco = '';
-  const crystalColors = ['#7fe7dc','#b49ae8','#ffd75e','#8fd0ff'];
+  const crystalColors = ['#22d3ee','#9b5de5','#ffc914','#4cc9f0','#f15bb5'];
   for (let i=0;i<5;i++) {
-    const cx = 6 + rnd()*88, cy = 6 + rnd()*(H-12), s = 2.2 + rnd()*3.4;
+    const cx = 6 + rnd()*88, cy = 6 + rnd()*(H-12), s = 2.6 + rnd()*3.8;
     const col = crystalColors[Math.floor(rnd()*crystalColors.length)];
-    deco += '<polygon points="' + cx + ',' + (cy-s*1.7) + ' ' + (cx+s*0.75) + ',' + cy + ' ' +
-      cx + ',' + (cy+s*0.8) + ' ' + (cx-s*0.75) + ',' + cy + '" fill="' + col +
-      '" opacity="0.85"><animate attributeName="opacity" values="0.55;0.95;0.55" dur="' +
-      (2.2+rnd()*2).toFixed(1) + 's" repeatCount="indefinite"/></polygon>';
+    deco += '<polygon points="' + cx + ',' + (cy-s*1.8) + ' ' + (cx+s*0.8) + ',' + cy + ' ' +
+      cx + ',' + (cy+s*0.85) + ' ' + (cx-s*0.8) + ',' + cy + '" fill="' + col +
+      '" stroke="#14100c" stroke-width="1.6" stroke-linejoin="round">' +
+      '<animate attributeName="opacity" values="0.75;1;0.75" dur="' +
+      (2.2+rnd()*2).toFixed(1) + 's" repeatCount="indefinite"/></polygon>' +
+      '<line x1="' + cx + '" y1="' + (cy-s*1.8) + '" x2="' + cx + '" y2="' + (cy+s*0.85) +
+      '" stroke="#ffffff" stroke-width="1" opacity="0.8"/>';
   }
-  for (let i=0;i<9;i++) {
-    const cx = 4 + rnd()*92, cy = 4 + rnd()*(H-8), r = 1 + rnd()*2.4;
+  for (let i=0;i<7;i++) {
+    const cx = 4 + rnd()*92, cy = 4 + rnd()*(H-8), r = 1.1 + rnd()*2.2;
     deco += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) +
-      '" fill="#000" opacity="' + (0.14+rnd()*0.2).toFixed(2) + '"/>';
+      '" fill="#0d1126" opacity="' + (0.35+rnd()*0.3).toFixed(2) + '"/>';
   }
   return '<defs>' +
-    '<radialGradient id="' + id + 'rock" cx="50%" cy="42%" r="85%">' +
-    '<stop offset="0%" stop-color="#5a4630"/><stop offset="55%" stop-color="#42311e"/>' +
-    '<stop offset="100%" stop-color="#2a1c0f"/></radialGradient>' +
+    '<radialGradient id="' + id + 'rock" cx="50%" cy="40%" r="88%">' +
+    '<stop offset="0%" stop-color="#33427c"/><stop offset="55%" stop-color="#1f2950"/>' +
+    '<stop offset="100%" stop-color="#11173a"/></radialGradient>' +
     '<linearGradient id="' + id + 'tun" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" stop-color="#e8b45e"/><stop offset="50%" stop-color="#c98a35"/>' +
-    '<stop offset="100%" stop-color="#9c6524"/></linearGradient>' +
+    '<stop offset="0%" stop-color="#ffb02e"/><stop offset="55%" stop-color="#f2762e"/>' +
+    '<stop offset="100%" stop-color="#d95d14"/></linearGradient>' +
     '<radialGradient id="' + id + 'glow" cx="50%" cy="50%" r="50%">' +
-    '<stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.95"/>' +
-    '<stop offset="55%" stop-color="#ffbe4d" stop-opacity="0.38"/>' +
-    '<stop offset="100%" stop-color="#ffbe4d" stop-opacity="0"/></radialGradient>' +
+    '<stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95"/>' +
+    '<stop offset="55%" stop-color="#ffc914" stop-opacity="0.42"/>' +
+    '<stop offset="100%" stop-color="#ffc914" stop-opacity="0"/></radialGradient>' +
+    '<pattern id="' + id + 'dots" width="9" height="9" patternUnits="userSpaceOnUse">' +
+    '<circle cx="2" cy="2" r="1.5" fill="#ffffff" opacity="0.14"/></pattern>' +
     '</defs>' +
-    '<rect x="0" y="0" width="100" height="' + H + '" fill="url(#' + id + 'rock)"/>' + deco;
+    '<rect x="0" y="0" width="100" height="' + H + '" fill="url(#' + id + 'rock)"/>' +
+    '<rect x="0" y="0" width="100" height="' + H + '" fill="url(#' + id + 'dots)"/>' + deco;
 }
 function cardFrame(H, stroke) {
-  return '<rect x="1.6" y="1.6" width="96.8" height="' + (H-3.2) + '" rx="9" fill="none" stroke="' +
-    (stroke || '#c99a4b') + '" stroke-width="3.2"/>' +
-    '<rect x="5.2" y="5.2" width="89.6" height="' + (H-10.4) + '" rx="6.5" fill="none" stroke="rgba(255,225,170,.4)" stroke-width="1.1"/>';
+  return '<rect x="2.4" y="2.4" width="95.2" height="' + (H-4.8) + '" rx="9" fill="none" stroke="#14100c" stroke-width="4.8"/>' +
+    '<rect x="6.6" y="6.6" width="86.8" height="' + (H-13.2) + '" rx="6" fill="none" stroke="' +
+    (stroke || '#ffc914') + '" stroke-width="2.2"/>';
 }
 // 隧道: edges [N,E,S,W], 在 100x100 區域 (yOffset 平移)
 function tunnelSVG(id, edges, dead, yOff) {
@@ -283,125 +353,143 @@ function tunnelSVG(id, edges, dead, yOff) {
   }
   if (!paths) return '';
   let s = '<g stroke-linecap="round">' +
-    '<g stroke="#2e1f10" stroke-width="37">' + paths + '</g>' +
-    '<g stroke="url(#' + id + 'tun)" stroke-width="29">' + paths + '</g>' +
-    '<g stroke="#8a5a24" stroke-width="21" opacity="0.55">' + paths + '</g>' +
-    '<g stroke="#ffe1a0" stroke-width="2.6" stroke-dasharray="5 6" opacity="0.8">' + paths + '</g></g>';
-  // 木支架: 每個開口一組橫樑 + 兩側柱
+    '<g stroke="#14100c" stroke-width="40">' + paths + '</g>' +
+    '<g stroke="url(#' + id + 'tun)" stroke-width="31">' + paths + '</g>' +
+    '<g stroke="#b34a0e" stroke-width="19" opacity="0.5">' + paths + '</g>' +
+    '<g stroke="#fff3d6" stroke-width="3.2" stroke-dasharray="6 7" opacity="0.95">' + paths + '</g></g>';
+  // 木支架: 每個開口一組橫樑 + 鉚釘
   for (let d=0;d<4;d++) {
     if (!edges[d]) continue;
     const horiz = (d === 1 || d === 3);
     const bx = d===1 ? 90 : d===3 ? 10 : C;
     const by = d===0 ? yOff+10 : d===2 ? yOff+90 : cy;
     if (horiz) {
-      s += '<rect x="' + (bx-3) + '" y="' + (by-19) + '" width="6" height="38" rx="2.5" fill="#6e4520" stroke="#4a2d12" stroke-width="1.4"/>';
+      s += '<rect x="' + (bx-3.6) + '" y="' + (by-20) + '" width="7.2" height="40" rx="2.5" fill="#a85b1e" stroke="#14100c" stroke-width="2.6"/>' +
+        '<circle cx="' + bx + '" cy="' + (by-14) + '" r="1.9" fill="#ffc914" stroke="#14100c"/>' +
+        '<circle cx="' + bx + '" cy="' + (by+14) + '" r="1.9" fill="#ffc914" stroke="#14100c"/>';
     } else {
-      s += '<rect x="' + (bx-19) + '" y="' + (by-3) + '" width="38" height="6" rx="2.5" fill="#6e4520" stroke="#4a2d12" stroke-width="1.4"/>';
+      s += '<rect x="' + (bx-20) + '" y="' + (by-3.6) + '" width="40" height="7.2" rx="2.5" fill="#a85b1e" stroke="#14100c" stroke-width="2.6"/>' +
+        '<circle cx="' + (bx-14) + '" cy="' + by + '" r="1.9" fill="#ffc914" stroke="#14100c"/>' +
+        '<circle cx="' + (bx+14) + '" cy="' + by + '" r="1.9" fill="#ffc914" stroke="#14100c"/>';
     }
   }
-  // 中央礦燈光暈 + 小燈
-  s += '<circle cx="' + C + '" cy="' + cy + '" r="21" fill="url(#' + id + 'glow)"/>';
+  s += '<circle cx="' + C + '" cy="' + cy + '" r="22" fill="url(#' + id + 'glow)"/>';
   if (dead) {
-    // 死路: 中央落石堵住
-    s += '<g>' +
-      '<polygon points="34,' + (cy+13) + ' 40,' + (cy-9) + ' 54,' + (cy-15) + ' 67,' + (cy-4) + ' 66,' + (cy+13) + '" fill="#7d7d84" stroke="#4c4c52" stroke-width="2"/>' +
-      '<polygon points="42,' + (cy+13) + ' 47,' + (cy-3) + ' 58,' + (cy-6) + ' 62,' + (cy+13) + '" fill="#9a9aa2" stroke="#5c5c64" stroke-width="1.6"/>' +
-      '<circle cx="38" cy="' + (cy+11) + '" r="5" fill="#8b8b93" stroke="#55555e"/>' +
-      '<circle cx="63" cy="' + (cy+12) + '" r="4.4" fill="#8b8b93" stroke="#55555e"/>' +
-      '<path d="M46 ' + (cy-12) + ' L52 ' + (cy-2) + ' L48 ' + (cy+7) + '" stroke="#3f3f46" stroke-width="2" fill="none"/></g>';
+    // 死路: 中央落石堵住 + 爆炸星芒
+    s += burstSVG(50, cy, 27, '#e63946', 0.92) + '<g>' +
+      '<polygon points="33,' + (cy+14) + ' 40,' + (cy-10) + ' 54,' + (cy-16) + ' 68,' + (cy-4) + ' 67,' + (cy+14) + '" fill="#8d99ae" stroke="#14100c" stroke-width="3" stroke-linejoin="round"/>' +
+      '<polygon points="42,' + (cy+14) + ' 47,' + (cy-3) + ' 58,' + (cy-6) + ' 62,' + (cy+14) + '" fill="#c3cede" stroke="#14100c" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<circle cx="37" cy="' + (cy+12) + '" r="5.4" fill="#aebacd" stroke="#14100c" stroke-width="2.2"/>' +
+      '<circle cx="64" cy="' + (cy+13) + '" r="4.8" fill="#aebacd" stroke="#14100c" stroke-width="2.2"/>' +
+      '<path d="M46 ' + (cy-13) + ' L53 ' + (cy-2) + ' L48 ' + (cy+8) + '" stroke="#14100c" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>';
   } else {
-    s += '<g><rect x="45.5" y="' + (cy-8) + '" width="9" height="13" rx="2.4" fill="#5a3d1c" stroke="#33220d" stroke-width="1.4"/>' +
-      '<circle cx="50" cy="' + (cy-1.5) + '" r="3.4" fill="#ffe9a8">' +
-      '<animate attributeName="r" values="3.1;3.8;3.1" dur="1.6s" repeatCount="indefinite"/></circle>' +
-      '<path d="M46 ' + (cy-8) + ' Q50 ' + (cy-14) + ' 54 ' + (cy-8) + '" stroke="#33220d" stroke-width="1.8" fill="none"/></g>';
+    s += '<g><rect x="45" y="' + (cy-9) + '" width="10" height="15" rx="2.6" fill="#1d6fb8" stroke="#14100c" stroke-width="2.4"/>' +
+      '<circle cx="50" cy="' + (cy-1.5) + '" r="3.8" fill="#fff3b0" stroke="#14100c" stroke-width="1.4">' +
+      '<animate attributeName="r" values="3.4;4.3;3.4" dur="1.6s" repeatCount="indefinite"/></circle>' +
+      '<path d="M45.5 ' + (cy-9) + ' Q50 ' + (cy-16) + ' 54.5 ' + (cy-9) + '" stroke="#14100c" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>';
   }
   return s;
 }
 function dwarfSVG(cx, cy, s, opts) {
   opts = opts || {};
-  const beard = opts.beard || '#e8e2d4';
-  const helm = opts.helm || '#d98f26';
-  const skin = '#f2c79b';
+  const beard = opts.beard || '#f4ead2';
+  const helm = opts.helm || '#ffc914';
+  const skin = '#ffc79b';
+  const ink = '#14100c';
   return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' +
-    '<ellipse cx="0" cy="26" rx="17" ry="5" fill="#000" opacity="0.28"/>' +
+    '<ellipse cx="0" cy="27" rx="18" ry="5" fill="#000" opacity="0.4"/>' +
     // 身體 (工作服)
-    '<path d="M-13 26 Q-15 4 0 2 Q15 4 13 26 Z" fill="' + (opts.clothes || '#4a6b8a') + '" stroke="#2c2114" stroke-width="1.6"/>' +
-    '<rect x="-13" y="17" width="26" height="5" fill="#6e4520"/>' +
-    '<rect x="-3.4" y="16.4" width="6.8" height="6.2" rx="1.4" fill="#f2b84b" stroke="#9a6214"/>' +
+    '<path d="M-14 27 Q-16 4 0 2 Q16 4 14 27 Z" fill="' + (opts.clothes || '#1d6fb8') + '" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+    '<rect x="-14" y="17.5" width="28" height="5.5" fill="#7a3d10" stroke="' + ink + '" stroke-width="1.8"/>' +
+    '<rect x="-3.8" y="16.8" width="7.6" height="6.8" rx="1.4" fill="#ffc914" stroke="' + ink + '" stroke-width="1.8"/>' +
     // 鬍鬚
-    '<path d="M-13 -6 Q-15 14 -6 22 Q0 26 6 22 Q15 14 13 -6 Q7 -1 0 -1 Q-7 -1 -13 -6 Z" fill="' + beard + '" stroke="#b8ad97" stroke-width="1.2"/>' +
+    '<path d="M-14 -6 Q-16.5 14 -6.5 23 Q0 27.5 6.5 23 Q16.5 14 14 -6 Q7.5 -1 0 -1 Q-7.5 -1 -14 -6 Z" fill="' + beard + '" stroke="' + ink + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<path d="M-8 6 Q-7 15 -4 20 M8 6 Q7 15 4 20" stroke="' + ink + '" stroke-width="1.5" fill="none" opacity="0.45" stroke-linecap="round"/>' +
     // 臉
-    '<circle cx="0" cy="-9" r="10.5" fill="' + skin + '" stroke="#c98f5f" stroke-width="1.2"/>' +
-    '<circle cx="-6.4" cy="-5.4" r="2.6" fill="#f0a58a" opacity="0.75"/><circle cx="6.4" cy="-5.4" r="2.6" fill="#f0a58a" opacity="0.75"/>' +
-    '<ellipse cx="0" cy="-4.6" rx="3" ry="2.4" fill="#e8a87c"/>' +
+    '<circle cx="0" cy="-9" r="11" fill="' + skin + '" stroke="' + ink + '" stroke-width="2.6"/>' +
+    '<circle cx="-6.8" cy="-4.8" r="2.9" fill="#ff8fa3" opacity="0.9"/><circle cx="6.8" cy="-4.8" r="2.9" fill="#ff8fa3" opacity="0.9"/>' +
+    '<ellipse cx="0" cy="-4.2" rx="3.2" ry="2.6" fill="#f29b6c" stroke="' + ink + '" stroke-width="1.5"/>' +
     (opts.sneaky
-      ? '<path d="M-7.5 -13 L-2.5 -11.4 M7.5 -13 L2.5 -11.4" stroke="#4a3220" stroke-width="2" stroke-linecap="round"/>' +
-        '<circle cx="-4.4" cy="-9.4" r="1.5" fill="#2b1d12"/><circle cx="4.4" cy="-9.4" r="1.5" fill="#2b1d12"/>'
-      : '<circle cx="-4.2" cy="-10" r="1.7" fill="#2b1d12"/><circle cx="4.2" cy="-10" r="1.7" fill="#2b1d12"/>' +
-        '<circle cx="-3.6" cy="-10.7" r="0.6" fill="#fff"/><circle cx="4.8" cy="-10.7" r="0.6" fill="#fff"/>') +
+      ? '<path d="M-8 -13.5 L-2.2 -11.2 M8 -13.5 L2.2 -11.2" stroke="' + ink + '" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<circle cx="-4.5" cy="-9.2" r="2.1" fill="#fff" stroke="' + ink + '" stroke-width="1.5"/><circle cx="4.5" cy="-9.2" r="2.1" fill="#fff" stroke="' + ink + '" stroke-width="1.5"/>' +
+        '<circle cx="-3.8" cy="-9" r="1.1" fill="' + ink + '"/><circle cx="3.8" cy="-9" r="1.1" fill="' + ink + '"/>' +
+        '<path d="M-3.5 0.5 Q2 3 5.5 -0.5" stroke="' + ink + '" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      : '<circle cx="-4.4" cy="-10" r="2.5" fill="#fff" stroke="' + ink + '" stroke-width="1.6"/><circle cx="4.4" cy="-10" r="2.5" fill="#fff" stroke="' + ink + '" stroke-width="1.6"/>' +
+        '<circle cx="-4.2" cy="-9.8" r="1.35" fill="' + ink + '"/><circle cx="4.6" cy="-9.8" r="1.35" fill="' + ink + '"/>' +
+        '<circle cx="-3.7" cy="-10.4" r="0.55" fill="#fff"/><circle cx="5.1" cy="-10.4" r="0.55" fill="#fff"/>' +
+        '<path d="M-3.2 0.2 Q0 2.8 3.2 0.2" stroke="' + ink + '" stroke-width="2" fill="none" stroke-linecap="round"/>') +
     // 安全帽 + 頭燈
-    '<path d="M-13.5 -13 A13.5 11 0 0 1 13.5 -13 Z" fill="' + helm + '" stroke="#8a5a14" stroke-width="1.6"/>' +
-    '<rect x="-15" y="-14.6" width="30" height="4" rx="2" fill="' + helm + '" stroke="#8a5a14" stroke-width="1.4"/>' +
-    '<circle cx="0" cy="-19" r="8.5" fill="#ffbe4d" opacity="0.35"/>' +
-    '<circle cx="0" cy="-19" r="4.6" fill="#5a3d1c" stroke="#33220d" stroke-width="1.3"/>' +
-    '<circle cx="0" cy="-19" r="2.7" fill="#ffeeb5"/>' +
+    '<path d="M-14.5 -13 A14.5 11.5 0 0 1 14.5 -13 Z" fill="' + helm + '" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+    '<path d="M-8 -21.5 Q0 -24.5 8 -21.5" stroke="#ffffff" stroke-width="2.6" fill="none" opacity="0.75" stroke-linecap="round"/>' +
+    '<rect x="-16" y="-15" width="32" height="4.6" rx="2.3" fill="' + helm + '" stroke="' + ink + '" stroke-width="2.4"/>' +
+    '<circle cx="0" cy="-19.5" r="9" fill="#ffc914" opacity="0.4"/>' +
+    '<circle cx="0" cy="-19.5" r="5" fill="#1d6fb8" stroke="' + ink + '" stroke-width="2.2"/>' +
+    '<circle cx="0" cy="-19.5" r="2.9" fill="#fff3b0"/>' +
     '</g>';
 }
 function toolSVG(tool, cx, cy, s, broken) {
+  const ink = '#14100c';
   let g = '';
   if (tool === 'pickaxe') {
-    g = '<line x1="-3" y1="17" x2="7" y2="-13" stroke="#8a5a2b" stroke-width="5.4" stroke-linecap="round"/>' +
-      '<path d="M-19 -6 Q0 -21 21 -9 Q10 -13 4 -9 Q-6 -14 -19 -6 Z" fill="#b9c2cc" stroke="#6e7a86" stroke-width="1.8"/>' +
-      '<path d="M-19 -6 Q-13 -3 -8 -6 M21 -9 Q15 -6 10 -8" stroke="#6e7a86" stroke-width="1.6" fill="none"/>';
+    g = '<line x1="-3" y1="18" x2="7" y2="-13" stroke="' + ink + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<line x1="-3" y1="18" x2="7" y2="-13" stroke="#c97b33" stroke-width="4.6" stroke-linecap="round"/>' +
+      '<path d="M-20 -6 Q0 -23 22 -9 Q10 -14 4 -9 Q-6 -15 -20 -6 Z" fill="#cfd8e3" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="M-14 -9.5 Q0 -16 14 -11" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
   } else if (tool === 'lantern') {
-    g = '<circle cx="0" cy="1" r="17" fill="#ffbe4d" opacity="0.32"/>' +
-      '<path d="M-7 -15 Q0 -22 7 -15" stroke="#4a3220" stroke-width="2.6" fill="none"/>' +
-      '<rect x="-10" y="-15" width="20" height="5" rx="2" fill="#5a3d1c" stroke="#33220d"/>' +
-      '<rect x="-9" y="-10" width="18" height="22" rx="3" fill="#ffe1a0" stroke="#5a3d1c" stroke-width="2.4"/>' +
-      '<path d="M0 -6 Q5.5 1 0 8 Q-5.5 1 0 -6 Z" fill="#f28c28"/>' +
-      '<circle cx="0" cy="3" r="2.6" fill="#fff3c4"/>' +
-      '<rect x="-11" y="12" width="22" height="5" rx="2" fill="#5a3d1c" stroke="#33220d"/>';
+    g = '<circle cx="0" cy="1" r="18" fill="#ffc914" opacity="0.42"/>' +
+      '<path d="M-7 -15 Q0 -23 7 -15" stroke="' + ink + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+      '<rect x="-10.5" y="-15.5" width="21" height="5.5" rx="2" fill="#e63946" stroke="' + ink + '" stroke-width="2.4"/>' +
+      '<rect x="-9.5" y="-10" width="19" height="22" rx="3" fill="#fff3b0" stroke="' + ink + '" stroke-width="3"/>' +
+      '<path d="M0 -6.5 Q6 1 0 8.5 Q-6 1 0 -6.5 Z" fill="#f2762e" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<circle cx="0" cy="3" r="2.7" fill="#ffffff"/>' +
+      '<rect x="-11.5" y="12" width="23" height="5.5" rx="2" fill="#e63946" stroke="' + ink + '" stroke-width="2.4"/>';
   } else { // cart
-    g = '<polygon points="-19,-9 19,-9 14,9 -14,9" fill="#7a4d22" stroke="#4a2d12" stroke-width="2"/>' +
-      '<line x1="-17" y1="-2" x2="17" y2="-2" stroke="#4a2d12" stroke-width="1.8"/>' +
-      '<circle cx="-8" cy="-12" r="5.4" fill="#f2b84b" stroke="#b57e1e" stroke-width="1.4"/>' +
-      '<circle cx="2" cy="-14" r="6.4" fill="#ffd75e" stroke="#b57e1e" stroke-width="1.4"/>' +
-      '<circle cx="11" cy="-11" r="4.8" fill="#f2b84b" stroke="#b57e1e" stroke-width="1.4"/>' +
-      '<circle cx="-10" cy="14" r="4.6" fill="#3c3c44" stroke="#17171c" stroke-width="1.6"/>' +
-      '<circle cx="10" cy="14" r="4.6" fill="#3c3c44" stroke="#17171c" stroke-width="1.6"/>' +
-      '<line x1="-19" y1="19" x2="19" y2="19" stroke="#8a8a93" stroke-width="2.4"/>';
+    g = '<polygon points="-20,-9 20,-9 14.5,9.5 -14.5,9.5" fill="#c97b33" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<line x1="-17.5" y1="-2" x2="17.5" y2="-2" stroke="' + ink + '" stroke-width="2.4"/>' +
+      '<circle cx="-8.5" cy="-12.5" r="5.8" fill="#ffb02e" stroke="' + ink + '" stroke-width="2.2"/>' +
+      '<circle cx="2" cy="-14.5" r="6.8" fill="#ffc914" stroke="' + ink + '" stroke-width="2.2"/>' +
+      '<circle cx="11.5" cy="-11.5" r="5.2" fill="#ffb02e" stroke="' + ink + '" stroke-width="2.2"/>' +
+      '<circle cx="-10.5" cy="14.5" r="5" fill="#2b2d42" stroke="' + ink + '" stroke-width="2.2"/>' +
+      '<circle cx="10.5" cy="14.5" r="5" fill="#2b2d42" stroke="' + ink + '" stroke-width="2.2"/>' +
+      '<circle cx="-10.5" cy="14.5" r="1.7" fill="#cfd8e3"/><circle cx="10.5" cy="14.5" r="1.7" fill="#cfd8e3"/>' +
+      '<line x1="-20" y1="20" x2="20" y2="20" stroke="#8d99ae" stroke-width="3.4" stroke-linecap="round"/>';
   }
   let overlay = '';
   if (broken) {
-    overlay = '<path d="M-4 -19 L3 -6 L-3 3 L4 19" stroke="#40260f" stroke-width="2.6" fill="none"/>' +
-      '<g stroke="#d63a2e" stroke-width="5" stroke-linecap="round" opacity="0.92">' +
-      '<line x1="-15" y1="-15" x2="15" y2="15"/><line x1="15" y1="-15" x2="-15" y2="15"/></g>';
+    overlay = burstSVG(0, 0, 25, '#ffc914', 0.95) +
+      '<path d="M-4 -20 L3.5 -6 L-3 3 L4.5 20" stroke="' + ink + '" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g stroke-linecap="round"><g stroke="' + ink + '" stroke-width="9.5">' +
+      '<line x1="-15" y1="-15" x2="15" y2="15"/><line x1="15" y1="-15" x2="-15" y2="15"/></g>' +
+      '<g stroke="#e63946" stroke-width="5.6">' +
+      '<line x1="-15" y1="-15" x2="15" y2="15"/><line x1="15" y1="-15" x2="-15" y2="15"/></g></g>';
   }
   return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' + g + overlay + '</g>';
 }
 function goldPileSVG(cx, cy, s) {
+  const ink = '#14100c';
   return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' +
-    '<circle cx="0" cy="-4" r="30" fill="#ffbe4d" opacity="0.3"/>' +
-    '<circle cx="-17" cy="9" r="10" fill="#e8a93c" stroke="#b57e1e" stroke-width="2"/>' +
-    '<circle cx="17" cy="9" r="10" fill="#e8a93c" stroke="#b57e1e" stroke-width="2"/>' +
-    '<circle cx="0" cy="11" r="12" fill="#f2b84b" stroke="#b57e1e" stroke-width="2"/>' +
-    '<circle cx="-9" cy="-3" r="10.5" fill="#ffd75e" stroke="#c98f1e" stroke-width="2"/>' +
-    '<circle cx="10" cy="-4" r="9.5" fill="#ffd75e" stroke="#c98f1e" stroke-width="2"/>' +
-    '<circle cx="0" cy="-14" r="9" fill="#ffe38a" stroke="#c98f1e" stroke-width="2"/>' +
-    '<path d="M-24 -18 l2.4 5 5 2.4 -5 2.4 -2.4 5 -2.4 -5 -5 -2.4 5 -2.4 Z" fill="#fff3c4"/>' +
-    '<path d="M21 -24 l1.9 4 4 1.9 -4 1.9 -1.9 4 -1.9 -4 -4 -1.9 4 -1.9 Z" fill="#fff3c4"/></g>';
+    burstSVG(0, -3, 34, '#ffc914', 0.55) +
+    '<circle cx="-18" cy="10" r="10.5" fill="#ffb02e" stroke="' + ink + '" stroke-width="3"/>' +
+    '<circle cx="18" cy="10" r="10.5" fill="#ffb02e" stroke="' + ink + '" stroke-width="3"/>' +
+    '<circle cx="0" cy="12" r="12.5" fill="#ffc914" stroke="' + ink + '" stroke-width="3"/>' +
+    '<circle cx="-9.5" cy="-3" r="11" fill="#ffd60a" stroke="' + ink + '" stroke-width="3"/>' +
+    '<circle cx="10.5" cy="-4" r="10" fill="#ffd60a" stroke="' + ink + '" stroke-width="3"/>' +
+    '<circle cx="0" cy="-15" r="9.5" fill="#ffe66d" stroke="' + ink + '" stroke-width="3"/>' +
+    '<circle cx="-13" cy="-6" r="2.6" fill="#ffffff" opacity="0.9"/><circle cx="7" cy="-8" r="2.2" fill="#ffffff" opacity="0.9"/>' +
+    sparkleSVG(-26, -20, 7) + sparkleSVG(24, -26, 6) + sparkleSVG(27, 4, 5) + '</g>';
 }
 function stonePileSVG(cx, cy, s) {
+  const ink = '#14100c';
   return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' +
-    '<polygon points="-26,16 -18,-8 2,-16 20,-6 26,16" fill="#7d7d84" stroke="#4c4c52" stroke-width="2.4"/>' +
-    '<polygon points="-12,16 -6,-4 12,-8 18,16" fill="#9a9aa2" stroke="#5c5c64" stroke-width="2"/>' +
-    '<path d="M-4 -13 L2 -2 L-3 8" stroke="#45454d" stroke-width="2.2" fill="none"/>' +
-    '<circle cx="-21" cy="14" r="6" fill="#8b8b93" stroke="#55555e" stroke-width="1.8"/>' +
-    '<circle cx="23" cy="15" r="5" fill="#8b8b93" stroke="#55555e" stroke-width="1.8"/></g>';
+    '<polygon points="-27,17 -19,-9 2,-17 21,-7 27,17" fill="#8d99ae" stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+    '<polygon points="-13,17 -6,-5 12,-9 19,17" fill="#c3cede" stroke="' + ink + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+    '<path d="M-4 -14 L2.5 -2 L-3 9" stroke="' + ink + '" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="-22" cy="15" r="6.5" fill="#aebacd" stroke="' + ink + '" stroke-width="2.6"/>' +
+    '<circle cx="24" cy="16" r="5.5" fill="#aebacd" stroke="' + ink + '" stroke-width="2.6"/></g>';
 }
 function labelSVG(text, y, color) {
-  return '<text x="50" y="' + y + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' +
-    (color || '#ffe9bd') + '" stroke="rgba(30,18,6,.85)" stroke-width="3.4" paint-order="stroke" ' +
+  return '<text x="50" y="' + y + '" text-anchor="middle" font-size="14.5" font-weight="900" letter-spacing="1" fill="' +
+    (color || '#fff3d6') + '" stroke="#14100c" stroke-width="4.6" paint-order="stroke" stroke-linejoin="round" ' +
     'font-family="PingFang TC,Microsoft JhengHei,sans-serif">' + text + '</text>';
 }
 // 手牌 (直式 100x140)
@@ -413,11 +501,11 @@ function handCardSVG(card, rotation) {
       ? [card.edges[2], card.edges[3], card.edges[0], card.edges[1]] : card.edges;
     inner += tunnelSVG(id, edges, card.dead, 8);
     const names = { cross:'十字隧道', t:'T字隧道', straight:'直隧道', curve:'彎隧道' };
-    inner += labelSVG((card.dead ? '💀 死路・' : '') + names[card.shape], 130, card.dead ? '#ffb3a0' : '#ffe9bd');
+    inner += labelSVG((card.dead ? '💀 死路・' : '') + names[card.shape], 130, card.dead ? '#ff8fa3' : '#fff3d6');
   } else if (card.kind === 'break') {
-    inner += dwarfSVG(31, 62, 1.06, { sneaky:true, beard:'#8a7a68', helm:'#7a4d8a', clothes:'#5a4a6b' });
+    inner += dwarfSVG(31, 62, 1.06, { sneaky:true, beard:'#8a7a68', helm:'#9b5de5', clothes:'#5a189a' });
     inner += toolSVG(card.tool, 71, 60, 1.18, true);
-    inner += labelSVG('破壞' + TOOL_NAMES[card.tool], 130, '#ffb3a0');
+    inner += labelSVG('破壞' + TOOL_NAMES[card.tool], 130, '#ff8fa3');
   } else if (card.kind === 'repair') {
     inner += dwarfSVG(29, 64, 1.06, { beard:'#e8e2d4' });
     if (card.tools.length === 1) {
@@ -426,30 +514,30 @@ function handCardSVG(card, rotation) {
       inner += toolSVG(card.tools[0], 63, 48, 0.92, false);
       inner += toolSVG(card.tools[1], 80, 76, 0.92, false);
     }
-    inner += '<g transform="translate(82 22)"><circle r="12.5" fill="#58a05c" stroke="#eaffea" stroke-width="2.2"/>' +
+    inner += '<g transform="translate(82 22)"><circle r="12.5" fill="#2a9d5c" stroke="#14100c" stroke-width="3"/>' +
       '<path d="M-3.4 -7.5 h6.8 v4.1 h4.1 v6.8 h-4.1 v4.1 h-6.8 v-4.1 h-4.1 v-6.8 h4.1 Z" fill="#fff"/></g>';
-    inner += labelSVG('修復' + card.tools.map(t => TOOL_NAMES[t]).join('/'), 130, '#c4f0c0');
+    inner += labelSVG('修復' + card.tools.map(t => TOOL_NAMES[t]).join('/'), 130, '#7bf1a8');
   } else if (card.kind === 'rockfall') {
     inner += tunnelSVG(id, [1,1,1,1], false, 8);
     inner += '<g>' +
-      '<polygon points="18,16 30,6 40,18 32,30 19,27" fill="#8b8b93" stroke="#55555e" stroke-width="2"/>' +
-      '<polygon points="58,10 74,4 82,18 70,30 58,24" fill="#7d7d84" stroke="#4c4c52" stroke-width="2"/>' +
-      '<polygon points="38,34 52,26 60,40 48,50 37,45" fill="#9a9aa2" stroke="#5c5c64" stroke-width="2"/>' +
-      '<path d="M26 34 v12 M70 34 v12 M48 54 v10" stroke="#d8c9a8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 6"/></g>';
-    inner += labelSVG('🪨 落石', 130, '#ffd9b0');
+      '<polygon points="18,16 30,6 40,18 32,30 19,27" fill="#aebacd" stroke="#14100c" stroke-width="3" stroke-linejoin="round"/>' +
+      '<polygon points="58,10 74,4 82,18 70,30 58,24" fill="#8d99ae" stroke="#14100c" stroke-width="3" stroke-linejoin="round"/>' +
+      '<polygon points="38,34 52,26 60,40 48,50 37,45" fill="#c3cede" stroke="#14100c" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M26 34 v12 M70 34 v12 M48 54 v10" stroke="#fff3d6" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 6"/></g>';
+    inner += labelSVG('🪨 落石', 130, '#ffd60a');
   } else if (card.kind === 'map') {
     inner += '<g transform="rotate(-5 50 62)">' +
-      '<rect x="14" y="16" width="72" height="92" rx="6" fill="#f0dcb2" stroke="#a07c4a" stroke-width="2.6"/>' +
-      '<path d="M24 92 Q38 66 34 52 Q31 38 48 34 Q66 30 72 22" stroke="#b23a30" stroke-width="3" fill="none" stroke-dasharray="6 5" stroke-linecap="round"/>' +
-      '<circle cx="24" cy="92" r="4.4" fill="#7a4d22"/>' +
-      '<path d="M66 16 l12 12 M78 16 L66 28" stroke="#d63a2e" stroke-width="4.4" stroke-linecap="round"/>' +
-      '<path d="M20 30 q6 -7 12 0 M60 88 q6 -7 12 0" stroke="#b89a68" stroke-width="2.2" fill="none"/></g>' +
-      '<g transform="translate(72 96)"><circle r="15" fill="rgba(190,230,255,.4)" stroke="#6e4520" stroke-width="4.4"/>' +
-      '<line x1="11" y1="11" x2="22" y2="24" stroke="#6e4520" stroke-width="6.4" stroke-linecap="round"/>' +
+      '<rect x="14" y="16" width="72" height="92" rx="6" fill="#fff3d6" stroke="#14100c" stroke-width="3.6"/>' +
+      '<path d="M24 92 Q38 66 34 52 Q31 38 48 34 Q66 30 72 22" stroke="#e63946" stroke-width="4" fill="none" stroke-dasharray="6 5" stroke-linecap="round"/>' +
+      '<circle cx="24" cy="92" r="4.8" fill="#1d6fb8" stroke="#14100c" stroke-width="2"/>' +
+      '<path d="M66 16 l12 12 M78 16 L66 28" stroke="#e63946" stroke-width="5.4" stroke-linecap="round"/>' +
+      '<path d="M20 30 q6 -7 12 0 M60 88 q6 -7 12 0" stroke="#f2762e" stroke-width="2.8" fill="none"/></g>' +
+      '<g transform="translate(72 96)"><circle r="15" fill="rgba(160,225,255,.45)" stroke="#14100c" stroke-width="5"/>' +
+      '<line x1="11" y1="11" x2="22" y2="24" stroke="#e63946" stroke-width="7" stroke-linecap="round"/>' +
       '<circle cx="-4" cy="-5" r="4.6" fill="#fff" opacity="0.75"/></g>';
-    inner += labelSVG('🗺️ 地圖', 130, '#ffe9bd');
+    inner += labelSVG('🗺️ 地圖', 130, '#fff3d6');
   }
-  inner += cardFrame(H, card.kind === 'break' ? '#c96a5a' : card.kind === 'repair' ? '#7fb069' : '#c99a4b');
+  inner += cardFrame(H, card.kind === 'break' ? '#e63946' : card.kind === 'repair' ? '#2a9d5c' : '#ffc914');
   return '<svg viewBox="0 0 100 ' + H + '" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
 }
 // 棋盤格子 (100x100)
@@ -459,43 +547,45 @@ function boardCellSVG(cell, known) {
   if (cell.kind === 'start') {
     inner += tunnelSVG(id, cell.edges, false, 0);
     inner += '<circle cx="50" cy="30" r="30" fill="url(#' + id + 'glow)"/>' +
-      '<g stroke="#7a4d22" stroke-width="5" stroke-linecap="round">' +
+      '<g stroke="#14100c" stroke-width="8.5" stroke-linecap="round"><line x1="40" y1="6" x2="40" y2="72"/><line x1="60" y1="6" x2="60" y2="72"/></g><g stroke="#c97b33" stroke-width="5" stroke-linecap="round">' +
       '<line x1="40" y1="6" x2="40" y2="72"/><line x1="60" y1="6" x2="60" y2="72"/></g>' +
-      '<g stroke="#a86e35" stroke-width="4.4" stroke-linecap="round">' +
+      '<g stroke="#ffc914" stroke-width="4.6" stroke-linecap="round">' +
       '<line x1="40" y1="16" x2="60" y2="16"/><line x1="40" y1="29" x2="60" y2="29"/>' +
       '<line x1="40" y1="42" x2="60" y2="42"/><line x1="40" y1="55" x2="60" y2="55"/>' +
       '<line x1="40" y1="68" x2="60" y2="68"/></g>' +
-      labelSVG('起點', 93, '#ffe9bd');
+      labelSVG('起點', 93, '#fff3d6');
   } else if (cell.kind === 'goal' && !cell.revealed) {
-    inner += '<rect x="7" y="7" width="86" height="86" rx="10" fill="#33240f" stroke="#c99a4b" stroke-width="2.6"/>' +
-      '<circle cx="50" cy="47" r="27" fill="url(#' + id + 'glow)"/>' +
-      '<text x="50" y="66" text-anchor="middle" font-size="46" font-weight="900" fill="#ffd75e" ' +
-      'stroke="#7a4d16" stroke-width="1.6" font-family="Georgia,serif">?</text>' +
-      labelSVG('終點', 90, '#ffe9bd');
-    if (known === 'gold') inner += '<g transform="translate(80 20)"><circle r="13" fill="#f2b84b" stroke="#fff3c4" stroke-width="2.2"/>' +
+    inner += '<rect x="7" y="7" width="86" height="86" rx="10" fill="#ffc914" stroke="#14100c" stroke-width="3.6"/>' +
+      burstSVG(50, 45, 31, '#fff3d6', 0.95) +
+      '<text x="53" y="68" text-anchor="middle" font-size="50" font-weight="900" fill="#14100c" ' +
+      'font-family="Arial Black,Georgia,serif">?</text>' +
+      '<text x="50" y="65" text-anchor="middle" font-size="50" font-weight="900" fill="#e63946" ' +
+      'stroke="#14100c" stroke-width="1.8" font-family="Arial Black,Georgia,serif">?</text>' +
+      labelSVG('終點', 90, '#14100c');
+    if (known === 'gold') inner += '<g transform="translate(80 20)"><circle r="13" fill="#ffc914" stroke="#14100c" stroke-width="3"/>' +
       '<text y="5.5" text-anchor="middle" font-size="14">⛏</text></g>';
-    if (known === 'stone') inner += '<g transform="translate(80 20)"><circle r="13" fill="#7d7d84" stroke="#e8e8ec" stroke-width="2.2"/>' +
+    if (known === 'stone') inner += '<g transform="translate(80 20)"><circle r="13" fill="#8d99ae" stroke="#14100c" stroke-width="3"/>' +
       '<text y="5.5" text-anchor="middle" font-size="13" fill="#fff" font-weight="800">石</text></g>';
   } else if (cell.kind === 'goal' && cell.revealed) {
     inner += tunnelSVG(id, cell.edges, false, 0);
-    if (cell.isGold) { inner += goldPileSVG(50, 52, 1.05); inner += labelSVG('✨ 金礦！', 93, '#ffe38a'); }
-    else { inner += stonePileSVG(50, 54, 1.0); inner += labelSVG('石頭', 93, '#e8e8ec'); }
+    if (cell.isGold) { inner += goldPileSVG(50, 52, 1.05); inner += labelSVG('✨ 金礦！', 93, '#ffd60a'); }
+    else { inner += stonePileSVG(50, 54, 1.0); inner += labelSVG('石頭', 93, '#e8eef7'); }
   } else {
     inner += tunnelSVG(id, cell.edges, cell.dead, 0);
   }
-  inner += cardFrame(100, cell.kind === 'goal' ? '#ffd75e' : cell.kind === 'start' ? '#ffe9bd' : '#8a6535');
+  inner += cardFrame(100, cell.kind === 'goal' ? '#ffc914' : cell.kind === 'start' ? '#fff3d6' : '#f2762e');
   return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
 }
 function roleArtSVG(role) {
   const id = uid();
   let inner = rockBg(id, 100, role === 'saboteur' ? 777 : 555);
   if (role === 'saboteur') {
-    inner += dwarfSVG(50, 52, 1.5, { sneaky:true, beard:'#8a7a68', helm:'#7a4d8a', clothes:'#5a4a6b' });
+    inner += dwarfSVG(50, 52, 1.5, { sneaky:true, beard:'#8a7a68', helm:'#9b5de5', clothes:'#5a189a' });
   } else {
     inner += dwarfSVG(42, 52, 1.5, {});
     inner += goldPileSVG(76, 74, 0.62);
   }
-  inner += cardFrame(100, role === 'saboteur' ? '#b49ae8' : '#ffd75e');
+  inner += cardFrame(100, role === 'saboteur' ? '#9b5de5' : '#ffc914');
   return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
 }
 function toolIconSVG(tool, broken) {
@@ -694,8 +784,8 @@ function renderHand() {
   let html = '<b>已選：' + esc(cardLabel(card)) + '</b>';
   if (card.kind === 'path') {
     const broken = ['pickaxe','lantern','cart'].some(t => S.you.broken[t]);
-    if (broken) html += '<span class="small" style="color:#ffb3a0">工具損壞中，不能放路徑牌</span>';
-    else if (!(S.you.legalPlacements[selected] || []).length) html += '<span class="small" style="color:#ffb3a0">這張牌目前無處可放</span>';
+    if (broken) html += '<span class="small" style="color:#d63a2e">工具損壞中，不能放路徑牌</span>';
+    else if (!(S.you.legalPlacements[selected] || []).length) html += '<span class="small" style="color:#d63a2e">這張牌目前無處可放</span>';
     html += '<button id="rotateBtn" class="secondary">旋轉 180° ⟳</button>';
   }
   if (card.kind !== 'path' && !targetMode) html += '<button id="useBtn">使用這張牌</button>';
