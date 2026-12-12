@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>髒小豬 Drecksau — 歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    font-size: 19px; line-height: 1.45; color: #1a1a2e;
+    background: #ffe45e radial-gradient(circle, rgba(0,0,0,.14) 1.6px, transparent 1.7px) 0 0/18px 18px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 12px 12px 40px; }
+  header { text-align: center; padding: 10px 0 4px; }
+  .burst {
+    display: inline-block; background: #ff3b6b; color: #fff; font-weight: 900;
+    font-size: clamp(34px, 8vw, 58px); letter-spacing: 2px; padding: 8px 34px;
+    border: 5px solid #111; border-radius: 18px; transform: rotate(-2deg);
+    box-shadow: 6px 6px 0 #111; text-shadow: 3px 3px 0 rgba(0,0,0,.35);
+  }
+  .subtitle { font-weight: 800; font-size: clamp(17px,3.5vw,22px); margin-top: 12px; }
+  .subtitle .hl { background:#fff; border:3px solid #111; border-radius:10px; padding:1px 10px; box-shadow:3px 3px 0 #111; }
+  .panel {
+    background: #fffdf4; border: 4px solid #111; border-radius: 18px;
+    box-shadow: 6px 6px 0 #111; padding: 16px; margin: 16px 0;
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 26px; }
+  button {
+    font: inherit; font-weight: 900; cursor: pointer; border: 3.5px solid #111; border-radius: 14px;
+    padding: 12px 22px; background: #2ec4e6; color: #08222b; box-shadow: 4px 4px 0 #111;
+    font-size: 20px; transition: transform .06s;
+  }
+  button:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 #111; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: #ff3b6b; color: #fff; font-size: 24px; padding: 14px 30px; }
+  button.green { background: #58cc4a; }
+  button.yellow { background: #ffd23f; }
+  button.ghost { background: #fff; }
+  input {
+    font: inherit; font-size: 22px; font-weight: 700; padding: 12px 14px; width: 100%;
+    border: 3.5px solid #111; border-radius: 14px; background: #fff;
+  }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1 1 auto; }
+  .code-big { font-size: 44px; font-weight: 900; letter-spacing: 6px; text-align: center;
+    background:#111; color:#ffe45e; border-radius:14px; padding:6px 0; }
+  .err { background:#ffd6dd; border:3px solid #c2183f; color:#7a0c28; font-weight:800;
+    border-radius:12px; padding:10px 14px; margin:12px 0; display:none; }
+  .player-chip { display:inline-flex; gap:8px; align-items:center; background:#fff; border:3px solid #111;
+    border-radius:999px; padding:6px 16px; font-weight:900; font-size:20px; margin:4px; box-shadow:3px 3px 0 #111; }
+  .player-chip .dot { width:14px; height:14px; border-radius:50%; background:#bbb; border:2px solid #111; }
+  .player-chip .dot.on { background:#58cc4a; }
+
+  /* 計分列 */
+  .scorebar { display:flex; gap:10px; flex-wrap:wrap; }
+  .score-card { flex:1 1 140px; background:#fff; border:3.5px solid #111; border-radius:14px;
+    padding:8px 12px; box-shadow:4px 4px 0 #111; text-align:center; }
+  .score-card.turn { background:#ffe45e; outline:4px solid #ff3b6b; }
+  .score-card .nm { font-weight:900; font-size:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .score-card .pts { font-size:30px; font-weight:900; }
+  .score-card .sub { font-size:16px; font-weight:700; color:#555; }
+  .turn-banner { text-align:center; font-size:clamp(22px,5vw,30px); font-weight:900; margin:6px 0 2px; }
+  .turn-banner .me { background:#ff3b6b; color:#fff; border:3.5px solid #111; border-radius:12px;
+    padding:2px 18px; box-shadow:4px 4px 0 #111; display:inline-block; transform:rotate(-1deg); }
+
+  /* 小豬 */
+  .farm { border:4px solid #111; border-radius:18px; padding:12px; margin:14px 0; box-shadow:6px 6px 0 #111; }
+  .farm.mine { background: linear-gradient(#bdeaff 0 55%, #8fe388 55% 100%); }
+  .farm.opp { background: linear-gradient(#ffe9f2 0 55%, #b5e7a8 55% 100%); }
+  .farm h3 { margin:0 0 8px; font-size:24px; }
+  .farm h3 .tag { font-size:16px; background:#111; color:#ffe45e; border-radius:8px; padding:2px 10px; vertical-align:3px; }
+  .pigs { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .pig { width:172px; text-align:center; border:4px solid transparent; border-radius:18px; padding:6px 4px 8px;
+    background:rgba(255,255,255,.55); }
+  .farm.opp .pig { width:132px; }
+  .pig svg { width:100%; height:auto; display:block; }
+  .pig .status { font-weight:900; font-size:19px; margin-top:2px; }
+  .farm.opp .pig .status { font-size:16px; }
+  .pig.dirty .status { color:#6b3a12; }
+  .pig.clean .status { color:#c2185b; }
+  .badges { display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin-top:4px; min-height:30px; }
+  .badge { font-weight:900; font-size:16px; border:3px solid #111; border-radius:999px; padding:1px 10px; box-shadow:2px 2px 0 #111; }
+  .badge.barn { background:#ff8a3d; }
+  .badge.lock { background:#ffd23f; }
+  .badge.rod { background:#2ec4e6; }
+  .badge.lucky { background:#58cc4a; color:#fff; }
+  .pig.targetable { border-color:#ff3b6b; cursor:pointer; animation: wiggle .5s ease-in-out infinite alternate;
+    background:#fff7ae; box-shadow:0 0 0 4px #ff3b6b, 5px 5px 0 #111; }
+  @keyframes wiggle { from { transform: rotate(-1.6deg) scale(1.02);} to { transform: rotate(1.6deg) scale(1.06);} }
+
+  /* 手牌 */
+  .hand { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+  .card { width:158px; min-height:208px; border:4.5px solid #111; border-radius:18px; padding:10px 8px;
+    text-align:center; cursor:pointer; box-shadow:5px 5px 0 #111; background:#fff; position:relative;
+    transition: transform .08s; user-select:none; }
+  .card:hover { transform: translateY(-4px) rotate(-.6deg); }
+  .card.selected { outline:5px solid #ff3b6b; transform: translateY(-12px) scale(1.05); background:#fff7ae; }
+  .card.unplayable { filter: grayscale(.75); opacity:.62; }
+  .card .icon { font-size:64px; line-height:1.1; }
+  .card .cname { font-size:25px; font-weight:900; margin:2px 0; }
+  .card .cdesc { font-size:16.5px; font-weight:700; color:#333; line-height:1.35; }
+  .card .cant { position:absolute; top:8px; right:-6px; background:#111; color:#fff; font-size:14px;
+    font-weight:900; border-radius:8px; padding:2px 8px; transform:rotate(6deg); }
+  .card.k-mud { background:#f3d9b8; } .card.k-farmer { background:#ffe3ec; }
+  .card.k-rain { background:#cfeaff; } .card.k-barn { background:#ffd9b8; }
+  .card.k-lightning { background:#fff3a6; } .card.k-rod { background:#d3f4ff; }
+  .card.k-lock { background:#ffe9a8; }
+  .actionbar { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:14px; align-items:center; }
+  .hint { text-align:center; font-weight:900; font-size:21px; min-height:32px; margin-top:10px; }
+
+  /* 紀錄 */
+  .log { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:4px; }
+  .bubble { background:#fff; border:3px solid #111; border-radius:16px; padding:8px 14px; font-weight:700;
+    font-size:18px; box-shadow:3px 3px 0 #111; max-width:92%; }
+  .bubble:nth-child(odd) { align-self:flex-start; transform:rotate(-.4deg); }
+  .bubble:nth-child(even) { align-self:flex-end; background:#e8fbff; transform:rotate(.4deg); }
+
+  details.rules { background:#fffdf4; border:4px solid #111; border-radius:18px; box-shadow:6px 6px 0 #111;
+    padding:14px 18px; margin:16px 0; font-size:18px; }
+  details.rules summary { font-size:24px; font-weight:900; cursor:pointer; }
+  details.rules li { margin:6px 0; }
+  .rank { font-size:24px; font-weight:900; }
+  .rank li { margin:8px 0; }
+  .hidden { display:none !important; }
+  @media (max-width:560px){
+    body{font-size:17px}
+    .pig{width:46%} .farm.opp .pig{width:31%}
+    .card{width:31%; min-width:104px; min-height:178px; padding:8px 4px}
+    .card .icon{font-size:48px} .card .cname{font-size:20px} .card .cdesc{font-size:14px}
+    .badge{font-size:13px; padding:0 7px}
+    button{font-size:18px; padding:11px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="burst">🐷 髒小豬 🟤</div>
+    <div class="subtitle"><span class="hl">小豬最愛泥巴！把自己的小豬全部弄髒就贏了！</span></div>
+  </header>
+
+  <div class="err" id="err"></div>
+
+  <!-- 大廳：建立/加入 -->
+  <section class="panel" id="lobbyJoin">
+    <h2>🎮 開始玩</h2>
+    <label style="font-weight:900">你的暱稱</label>
+    <input id="nickname" maxlength="12" placeholder="例如：小豬俠" style="margin:6px 0 14px">
+    <div class="row">
+      <button class="primary" id="btnCreate">🏠 建立新房間</button>
+    </div>
+    <hr style="border:2px dashed #111; margin:18px 0">
+    <label style="font-weight:900">用房間代碼加入朋友的房間</label>
+    <div class="row" style="margin-top:6px">
+      <input id="joinCode" maxlength="5" placeholder="5 碼代碼" style="text-transform:uppercase; letter-spacing:4px; text-align:center; flex:2">
+      <button class="green" id="btnJoin" style="flex:1">加入房間</button>
+    </div>
+    <p style="font-weight:700; margin:12px 0 0">2～4 人一起玩，可以加 AI 補位。重新整理頁面會自動回到同一房間。</p>
+  </section>
+
+  <!-- 房間大廳 -->
+  <section class="panel hidden" id="lobbyRoom">
+    <h2>🐽 房間代碼（分享給朋友）</h2>
+    <div class="code-big" id="roomCodeBig">-----</div>
+    <div id="lobbyPlayers" style="margin:14px 0"></div>
+    <div class="row" id="hostControls">
+      <button class="yellow" id="btnAddAI">🤖 加入 AI</button>
+      <button class="primary" id="btnStart">▶️ 開始遊戲</button>
+    </div>
+    <p id="lobbyHint" style="font-weight:800; margin:12px 0 0"></p>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="btnLeave">離開房間</button>
+    </div>
+  </section>
+
+  <!-- 遊戲區 -->
+  <main id="game" class="hidden">
+    <section class="panel">
+      <div class="turn-banner" id="turnBanner"></div>
+      <div style="text-align:center; font-weight:900; font-size:20px; margin:8px 0" id="roundInfo"></div>
+      <div class="scorebar" id="scorebar"></div>
+    </section>
+
+    <div id="opponents"></div>
+    <div id="myFarm"></div>
+
+    <section class="panel" id="handPanel">
+      <h2 style="text-align:center">🃏 我的手牌</h2>
+      <div class="hand" id="hand"></div>
+      <div class="hint" id="hint"></div>
+      <div class="actionbar" id="actionbar"></div>
+    </section>
+
+    <section class="panel hidden" id="roundEndPanel"></section>
+  </section>
+
+  <section class="panel hidden" id="logPanel">
+    <h2>💬 農場快訊</h2>
+    <div class="log" id="log"></div>
+  </section>
+
+  <details class="rules">
+    <summary>📖 遊戲規則（點我展開）</summary>
+    <ul>
+      <li><b>目標：</b>讓自己面前的小豬<b>全部變髒</b>就贏得這一回合！乾淨小豬很難過，髒小豬超開心。</li>
+      <li><b>人數：</b>2 人每人 5 隻小豬、3 人每人 4 隻、4 人每人 3 隻，手牌 3 張。</li>
+      <li><b>你的回合：</b>出 1 張牌 <i>或</i> 棄 1 張牌，然後抽 1 張補回 3 張。</li>
+      <li>🟤 <b>泥巴澡：</b>把自己一隻乾淨小豬變髒。</li>
+      <li>🧑‍🌾 <b>農夫洗小豬：</b>把別人一隻髒小豬洗乾淨（鎖住豬舍的小豬洗不到；只有豬舍擋不住農夫！）。</li>
+      <li>🌧️ <b>下雨：</b>所有<b>沒有豬舍</b>的髒小豬（包括自己的！）全被沖乾淨。</li>
+      <li>🏠 <b>豬舍：</b>蓋在自己一隻小豬身上，不怕下雨。</li>
+      <li>⚡ <b>打雷：</b>劈壞別人一間豬舍（有鎖的話鎖也一起掉；裝了避雷針的劈不壞）。</li>
+      <li>📡 <b>避雷針：</b>裝在自己有豬舍的小豬上，豬舍不怕打雷。</li>
+      <li>🔒 <b>鎖住豬舍：</b>只能鎖自己<b>髒髒又有豬舍</b>的小豬，農夫洗不到。豬舍＋鎖＋避雷針＝🍀幸運小豬，完全不怕任何攻擊！</li>
+      <li><b>三張都不能出？</b>可以亮出手牌，全部棄掉、重抽 3 張，結束回合。</li>
+      <li><b>計分：</b>共 3 回合。回合勝者 +5 分，其他人每隻髒小豬 +1 分，累計最高分是總冠軍。</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+'use strict';
+var CARD_INFO = {
+  mud:       { icon:'🟤', name:'泥巴澡',     desc:'自己一隻乾淨小豬變髒！' },
+  farmer:    { icon:'🧑‍🌾', name:'農夫洗小豬', desc:'把別人一隻髒小豬洗乾淨' },
+  rain:      { icon:'🌧️', name:'下雨',       desc:'沒豬舍的髒小豬全沖乾淨（包括自己！）' },
+  barn:      { icon:'🏠', name:'豬舍',       desc:'蓋在自己小豬身上，不怕下雨' },
+  lightning: { icon:'⚡', name:'打雷',       desc:'劈壞別人一間豬舍' },
+  rod:       { icon:'📡', name:'避雷針',     desc:'裝在自己豬舍上，不怕打雷' },
+  lock:      { icon:'🔒', name:'鎖住豬舍',   desc:'鎖自己髒髒有豬舍的小豬，農夫洗不到' }
+};
+var session = null;   // {code, token}
+var state = null;
+var selected = -1;    // 選中的手牌編號
+var pollTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function showErr(msg){
+  var e = $('err'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none';
+  if (msg) setTimeout(function(){ e.style.display='none'; }, 5000);
+}
+// 相對路徑 fetch（可掛在子路徑下）
+function api(path, opts){
+  return fetch(path, opts).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if (!r.ok) throw new Error(j.error || ('請求失敗 ' + r.status));
+      return j;
+    });
+  });
+}
+function post(path, body){
+  return api(path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{}) });
+}
+function saveSession(){ try{ localStorage.setItem('drecksau_session', JSON.stringify(session)); }catch(e){} }
+function loadSession(){ try{ return JSON.parse(localStorage.getItem('drecksau_session')||'null'); }catch(e){ return null; } }
+function clearSession(){ session=null; state=null; selected=-1; try{ localStorage.removeItem('drecksau_session'); }catch(e){} render(); }
+
+/* ---------- 小豬 SVG：乾淨粉紅難過臉 / 髒髒泥巴開心臉 ---------- */
+function pigSvg(pg){
+  var dirty = pg.dirty;
+  var body = dirty ? '#d99a6c' : '#ffb7c9';
+  var dark = dirty ? '#a96a3b' : '#f78fb0';
+  var s = '';
+  s += '<svg viewBox="0 0 140 112" role="img" aria-label="' + (dirty?'髒小豬':'乾淨小豬') + '">';
+  if (pg.barn){
+    // 豬舍：紅屋頂 + 木牆，小豬站在門口
+    s += '<rect x="14" y="34" width="112" height="70" rx="6" fill="#c96f4a" stroke="#111" stroke-width="4"/>';
+    s += '<path d="M6 38 L70 4 L134 38 Z" fill="#d92b2b" stroke="#111" stroke-width="4" stroke-linejoin="round"/>';
+    s += '<rect x="38" y="52" width="64" height="52" rx="26" fill="#5d3a1a" stroke="#111" stroke-width="3.5"/>';
+    if (pg.rod){
+      s += '<line x1="70" y1="4" x2="70" y2="-2" stroke="#111" stroke-width="0"/>';
+      s += '<path d="M118 26 l6 -14 l3 9 l8 -6 l-8 14 z" fill="#ffd23f" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>';
+    }
+    if (pg.lock){
+      s += '<g><rect x="104" y="76" width="24" height="20" rx="4" fill="#ffd23f" stroke="#111" stroke-width="3"/>' +
+           '<path d="M109 76 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#111" stroke-width="3.5"/>' +
+           '<circle cx="116" cy="86" r="3.2" fill="#111"/></g>';
+    }
+  }
+  // 尾巴
+  s += '<path d="M28 74 q-12 -2 -9 -12 q2 -7 9 -4" fill="none" stroke="' + dark + '" stroke-width="4" stroke-linecap="round"/>';
+  // 腳
+  s += '<rect x="46" y="94" width="13" height="12" rx="4" fill="' + dark + '" stroke="#111" stroke-width="3"/>';
+  s += '<rect x="84" y="94" width="13" height="12" rx="4" fill="' + dark + '" stroke="#111" stroke-width="3"/>';
+  // 身體
+  s += '<ellipse cx="70" cy="72" rx="44" ry="30" fill="' + body + '" stroke="#111" stroke-width="4"/>';
+  if (dirty){
+    // 泥巴斑點
+    s += '<ellipse cx="44" cy="82" rx="15" ry="10" fill="#7a4a21" opacity=".85"/>';
+    s += '<ellipse cx="96" cy="88" rx="13" ry="9" fill="#7a4a21" opacity=".85"/>';
+    s += '<ellipse cx="88" cy="58" rx="10" ry="7" fill="#8a5527" opacity=".8"/>';
+    s += '<circle cx="52" cy="62" r="5" fill="#7a4a21" opacity=".8"/>';
+    s += '<circle cx="104" cy="72" r="4" fill="#7a4a21" opacity=".8"/>';
+  }
+  // 耳朵：乾淨垂耳難過 / 髒髒豎耳開心
+  if (dirty){
+    s += '<path d="M44 34 L38 14 L58 24 Z" fill="' + body + '" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>';
+    s += '<path d="M96 34 L102 14 L82 24 Z" fill="' + body + '" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>';
+  } else {
+    s += '<path d="M42 30 Q28 34 30 52 Q42 50 46 40 Z" fill="' + dark + '" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>';
+    s += '<path d="M98 30 Q112 34 110 52 Q98 50 94 40 Z" fill="' + dark + '" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>';
+  }
+  // 頭
+  s += '<circle cx="70" cy="48" r="27" fill="' + body + '" stroke="#111" stroke-width="4"/>';
+  if (dirty){
+    s += '<ellipse cx="52" cy="34" rx="10" ry="7" fill="#7a4a21" opacity=".85"/>';
+    s += '<circle cx="92" cy="40" r="5" fill="#7a4a21" opacity=".8"/>';
+  }
+  // 腮紅
+  s += '<circle cx="50" cy="56" r="5.5" fill="#ff7d9c" opacity=".8"/><circle cx="90" cy="56" r="5.5" fill="#ff7d9c" opacity=".8"/>';
+  // 眼睛與眉毛
+  if (dirty){
+    s += '<path d="M52 42 q5 -6 10 0" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>';
+    s += '<path d="M78 42 q5 -6 10 0" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>';
+  } else {
+    s += '<circle cx="57" cy="44" r="3.6" fill="#111"/><circle cx="83" cy="44" r="3.6" fill="#111"/>';
+    s += '<path d="M50 36 l12 4 M90 36 l-12 4" stroke="#111" stroke-width="3" stroke-linecap="round"/>';
+    s += '<path d="M46 50 q-4 8 0 11 q4 -3 0 -11" fill="#4db8e8" stroke="#111" stroke-width="2"/>';
+  }
+  // 鼻子
+  s += '<ellipse cx="70" cy="56" rx="11" ry="8.5" fill="' + (dirty ? '#c97e52' : '#ff8fab') + '" stroke="#111" stroke-width="3.5"/>';
+  s += '<circle cx="66" cy="56" r="2.2" fill="#111"/><circle cx="74" cy="56" r="2.2" fill="#111"/>';
+  // 嘴巴：開心大笑 / 難過下彎
+  if (dirty){
+    s += '<path d="M58 68 Q70 80 82 68 Q70 74 58 68 Z" fill="#7a2b2b" stroke="#111" stroke-width="3" stroke-linejoin="round"/>';
+  } else {
+    s += '<path d="M60 74 Q70 66 80 74" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  s += '</svg>';
+  return s;
+}
+function pigHtml(pg, pid, idx, targetable){
+  var badges = '';
+  if (pg.barn) badges += '<span class="badge barn">🏠 豬舍</span>';
+  if (pg.lock) badges += '<span class="badge lock">🔒 鎖住</span>';
+  if (pg.rod) badges += '<span class="badge rod">⚡ 避雷針</span>';
+  if (pg.barn && pg.lock && pg.rod) badges += '<span class="badge lucky">🍀 幸運小豬</span>';
+  return '<div class="pig ' + (pg.dirty ? 'dirty' : 'clean') + (targetable ? ' targetable' : '') + '"' +
+    ' data-pid="' + esc(pid) + '" data-idx="' + idx + '">' +
+    pigSvg(pg) +
+    '<div class="status">' + (pg.dirty ? '🟤 髒髒好開心！' : '💧 乾淨好難過…') + '</div>' +
+    '<div class="badges">' + badges + '</div></div>';
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  var inRoom = !!session;
+  $('lobbyJoin').classList.toggle('hidden', inRoom);
+  var phase = state ? state.phase : null;
+  $('lobbyRoom').classList.toggle('hidden', !(inRoom && phase === 'lobby'));
+  $('game').classList.toggle('hidden', !(inRoom && phase && phase !== 'lobby'));
+  $('logPanel').classList.toggle('hidden', !inRoom);
+  if (!inRoom || !state) return;
+
+  // 紀錄
+  var logEl = $('log');
+  var atBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 60;
+  logEl.innerHTML = state.log.map(function(m){ return '<div class="bubble">' + esc(m) + '</div>'; }).join('');
+  if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+
+  if (phase === 'lobby'){
+    $('roomCodeBig').textContent = state.roomCode;
+    $('lobbyPlayers').innerHTML = state.players.map(function(p){
+      return '<span class="player-chip"><span class="dot' + (p.online ? ' on' : '') + '"></span>' +
+        (p.isAI ? '🤖 ' : '🧑 ') + esc(p.name) + (p.isHost ? ' 👑房主' : '') + '</span>';
+    }).join('');
+    var isHost = state.you && state.you.isHost;
+    $('hostControls').style.display = isHost ? '' : 'none';
+    $('btnStart').disabled = state.players.length < 2;
+    $('btnAddAI').disabled = state.players.length >= 4;
+    $('lobbyHint').textContent = isHost
+      ? (state.players.length < 2 ? '至少要 2 位玩家：把代碼分享給朋友，或加入 AI 補位。'
+        : '人數 ' + state.players.length + ' 人（每人 ' + ({2:5,3:4,4:3}[state.players.length]) + ' 隻小豬），可以開始了！')
+      : '等房主開始遊戲…（目前 ' + state.players.length + ' 人）';
+    return;
+  }
+
+  // 計分列
+  $('roundInfo').textContent = '第 ' + state.round + ' / ' + state.maxRounds + ' 回合　🃏 牌堆 ' +
+    state.deckCount + ' 張　🗑️ 棄牌 ' + state.discardCount + ' 張';
+  $('scorebar').innerHTML = state.players.map(function(p){
+    var turn = state.currentPlayerId === p.id;
+    return '<div class="score-card' + (turn ? ' turn' : '') + '">' +
+      '<div class="nm">' + (p.isAI ? '🤖 ' : '🧑 ') + esc(p.name) + (state.you && p.id === state.you.playerId ? '（我）' : '') + '</div>' +
+      '<div class="pts">' + p.score + ' 分</div>' +
+      '<div class="sub">🟤 髒小豬 ' + p.dirtyCount + '/' + p.pigs.length + '　🃏 手牌 ' + p.handCount + '</div></div>';
+  }).join('');
+
+  var cur = state.players.filter(function(p){ return p.id === state.currentPlayerId; })[0];
+  var myTurn = state.you && state.you.isCurrent;
+  $('turnBanner').innerHTML = phase === 'playing'
+    ? (myTurn ? '<span class="me">👉 輪到你了！</span>' : '⏳ 輪到 ' + esc(cur ? cur.name : '') + ' 出牌…')
+    : (phase === 'finished' ? '🏆 比賽結束！' : '🎉 回合結束！');
+
+  // 合法目標集合
+  var targetSet = {};
+  if (myTurn && selected >= 0 && state.you.legalTargets[selected]){
+    state.you.legalTargets[selected].forEach(function(t){
+      if (!t.global) targetSet[t.playerId + ':' + t.pigIndex] = true;
+    });
+  }
+  function farmHtml(p, mine){
+    var pigs = p.pigs.map(function(pg, i){
+      return pigHtml(pg, p.id, i, !!targetSet[p.id + ':' + i]);
+    }).join('');
+    return '<section class="farm ' + (mine ? 'mine' : 'opp') + '"><h3>' +
+      (mine ? '🐷 我的小豬' : (p.isAI ? '🤖 ' : '🧑 ') + esc(p.name) + ' 的小豬') +
+      ' <span class="tag">🟤 ' + p.dirtyCount + '/' + p.pigs.length + ' 髒</span></h3>' +
+      '<div class="pigs">' + pigs + '</div></section>';
+  }
+  var me = state.players.filter(function(p){ return state.you && p.id === state.you.playerId; })[0];
+  $('opponents').innerHTML = state.players
+    .filter(function(p){ return !me || p.id !== me.id; })
+    .map(function(p){ return farmHtml(p, false); }).join('');
+  $('myFarm').innerHTML = me ? farmHtml(me, true) : '';
+
+  // 小豬點擊（出牌目標）
+  Array.prototype.forEach.call(document.querySelectorAll('.pig.targetable'), function(el){
+    el.addEventListener('click', function(){
+      doPlay(selected, el.getAttribute('data-pid'), Number(el.getAttribute('data-idx')));
+    });
+  });
+
+  // 手牌
+  var hand = state.you ? state.you.hand : [];
+  if (selected >= hand.length) selected = -1;
+  $('hand').innerHTML = hand.map(function(kind, i){
+    var info = CARD_INFO[kind];
+    var playable = myTurn && state.you.legalTargets[i] && state.you.legalTargets[i].length > 0;
+    return '<div class="card k-' + kind + (i === selected ? ' selected' : '') +
+      (myTurn && !playable ? ' unplayable' : '') + '" data-i="' + i + '">' +
+      (myTurn && !playable ? '<span class="cant">不能出</span>' : '') +
+      '<div class="icon">' + info.icon + '</div><div class="cname">' + info.name + '</div>' +
+      '<div class="cdesc">' + info.desc + '</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.card'), function(el){
+    el.addEventListener('click', function(){
+      if (!myTurn) return;
+      var i = Number(el.getAttribute('data-i'));
+      selected = (selected === i) ? -1 : i;
+      render();
+    });
+  });
+
+  // 提示與動作列
+  var hint = '', actions = '';
+  if (phase === 'playing' && myTurn){
+    if (state.you.canRevealRedraw){
+      hint = '😱 三張牌都不能出！可以亮牌全部換掉，或棄一張。';
+      actions += '<button class="primary" id="btnRedraw">🙌 亮牌換三張新牌</button>';
+    }
+    if (selected >= 0){
+      var kind = hand[selected], info = CARD_INFO[kind];
+      var targets = state.you.legalTargets[selected] || [];
+      if (kind === 'rain'){
+        hint = '🌧️ 下雨會沖掉所有沒豬舍的髒小豬（包括自己的），確定嗎？';
+        actions += '<button class="primary" id="btnRain">🌧️ 確定下雨！</button>';
+      } else if (targets.length){
+        hint = '👆 點一隻亮起來的小豬，打出「' + info.name + '」';
+      } else {
+        hint = '這張「' + info.name + '」現在沒有合法目標，只能棄掉或選別張。';
+      }
+      actions += '<button class="yellow" id="btnDiscard">🗑️ 棄掉「' + info.name + '」抽一張</button>';
+      actions += '<button class="ghost" id="btnCancel">取消選擇</button>';
+    } else if (!state.you.canRevealRedraw){
+      hint = '👆 點一張手牌來出牌或棄牌';
+    }
+  } else if (phase === 'playing'){
+    hint = '等 ' + esc(cur ? cur.name : '') + ' 出牌中…';
+  }
+  $('hint').textContent = hint;
+  $('actionbar').innerHTML = actions;
+  if ($('btnRedraw')) $('btnRedraw').onclick = doRedraw;
+  if ($('btnRain')) $('btnRain').onclick = function(){ doPlay(selected, null, null); };
+  if ($('btnDiscard')) $('btnDiscard').onclick = doDiscard;
+  if ($('btnCancel')) $('btnCancel').onclick = function(){ selected = -1; render(); };
+
+  // 回合/比賽結束面板
+  var endPanel = $('roundEndPanel');
+  if (phase === 'roundEnd' || phase === 'finished'){
+    var ranked = state.players.slice().sort(function(a,b){ return b.score - a.score; });
+    var winner = state.players.filter(function(p){ return p.id === state.roundWinnerId; })[0];
+    var html = '<h2 style="text-align:center">' +
+      (phase === 'finished' ? '🏆 總冠軍：' + esc(ranked[0].name) + '！'
+        : '🎉 ' + esc(winner ? winner.name : '') + ' 贏得第 ' + state.round + ' 回合！') + '</h2>';
+    html += '<ol class="rank">' + ranked.map(function(p){
+      var gained = state.lastRoundScores[p.id];
+      return '<li>' + (p.isAI ? '🤖 ' : '🧑 ') + esc(p.name) + ' — ' + p.score + ' 分' +
+        (gained != null ? '（本回合 +' + gained + '）' : '') + '</li>';
+    }).join('') + '</ol>';
+    if (state.you && state.you.isHost){
+      html += '<div class="row">' +
+        (phase === 'roundEnd' ? '<button class="primary" id="btnNext">▶️ 下一回合</button>' : '') +
+        '<button class="green" id="btnRematch">🔄 再來一場（回大廳）</button></div>';
+    } else {
+      html += '<p style="font-weight:800; text-align:center">等房主' + (phase === 'roundEnd' ? '開始下一回合' : '決定要不要再來一場') + '…</p>';
+    }
+    endPanel.innerHTML = html;
+    endPanel.classList.remove('hidden');
+    if ($('btnNext')) $('btnNext').onclick = function(){ hostAction('next-round'); };
+    if ($('btnRematch')) $('btnRematch').onclick = function(){ hostAction('rematch'); };
+  } else {
+    endPanel.classList.add('hidden');
+  }
+}
+
+/* ---------- 動作 ---------- */
+function refresh(){
+  if (!session) return Promise.resolve();
+  return api('api/rooms/' + session.code + '/state?token=' + encodeURIComponent(session.token))
+    .then(function(s){ state = s; render(); })
+    .catch(function(e){
+      if (/驗證|找不到這個房間/.test(e.message)) { showErr('房間已不存在，請重新建立或加入'); clearSession(); }
+    });
+}
+function startPolling(){
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(refresh, 1500);
+}
+function enterRoom(code, token){
+  session = { code: code, token: token }; selected = -1; saveSession();
+  return refresh().then(startPolling);
+}
+function doPlay(cardIndex, targetPlayerId, targetPigIndex){
+  if (cardIndex < 0) return;
+  post('api/rooms/' + session.code + '/play', {
+    token: session.token, cardIndex: cardIndex, mode: 'play',
+    targetPlayerId: targetPlayerId, targetPigIndex: targetPigIndex
+  }).then(function(){ selected = -1; return refresh(); })
+    .catch(function(e){ showErr(e.message); refresh(); });
+}
+function doDiscard(){
+  post('api/rooms/' + session.code + '/play', { token: session.token, cardIndex: selected, mode: 'discard' })
+    .then(function(){ selected = -1; return refresh(); })
+    .catch(function(e){ showErr(e.message); refresh(); });
+}
+function doRedraw(){
+  post('api/rooms/' + session.code + '/redraw', { token: session.token })
+    .then(function(){ selected = -1; return refresh(); })
+    .catch(function(e){ showErr(e.message); refresh(); });
+}
+function hostAction(action){
+  post('api/rooms/' + session.code + '/' + action, { token: session.token })
+    .then(refresh).catch(function(e){ showErr(e.message); });
+}
+
+$('btnCreate').onclick = function(){
+  post('api/rooms', { nickname: $('nickname').value })
+    .then(function(r){ return enterRoom(r.roomCode, r.token); })
+    .catch(function(e){ showErr(e.message); });
+};
+$('btnJoin').onclick = function(){
+  var code = $('joinCode').value.trim().toUpperCase();
+  if (code.length !== 5) return showErr('請輸入 5 碼房間代碼');
+  post('api/rooms/' + code + '/join', { nickname: $('nickname').value })
+    .then(function(r){ return enterRoom(code, r.token); })
+    .catch(function(e){ showErr(e.message); });
+};
+$('btnAddAI').onclick = function(){ hostAction('ai'); };
+$('btnStart').onclick = function(){ hostAction('start'); };
+$('btnLeave').onclick = function(){ clearSession(); };
+
+// 重新整理自動回房間
+var saved = loadSession();
+if (saved && saved.code && saved.token) enterRoom(saved.code, saved.token);
+else render();
+</script>
+</body>
+</html>
