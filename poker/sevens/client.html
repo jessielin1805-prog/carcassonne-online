@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排七線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    background: #14213d;
+    background-image: radial-gradient(rgba(255,255,255,.14) 1.6px, transparent 1.7px),
+                      radial-gradient(rgba(255,209,102,.12) 1.6px, transparent 1.7px);
+    background-size: 22px 22px, 22px 22px; background-position: 0 0, 11px 11px;
+    color: #14141c; min-height: 100vh; padding: 12px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .masthead {
+    background: #e63946; border: 4px solid #14141c; box-shadow: 8px 8px 0 #14141c;
+    padding: 14px 18px; margin-bottom: 16px; transform: rotate(-.6deg);
+    background-image: radial-gradient(rgba(0,0,0,.18) 1.8px, transparent 1.9px);
+    background-size: 16px 16px; position: relative;
+  }
+  .masthead h1 {
+    font-family: "Arial Black","PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size: clamp(30px, 7vw, 52px); color: #ffd60a; letter-spacing: 4px;
+    -webkit-text-stroke: 2px #14141c; text-shadow: 4px 4px 0 #14141c;
+  }
+  .masthead p { color: #fff; font-weight: 700; text-shadow: 2px 2px 0 #14141c; margin-top: 2px; }
+  .burst {
+    position: absolute; right: 14px; top: -16px; background: #ffd60a; color: #14141c;
+    font-weight: 900; padding: 16px 12px; transform: rotate(10deg); font-size: 15px;
+    clip-path: polygon(50% 0,61% 12%,76% 4%,80% 19%,95% 16%,93% 32%,100% 43%,90% 52%,100% 64%,88% 70%,93% 85%,79% 84%,78% 99%,65% 90%,52% 100%,42% 89%,27% 97%,24% 83%,8% 87%,12% 72%,0 62%,10% 51%,0 38%,12% 31%,6% 16%,21% 18%,24% 3%,38% 11%);
+  }
+  .panel {
+    background: #fff8e7; border: 4px solid #14141c; box-shadow: 7px 7px 0 #14141c;
+    padding: 16px; margin-bottom: 16px;
+    background-image: radial-gradient(rgba(230,57,70,.10) 1.6px, transparent 1.7px);
+    background-size: 18px 18px;
+  }
+  .panel h2 { font-size: 21px; margin-bottom: 10px; color: #14213d; text-shadow: 2px 2px 0 #ffd60a; }
+  button {
+    font: inherit; font-weight: 900; cursor: pointer; border: 3px solid #14141c;
+    background: #ffd60a; color: #14141c; padding: 10px 18px; box-shadow: 4px 4px 0 #14141c;
+    transition: transform .08s, box-shadow .08s;
+  }
+  button:hover:not(:disabled) { transform: translate(-1px,-2px); box-shadow: 6px 6px 0 #14141c; }
+  button:active:not(:disabled) { transform: translate(3px,3px); box-shadow: 1px 1px 0 #14141c; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.blue { background: #4361ee; color: #fff; }
+  button.red { background: #e63946; color: #fff; }
+  button.ghost { background: #fff; }
+  input {
+    font: inherit; font-weight: 700; border: 3px solid #14141c; padding: 10px 12px;
+    background: #fff; box-shadow: 4px 4px 0 #14141c; width: 100%;
+  }
+  input:focus { outline: none; background: #fff3b0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1 1 auto; }
+  .code {
+    display: inline-block; background: #ffd60a; border: 3px solid #14141c; padding: 4px 16px;
+    font-size: 28px; font-weight: 900; letter-spacing: 6px; box-shadow: 4px 4px 0 #e63946;
+    transform: rotate(-1.5deg);
+  }
+  .seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .seat { background: #fff; border: 3px solid #14141c; box-shadow: 4px 4px 0 #14141c; padding: 10px; }
+  .seat.current { background: #fff3b0; border-color: #e63946; box-shadow: 5px 5px 0 #e63946; transform: rotate(-.7deg); }
+  .seat .name { font-weight: 900; font-size: 16px; }
+  .seat .meta { font-size: 13px; font-weight: 700; color: #444; margin-top: 3px; line-height: 1.55; }
+  .tokens { letter-spacing: 2px; }
+  .turn-banner {
+    background: #14213d; color: #ffd60a; border: 3px solid #14141c; box-shadow: 5px 5px 0 #14141c;
+    font-weight: 900; font-size: 18px; padding: 10px 14px; margin-bottom: 14px; text-align: center;
+  }
+  .board-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .suit-row { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; min-width: 640px; }
+  .suit-label {
+    flex: 0 0 52px; text-align: center; font-weight: 900; font-size: 15px; color: #fff;
+    border: 3px solid #14141c; box-shadow: 3px 3px 0 #14141c; padding: 8px 0;
+  }
+  .slot {
+    flex: 1 1 0; aspect-ratio: 5/7; min-width: 38px; border: 2.5px solid #14141c;
+    background: rgba(20,33,61,.08); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-weight: 900; position: relative;
+  }
+  .slot .r { font-size: clamp(13px, 2.4vw, 19px); line-height: 1; }
+  .slot .s { font-size: clamp(11px, 2vw, 16px); line-height: 1.15; }
+  .slot.placed { background: #fff; box-shadow: 3px 3px 0 #14141c; }
+  .slot.seven { background: #ffd60a; box-shadow: 3px 3px 0 #e63946; transform: scale(1.07); z-index: 1; }
+  .slot.ghost { background: repeating-linear-gradient(45deg,#ffe66d 0 7px,#fff3b0 7px 14px); border-style: dashed; animation: pulse .8s infinite alternate; }
+  .slot.dim { opacity: .38; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(230,57,70,.0);} to { box-shadow: 0 0 0 4px rgba(230,57,70,.55);} }
+  .red { color: #d90429; } .black { color: #14141c; }
+  .hand { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hcard {
+    width: 62px; height: 88px; background: #fff; border: 3px solid #14141c;
+    box-shadow: 4px 4px 0 #14141c; font-weight: 900; padding: 4px; position: relative;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  }
+  .hcard .corner { font-size: 17px; line-height: 1; text-align: center; }
+  .hcard .big { font-size: 30px; align-self: center; line-height: 1; }
+  .hcard.legal { background: #ffe66d; transform: translateY(-9px) rotate(-1.5deg); box-shadow: 5px 8px 0 #e63946; }
+  .hcard.legal:hover { transform: translateY(-14px) rotate(0deg); }
+  .hcard.cover-mode { background: #caf0f8; }
+  .hcard.cover-mode:hover { background: #90e0ef; transform: translateY(-6px); }
+  .hcard:disabled { opacity: .75; }
+  .hint { font-weight: 800; margin: 10px 0; }
+  .log { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  .log div {
+    background: #fff; border: 2.5px solid #14141c; padding: 6px 11px; font-weight: 700;
+    font-size: 14px; box-shadow: 3px 3px 0 rgba(20,20,28,.85); width: fit-content; max-width: 100%;
+  }
+  table { width: 100%; border-collapse: collapse; font-weight: 800; }
+  th, td { border: 2.5px solid #14141c; padding: 7px 9px; text-align: center; background: #fff; }
+  th { background: #4361ee; color: #fff; }
+  .win-title { font-size: clamp(26px,6vw,42px); font-weight: 900; color: #e63946; text-shadow: 3px 3px 0 #ffd60a; text-align: center; }
+  .rules li { margin: 6px 0 6px 20px; font-weight: 700; line-height: 1.6; }
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) rotate(-1.5deg);
+    background: #e63946; color: #fff; font-weight: 900; border: 3px solid #14141c;
+    box-shadow: 5px 5px 0 #14141c; padding: 11px 18px; display: none; z-index: 50; max-width: 92vw;
+  }
+  .hidden { display: none !important; }
+  @media (max-width: 560px) {
+    .hcard { width: 52px; height: 74px; } .hcard .big { font-size: 24px; }
+    .burst { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div class="burst">排七！</div>
+    <h1>排七大對決</h1>
+    <p>SEVENS！從 ♣7 開始接龍，誰先出完誰贏，蓋牌要扣雙倍分！</p>
+  </div>
+
+  <div id="lobby" class="panel">
+    <h2>🎴 進入牌桌</h2>
+    <div class="row" style="margin-bottom:12px">
+      <input id="nickname" maxlength="12" placeholder="你的暱稱">
+    </div>
+    <div class="row">
+      <button id="createBtn">建立房間</button>
+      <input id="joinCode" maxlength="5" placeholder="輸入房間代碼" style="text-transform:uppercase">
+      <button id="joinBtn" class="blue">加入房間</button>
+    </div>
+    <p class="hint" id="lobbyHint">2–4 人連線，人不夠可加 AI 補位，共打 3 局比總分。</p>
+  </div>
+
+  <div id="roomPanel" class="panel hidden">
+    <h2>房間代碼 <span class="code" id="roomCode"></span></h2>
+    <p class="hint" id="roomHint"></p>
+    <div class="seats" id="seats"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="aiBtn" class="blue">＋ 加入 AI</button>
+      <button id="startBtn">開始比賽！</button>
+      <button id="nextBtn" class="hidden">下一局 ▶</button>
+      <button id="rematchBtn" class="red hidden">重開比賽</button>
+      <button id="leaveBtn" class="ghost">離開房間</button>
+    </div>
+  </div>
+
+  <div id="gamePanel" class="hidden">
+    <div class="turn-banner" id="turnBanner"></div>
+    <div class="panel">
+      <h2>🃏 牌桌（四花色列）</h2>
+      <div class="board-scroll" id="board"></div>
+      <p class="hint">金色是開列的 7；閃爍的格子是你現在能接的位置。</p>
+    </div>
+    <div class="panel">
+      <h2>✋ 你的手牌</h2>
+      <p class="hint" id="handHint"></p>
+      <div class="hand" id="hand"></div>
+      <div class="row" style="margin-top:14px">
+        <button id="coverBtn" class="red">蓋一張牌（Pass）</button>
+        <button id="cancelCoverBtn" class="ghost hidden">取消蓋牌</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultPanel" class="panel hidden"></div>
+
+  <div class="panel">
+    <h2>💬 牌局動態</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="panel">
+    <h2>📖 玩法規則</h2>
+    <ul class="rules">
+      <li>2–4 人，52 張牌平均發完；持有 <b>♣7</b> 的人先出，第一張必須出 ♣7。</li>
+      <li>四種花色各排一列：<b>7 開列</b>，之後只能往上接 8→K、往下接 6→A，必須相鄰。</li>
+      <li>輪到你時出一張能接的牌；不想出或沒牌可接，就<b>蓋一張牌</b>（蓋掉的牌結算扣 2 分）。</li>
+      <li>有牌可接卻主動蓋牌，每局最多 <b>3 次</b>；真的沒牌可接時蓋牌不受限制。</li>
+      <li>先出完手牌的人贏該局；其他人扣「剩餘手牌＋2×蓋牌」分，贏家得到扣分總和。</li>
+      <li>共打 <b>3 局</b>，累計分數最高者是總冠軍！</li>
+    </ul>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUIT_ORDER = ['S','H','D','C'];
+const SUIT_SYMBOL = { S:'♠', H:'♥', D:'♦', C:'♣' };
+const SUIT_NAME = { S:'黑桃', H:'紅心', D:'方塊', C:'梅花' };
+const SUIT_COLOR = { S:'#14213d', H:'#e63946', D:'#4361ee', C:'#2a9d8f' };
+const rankName = r => ({1:'A',11:'J',12:'Q',13:'K'}[r] || String(r));
+const cardId = c => c.suit + c.rank;
+const isRed = s => s === 'H' || s === 'D';
+
+let session = null; // {roomCode, playerId, token}
+let state = null;
+let coverMode = false;
+try { session = JSON.parse(localStorage.getItem('poker_sevens_room') || 'null'); } catch (e) { session = null; }
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 3200);
+}
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || '連線失敗，請稍後再試');
+  return data;
+}
+function saveSession() {
+  if (session) localStorage.setItem('poker_sevens_room', JSON.stringify(session));
+  else localStorage.removeItem('poker_sevens_room');
+}
+
+$('createBtn').onclick = async () => {
+  try {
+    const d = await api('api/rooms', { nickname: $('nickname').value });
+    session = { roomCode: d.roomCode, playerId: d.playerId, token: d.token };
+    saveSession(); refresh();
+  } catch (e) { toast(e.message); }
+};
+$('joinBtn').onclick = async () => {
+  const code = $('joinCode').value.trim().toUpperCase();
+  if (!code) return toast('請輸入房間代碼');
+  try {
+    const d = await api('api/rooms/' + code + '/join', { nickname: $('nickname').value });
+    session = { roomCode: code, playerId: d.playerId, token: d.token };
+    saveSession(); refresh();
+  } catch (e) { toast(e.message); }
+};
+async function roomAction(action, extra) {
+  try {
+    await api('api/rooms/' + session.roomCode + '/' + action,
+      Object.assign({ token: session.token }, extra || {}));
+    coverMode = false; refresh();
+  } catch (e) { toast(e.message); refresh(); }
+}
+$('aiBtn').onclick = () => roomAction('ai');
+$('startBtn').onclick = () => roomAction('start');
+$('nextBtn').onclick = () => roomAction('next-round');
+$('rematchBtn').onclick = () => roomAction('rematch');
+$('leaveBtn').onclick = () => { session = null; state = null; saveSession(); render(); };
+$('coverBtn').onclick = () => { coverMode = true; render(); };
+$('cancelCoverBtn').onclick = () => { coverMode = false; render(); };
+
+async function refresh() {
+  if (!session) return render();
+  try {
+    state = await api('api/rooms/' + session.roomCode + '/state?token=' + encodeURIComponent(session.token));
+  } catch (e) {
+    if (/驗證|找不到/.test(e.message)) { session = null; state = null; saveSession(); }
+    else toast(e.message);
+  }
+  render();
+}
+setInterval(refresh, 1500);
+
+function render() {
+  const inRoom = !!session && !!state;
+  $('lobby').classList.toggle('hidden', inRoom);
+  $('roomPanel').classList.toggle('hidden', !inRoom);
+  $('gamePanel').classList.toggle('hidden', !(inRoom && (state.phase === 'playing' || state.phase === 'roundEnd' || state.phase === 'finished')));
+  if (!inRoom) { $('log').innerHTML = '<div>建立或加入房間後開始牌局！</div>'; $('resultPanel').classList.add('hidden'); return; }
+
+  $('roomCode').textContent = state.roomCode;
+  const isHost = state.hostId === state.youId;
+  const phaseText = { lobby: '等待玩家加入（2–4 人），房主可加 AI 後開始',
+    playing: '第 ' + state.round + ' / ' + state.maxRounds + ' 局進行中',
+    roundEnd: '第 ' + state.round + ' 局結束', finished: '比賽結束！' }[state.phase];
+  $('roomHint').textContent = phaseText + (isHost ? '（你是房主）' : '');
+  $('aiBtn').classList.toggle('hidden', !(isHost && state.phase === 'lobby'));
+  $('aiBtn').disabled = state.players.length >= 4;
+  $('startBtn').classList.toggle('hidden', !(isHost && state.phase === 'lobby'));
+  $('startBtn').disabled = state.players.length < 2;
+  $('nextBtn').classList.toggle('hidden', !(isHost && state.phase === 'roundEnd'));
+  $('rematchBtn').classList.toggle('hidden', !(isHost && (state.phase === 'finished' || state.phase === 'roundEnd')));
+
+  $('seats').innerHTML = state.players.map(p => {
+    const passDots = '●'.repeat(Math.min(p.passCount, 3)) + '○'.repeat(Math.max(0, 3 - p.passCount));
+    return '<div class="seat' + (state.currentPlayerId === p.id ? ' current' : '') + '">' +
+      '<div class="name">' + (p.isAI ? '🤖 ' : '🧑 ') + escapeHtml(p.name) +
+      (p.id === state.youId ? '（你）' : '') + (p.isHost ? ' 👑' : '') + '</div>' +
+      '<div class="meta">手牌 ' + p.handCount + ' 張 · 蓋牌 ' + p.coveredCount + ' 張<br>' +
+      '蓋牌次數 <span class="tokens">' + passDots + '</span> ' + p.passCount + '<br>' +
+      '總分 <b>' + p.score + '</b></div></div>';
+  }).join('');
+
+  if (state.phase === 'playing') {
+    const cur = state.players.find(p => p.id === state.currentPlayerId);
+    $('turnBanner').textContent = state.you.isCurrent
+      ? (state.you.mustCover ? '😱 沒牌可接！選一張牌蓋掉' : '⭐ 輪到你了！點發亮的牌出牌')
+      : '⏳ 等待 ' + (cur ? cur.name : '') + ' 出牌…';
+  } else if (state.phase === 'roundEnd') $('turnBanner').textContent = '🏁 本局結束，等待房主開始下一局';
+  else if (state.phase === 'finished') $('turnBanner').textContent = '🏆 比賽結束！';
+
+  renderBoard(); renderHand(); renderResult();
+  $('log').innerHTML = state.log.slice().reverse().map(m => '<div>' + escapeHtml(m) + '</div>').join('')
+    || '<div>牌局動態會出現在這裡</div>';
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderBoard() {
+  const legalSet = new Set(state.you.legalCardIds);
+  $('board').innerHTML = SUIT_ORDER.map(suit => {
+    const row = state.board.find(b => b.suit === suit);
+    let cells = '<div class="suit-label" style="background:' + SUIT_COLOR[suit] + '">' +
+      SUIT_SYMBOL[suit] + '<br>' + SUIT_NAME[suit] + '</div>';
+    for (let r = 1; r <= 13; r++) {
+      const placed = row.lo !== null && r >= row.lo && r <= row.hi;
+      const ghost = state.you.isCurrent && legalSet.has(suit + r);
+      const cls = 'slot' + (placed ? ' placed' : ghost ? ' ghost' : ' dim') + (placed && r === 7 ? ' seven' : '');
+      cells += '<div class="' + cls + ' ' + (isRed(suit) ? 'red' : 'black') + '">' +
+        '<span class="r">' + rankName(r) + '</span><span class="s">' + SUIT_SYMBOL[suit] + '</span></div>';
+    }
+    return '<div class="suit-row">' + cells + '</div>';
+  }).join('');
+}
+function renderHand() {
+  const legalSet = new Set(state.you.legalCardIds);
+  const myTurn = state.you.isCurrent && state.phase === 'playing';
+  if (state.you.mustCover && myTurn) coverMode = true;
+  $('handHint').textContent = state.phase !== 'playing' ? '本局已結束。'
+    : !myTurn ? '還沒輪到你，先想想策略！'
+    : coverMode ? '🙈 蓋牌模式：點一張牌蓋掉它（結算扣 2 分）'
+    : '發亮的牌可以出；也可以按「蓋一張牌」保留實力（策略性蓋牌 ' +
+      state.you.passCount + '/' + state.you.passLimit + ' 次）。';
+  $('hand').innerHTML = state.you.hand.map(c => {
+    const id = cardId(c);
+    const legal = myTurn && legalSet.has(id);
+    const cls = 'hcard ' + (isRed(c.suit) ? 'red' : 'black') +
+      (coverMode && myTurn ? ' cover-mode' : legal ? ' legal' : '');
+    const clickable = myTurn && (coverMode || legal);
+    return '<button class="' + cls + '" data-card="' + id + '"' + (clickable ? '' : ' disabled') + '>' +
+      '<span class="corner">' + rankName(c.rank) + '<br>' + SUIT_SYMBOL[c.suit] + '</span>' +
+      '<span class="big">' + SUIT_SYMBOL[c.suit] + '</span>' +
+      '<span class="corner" style="align-self:flex-end;transform:rotate(180deg)">' +
+      rankName(c.rank) + '<br>' + SUIT_SYMBOL[c.suit] + '</span></button>';
+  }).join('') || '<p class="hint">手牌出完啦！</p>';
+  document.querySelectorAll('.hcard[data-card]').forEach(btn => {
+    btn.onclick = () => roomAction('play', {
+      type: coverMode ? 'pass' : 'play', cardId: btn.dataset.card,
+    });
+  });
+  const canCover = myTurn && (state.you.mustCover || state.you.canStrategicPass);
+  $('coverBtn').classList.toggle('hidden', coverMode || !canCover);
+  $('cancelCoverBtn').classList.toggle('hidden', !(coverMode && !state.you.mustCover));
+}
+function renderResult() {
+  const panel = $('resultPanel');
+  if (state.phase === 'finished' && state.ranking) {
+    panel.classList.remove('hidden');
+    panel.innerHTML = '<div class="win-title">🏆 冠軍：' + escapeHtml(state.ranking[0].name) + '！</div>' +
+      '<table style="margin-top:12px"><tr><th>名次</th><th>玩家</th><th>總分</th></tr>' +
+      state.ranking.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(r.name) +
+        '</td><td>' + r.score + '</td></tr>').join('') + '</table>' +
+      (state.hostId === state.youId ? '<p class="hint">按「重開比賽」可以再來一場！</p>' : '<p class="hint">等待房主重開比賽…</p>');
+    return;
+  }
+  if (state.phase === 'roundEnd' && state.lastRound) {
+    const lr = state.lastRound;
+    panel.classList.remove('hidden');
+    panel.innerHTML = '<h2>🏁 第 ' + lr.round + ' 局結果 — ' + escapeHtml(lr.winnerName) + ' 獲勝！</h2>' +
+      '<table><tr><th>玩家</th><th>剩餘手牌</th><th>蓋牌</th><th>本局得分</th></tr>' +
+      lr.results.map(r => '<tr><td>' + escapeHtml(r.name) + '</td><td>' + r.handLeft +
+        '</td><td>' + r.covered + '</td><td>' + (r.delta >= 0 ? '+' : '') + r.delta + '</td></tr>').join('') +
+      '</table>';
+    return;
+  }
+  panel.classList.add('hidden');
+}
+refresh();
+</script>
+</body>
+</html>

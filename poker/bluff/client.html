@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吹牛線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#14141c;
+    background:#1b2a6b radial-gradient(circle,rgba(255,255,255,.16) 1.6px,transparent 1.7px) 0 0/14px 14px;min-height:100vh}
+  .wrap{max-width:920px;margin:0 auto;padding:14px 12px 40px}
+  .masthead{background:#e63946 radial-gradient(circle,rgba(0,0,0,.18) 1.6px,transparent 1.7px) 0 0/12px 12px;
+    border:4px solid #14141c;box-shadow:8px 8px 0 #14141c;padding:14px 18px;transform:rotate(-.6deg);margin-bottom:16px;text-align:center}
+  .masthead h1{margin:0;font-size:clamp(30px,7vw,46px);color:#ffd60a;letter-spacing:4px;
+    -webkit-text-stroke:2px #14141c;text-shadow:4px 4px 0 #14141c;font-weight:900}
+  .masthead p{margin:4px 0 0;color:#fff;font-weight:700}
+  .panel{background:#fff8e7 radial-gradient(circle,rgba(230,57,70,.10) 1.6px,transparent 1.7px) 0 0/14px 14px;
+    border:4px solid #14141c;box-shadow:7px 7px 0 #14141c;padding:16px;margin-bottom:16px}
+  .panel h2{margin:0 0 10px;font-size:20px;color:#1b2a6b;text-shadow:2px 2px 0 #ffd60a}
+  button{font:inherit;font-weight:900;cursor:pointer;border:3px solid #14141c;background:#ffd60a;color:#14141c;
+    padding:10px 18px;box-shadow:4px 4px 0 #14141c;transition:transform .06s,box-shadow .06s}
+  button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #14141c}
+  button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #14141c}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button.blue{background:#3a86ff;color:#fff} button.red{background:#e63946;color:#fff}
+  button.ghost{background:#fff}
+  input{font:inherit;font-weight:700;border:3px solid #14141c;padding:10px 12px;background:#fff;box-shadow:4px 4px 0 #14141c;width:100%}
+  input:focus{outline:none;background:#fff3b0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1} .row button{flex:0 1 auto}
+  .code{font-size:30px;font-weight:900;letter-spacing:6px;color:#e63946;text-shadow:3px 3px 0 #ffd60a}
+  .seats{display:flex;gap:10px;flex-wrap:wrap}
+  .seat{background:#fff;border:3px solid #14141c;box-shadow:4px 4px 0 #14141c;padding:8px 12px;min-width:118px;text-align:center}
+  .seat.turn{background:#ffd60a;transform:rotate(-1.2deg) scale(1.05);box-shadow:5px 5px 0 #e63946}
+  .seat .nm{font-weight:900}.seat .ct{font-size:13px;font-weight:700;color:#444}
+  .table{position:relative;text-align:center;padding:22px 10px}
+  .burst{display:inline-block;background:#ffd60a;border:4px solid #14141c;box-shadow:6px 6px 0 #14141c;
+    padding:10px 22px;font-weight:900;font-size:clamp(20px,5vw,30px);transform:rotate(-2deg)}
+  .burst .big{color:#e63946;font-size:1.5em;-webkit-text-stroke:1.5px #14141c;text-shadow:3px 3px 0 #14141c}
+  .pile{margin:18px auto 6px;position:relative;width:120px;height:150px}
+  .pile .pc{position:absolute;inset:0;border:4px solid #14141c;background:#3a86ff radial-gradient(circle,rgba(255,255,255,.35) 2px,transparent 2.2px) 0 0/12px 12px;
+    display:flex;align-items:center;justify-content:center;color:#ffd60a;font-size:44px;font-weight:900;
+    -webkit-text-stroke:2px #14141c;text-shadow:3px 3px 0 #14141c;box-shadow:5px 5px 0 #14141c}
+  .pile .pc:nth-child(1){transform:rotate(-7deg) translate(-8px,4px)}
+  .pile .pc:nth-child(2){transform:rotate(5deg) translate(8px,2px)}
+  .claim{font-weight:900;font-size:18px;background:#fff;border:3px solid #14141c;display:inline-block;
+    padding:6px 16px;box-shadow:4px 4px 0 #14141c;transform:rotate(1deg)}
+  .claim b{color:#e63946}
+  .reveal{margin-top:14px}
+  .verdict{display:inline-block;font-weight:900;font-size:24px;padding:8px 20px;border:4px solid #14141c;
+    box-shadow:6px 6px 0 #14141c;transform:rotate(-2deg);margin:8px 0}
+  .verdict.liar{background:#e63946;color:#ffd60a;-webkit-text-stroke:1px #14141c}
+  .verdict.honest{background:#06d6a0;color:#fff}
+  .hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:14px}
+  .card{width:62px;height:88px;background:#fffdf4;border:3px solid #14141c;box-shadow:4px 4px 0 #14141c;
+    position:relative;cursor:pointer;transition:transform .1s;user-select:none}
+  .card:hover{transform:translateY(-6px) rotate(-1deg)}
+  .card.sel{transform:translateY(-16px) rotate(-2deg);background:#fff3b0;box-shadow:5px 8px 0 #e63946;outline:3px solid #ffd60a}
+  .card .r{position:absolute;top:3px;left:6px;font-weight:900;font-size:19px;line-height:1}
+  .card .s{position:absolute;top:23px;left:6px;font-size:16px}
+  .card .big-s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}
+  .card.red-s{color:#e63946}.card.blk-s{color:#14141c}
+  .card.mini{width:52px;height:74px;cursor:default;display:inline-block;margin:3px;vertical-align:top}
+  .card.mini:hover{transform:none}
+  .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .actions button{font-size:19px;padding:13px 24px}
+  #challengeBtn{background:#e63946;color:#ffd60a;transform:rotate(-1.5deg);font-size:22px;
+    -webkit-text-stroke:.6px #14141c;text-shadow:2px 2px 0 #14141c}
+  .bubble{background:#fff;border:3px solid #14141c;border-radius:16px;padding:8px 14px;position:relative;
+    display:inline-block;font-weight:800;box-shadow:4px 4px 0 #14141c}
+  .log{max-height:170px;overflow:auto;font-size:14px;font-weight:600}
+  .log div{padding:3px 0;border-bottom:2px dashed rgba(20,20,28,.18)}
+  table{width:100%;border-collapse:collapse;font-weight:800}
+  td,th{border:3px solid #14141c;padding:7px 10px;background:#fff;text-align:left}
+  th{background:#3a86ff;color:#fff}
+  .hidden{display:none!important}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) rotate(-1.5deg);background:#e63946;color:#fff;
+    font-weight:900;border:4px solid #14141c;box-shadow:6px 6px 0 #14141c;padding:12px 22px;z-index:50;max-width:90vw;text-align:center}
+  details summary{cursor:pointer;font-weight:900;color:#1b2a6b}
+  @media(max-width:560px){.card{width:52px;height:76px}.card .big-s{font-size:27px}.seat{min-width:96px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead"><h1>吹 牛！</h1><p>BLUFF — 蓋牌說謊，抓到就全收！</p></div>
+
+  <div id="lobby" class="panel">
+    <h2>🎴 開房間 / 加入房間</h2>
+    <div class="row" style="margin-bottom:12px"><input id="nickname" maxlength="12" placeholder="你的暱稱"></div>
+    <div class="row">
+      <button id="createBtn">建立房間</button>
+      <input id="joinCode" maxlength="5" placeholder="房間代碼" style="text-transform:uppercase">
+      <button id="joinBtn" class="blue">加入</button>
+    </div>
+    <div id="roomInfo" class="hidden" style="margin-top:16px">
+      <div>房間代碼 <span class="code" id="roomCode"></span>（傳給朋友加入）</div>
+      <div class="seats" id="lobbySeats" style="margin:12px 0"></div>
+      <div class="row">
+        <button id="aiBtn" class="ghost">＋ 加 AI</button>
+        <button id="startBtn" class="red">開始比賽（3–6 人）</button>
+      </div>
+      <p style="font-weight:700">人數不足 3 人會自動補 AI。共打 3 局比總分。</p>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <span class="bubble" id="roundInfo"></span>
+        <span class="bubble" id="turnInfo"></span>
+      </div>
+      <div class="seats" id="seats" style="margin-top:14px"></div>
+    </div>
+
+    <div class="panel table">
+      <div class="burst">這回合要聲稱 <span class="big" id="reqRank">A</span></div>
+      <div class="pile" id="pile"></div>
+      <div class="claim" id="claimInfo">中央還沒有牌</div>
+      <div class="reveal" id="reveal"></div>
+      <div class="actions">
+        <button id="playBtn">出牌</button>
+        <button id="challengeBtn">抓吹牛！</button>
+      </div>
+      <p id="hint" style="font-weight:800;margin:12px 0 0"></p>
+    </div>
+
+    <div class="panel">
+      <h2>🂡 我的手牌 <span id="handCount"></span></h2>
+      <div class="hand" id="hand"></div>
+    </div>
+
+    <div class="panel hidden" id="endPanel">
+      <h2 id="endTitle"></h2>
+      <table id="scoreTable"></table>
+      <div class="row" style="margin-top:14px">
+        <button id="nextBtn" class="red">下一局</button>
+        <button id="rematchBtn" class="blue">再來一場</button>
+      </div>
+    </div>
+
+    <div class="panel"><h2>💬 戰況</h2><div class="log" id="log"></div></div>
+  </div>
+
+  <div class="panel">
+    <details>
+      <summary>📖 玩法規則</summary>
+      <ul style="font-weight:600;line-height:1.7">
+        <li>3–6 人，52 張牌平均分完。依 A、2、3…K、A… 的順序輪流出牌。</li>
+        <li>輪到你時，蓋下 1–4 張牌，聲稱它們是這回合指定的點數——可以說謊！</li>
+        <li>不想出牌時可以「抓吹牛」：翻開上一位玩家剛出的牌。只要有一張不是聲稱的點數，他就把中央所有牌收走，由你領出下一張；如果全是真的，換你把中央的牌全收走，由他領出。</li>
+        <li>誰先出完手牌、且下一位玩家沒有抓（或抓錯），誰就贏得該局；被抓到說謊就把中央牌全收回來繼續打。</li>
+        <li>每局贏家得分 = 其他玩家手上剩餘牌數總和（上限 20 分）。共 3 局，總分最高者是冠軍！</li>
+      </ul>
+    </details>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SUITS=['♠','♥','♦','♣'];
+const RL={1:'A',11:'J',12:'Q',13:'K'};
+const rl=r=>RL[r]||r;
+let roomCode=localStorage.getItem('bluff_room')||'', token=localStorage.getItem('bluff_token')||'';
+let state=null, selected=new Set(); // keys rank-suit
+const cardKey=c=>c.rank+'-'+c.suit;
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add('hidden'),3200); }
+async function api(path, body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'發生錯誤');
+  return d;
+}
+function saveSession(){ localStorage.setItem('bluff_room',roomCode); localStorage.setItem('bluff_token',token); }
+
+$('createBtn').onclick=async()=>{ try{
+  const d=await api('api/rooms',{nickname:$('nickname').value.trim()||'玩家'});
+  roomCode=d.roomCode; token=d.token; saveSession(); poll();
+}catch(e){ toast(e.message); }};
+$('joinBtn').onclick=async()=>{ try{
+  const code=$('joinCode').value.trim().toUpperCase(); if(!code) return toast('請輸入房間代碼');
+  const d=await api('api/rooms/'+code+'/join',{nickname:$('nickname').value.trim()||'玩家'});
+  roomCode=d.roomCode; token=d.token; saveSession(); poll();
+}catch(e){ toast(e.message); }};
+$('aiBtn').onclick=()=>act('ai');
+$('startBtn').onclick=()=>act('start');
+$('nextBtn').onclick=()=>act('next-round');
+$('rematchBtn').onclick=()=>act('rematch');
+$('challengeBtn').onclick=()=>act('challenge');
+$('playBtn').onclick=()=>{
+  if(!state) return;
+  const idx=[]; state.myHand.forEach((c,i)=>{ if(selected.has(cardKey(c))) idx.push(i); });
+  if(idx.length<1||idx.length>4) return toast('請選 1–4 張牌');
+  selected.clear(); act('play',{cardIndexes:idx});
+};
+async function act(action, extra){
+  try{ state=await api('api/rooms/'+roomCode+'/'+action,Object.assign({token},extra||{})); render(); }
+  catch(e){ toast(e.message); poll(); }
+}
+async function poll(){
+  if(!roomCode||!token) return;
+  try{ state=await api('api/rooms/'+roomCode+'/state?token='+encodeURIComponent(token)); render(); }
+  catch(e){ /* keep last state */ }
+}
+setInterval(poll,1500); poll();
+
+function cardHTML(c,mini,sel){
+  const red=(c.suit===1||c.suit===2);
+  return '<div class="card '+(mini?'mini ':'')+(red?'red-s':'blk-s')+(sel?' sel':'')+'" data-key="'+cardKey(c)+'">'
+    +'<div class="r">'+rl(c.rank)+'</div><div class="s">'+SUITS[c.suit]+'</div>'
+    +'<div class="big-s">'+SUITS[c.suit]+'</div></div>';
+}
+function seatHTML(p){
+  return '<div class="seat'+(p.isTurn?' turn':'')+'"><div class="nm">'+esc(p.name)+(p.isHost?' 👑':'')+'</div>'
+    +'<div class="ct">'+(p.isAI?'AI · ':'')+'手牌 '+p.handCount+' 張 · '+p.score+' 分</div></div>';
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function render(){
+  if(!state) return;
+  const inLobby=state.phase==='lobby';
+  $('lobby').classList.toggle('hidden',!inLobby);
+  $('game').classList.toggle('hidden',inLobby);
+  if(inLobby){
+    $('roomInfo').classList.remove('hidden');
+    $('roomCode').textContent=state.code;
+    $('lobbySeats').innerHTML=state.players.map(seatHTML).join('');
+    const isHost=state.myId===state.hostId;
+    $('aiBtn').disabled=!isHost||state.players.length>=6;
+    $('startBtn').disabled=!isHost;
+    return;
+  }
+  $('roundInfo').textContent='第 '+state.round+' / '+state.roundsTotal+' 局';
+  const turnP=state.players.find(p=>p.isTurn);
+  $('turnInfo').textContent=state.phase==='playing'
+    ? (turnP&&turnP.id===state.myId?'⭐ 輪到你了！':'輪到 '+(turnP?turnP.name:'')+'…')
+    : (state.phase==='matchEnd'?'比賽結束！':'本局結束');
+  $('seats').innerHTML=state.players.map(seatHTML).join('');
+  $('reqRank').textContent=state.requiredRankLabel;
+  $('pile').innerHTML=state.pileCount>0
+    ? '<div class="pc">?</div><div class="pc">?</div><div class="pc">'+state.pileCount+'</div>'
+    : '<div class="pc" style="background:#fff;color:#999;-webkit-text-stroke:0;text-shadow:none">空</div>';
+  $('claimInfo').innerHTML=state.lastPlay
+    ? esc(state.lastPlay.playerName)+' 聲稱蓋了 <b>'+state.lastPlay.count+' 張 '+state.lastPlay.claimedRankLabel+'</b>（中央共 '+state.pileCount+' 張）'
+    : '中央還沒有牌，由領出者聲稱 '+state.requiredRankLabel;
+  if(state.lastReveal){
+    const r=state.lastReveal;
+    $('reveal').innerHTML='<div>'+esc(r.challengerName)+' 抓 '+esc(r.challengedName)+'（聲稱 '+r.claimedRankLabel+'）：</div>'
+      + r.cards.map(c=>cardHTML(c,true)).join('')
+      + '<div><span class="verdict '+(r.honest?'honest':'liar')+'">'+(r.honest?'是真的！抓錯了！':'抓到了！他在吹牛！')+'</span></div>';
+  } else $('reveal').innerHTML='';
+
+  const myTurn=state.phase==='playing'&&turnP&&turnP.id===state.myId;
+  // prune selection to cards still in hand
+  const keys=new Set(state.myHand.map(cardKey));
+  selected=new Set([...selected].filter(k=>keys.has(k)));
+  $('handCount').textContent='（'+state.myHand.length+' 張'+(selected.size?'，已選 '+selected.size+' 張':'')+'）';
+  $('hand').innerHTML=state.myHand.map(c=>cardHTML(c,false,selected.has(cardKey(c)))).join('')
+    || '<div class="bubble">手牌出完了！等下一位玩家決定要不要抓你…</div>';
+  $('hand').querySelectorAll('.card').forEach(el=>{
+    el.onclick=()=>{
+      if(!myTurn) return;
+      const k=el.dataset.key;
+      if(selected.has(k)) selected.delete(k);
+      else { if(selected.size>=4) return toast('最多選 4 張'); selected.add(k); }
+      render();
+    };
+  });
+  $('playBtn').disabled=!myTurn;
+  $('playBtn').textContent='出牌（聲稱 '+state.requiredRankLabel+'）';
+  $('challengeBtn').disabled=!myTurn||!state.lastPlay;
+  $('hint').textContent=!myTurn?''
+    : state.pendingWinnerName
+      ? '⚠️ '+state.pendingWinnerName+' 出完手牌了！抓他吹牛，或出牌就讓他獲勝！'
+      : '選 1–4 張牌蓋下聲稱是 '+state.requiredRankLabel+'（可以說謊😏），或抓上一位玩家吹牛。';
+
+  const ended=state.phase==='roundEnd'||state.phase==='matchEnd';
+  $('endPanel').classList.toggle('hidden',!ended);
+  if(ended){
+    $('endTitle').textContent=state.phase==='matchEnd'
+      ? '🏆 比賽結束！冠軍：'+[...state.players].sort((a,b)=>b.score-a.score)[0].name
+      : '🏆 第 '+state.round+' 局贏家：'+state.roundWinnerName;
+    $('scoreTable').innerHTML='<tr><th>玩家</th><th>總分</th><th>剩餘手牌</th></tr>'
+      +[...state.players].sort((a,b)=>b.score-a.score)
+        .map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.score+'</td><td>'+p.handCount+'</td></tr>').join('');
+    const isHost=state.myId===state.hostId;
+    $('nextBtn').classList.toggle('hidden',state.phase!=='roundEnd');
+    $('nextBtn').disabled=!isHost;
+    $('rematchBtn').disabled=!isHost;
+  }
+  $('log').innerHTML=state.log.map(l=>'<div>'+esc(l)+'</div>').join('');
+  $('log').scrollTop=$('log').scrollHeight;
+}
+</script>
+</body>
+</html>

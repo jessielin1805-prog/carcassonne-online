@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抽鬼牌線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --ink:#14141c; --navy:#1b2a6b; --red:#e63946; --yellow:#ffd23f; --blue:#2a9df4;
+    --purple:#7b2fbe; --cream:#fff6e0; --paper:#fffdf4; --green:#2ec4b6;
+  }
+  body {
+    margin:0; font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.22) 1.6px, transparent 1.7px) 0 0/18px 18px,
+      radial-gradient(circle, rgba(255,210,63,.28) 1.6px, transparent 1.7px) 9px 9px/18px 18px,
+      linear-gradient(160deg,#141e4d 0%,#1b2a6b 55%,#3a1c71 100%);
+  }
+  .wrap { max-width:980px; margin:0 auto; padding:14px 12px 40px; }
+  /* ---------- 刊頭 ---------- */
+  .masthead {
+    background:var(--red); border:4px solid var(--ink); box-shadow:8px 8px 0 var(--ink);
+    padding:14px 18px 12px; text-align:center; position:relative; overflow:hidden;
+    background-image:radial-gradient(circle, rgba(255,255,255,.35) 1.8px, transparent 1.9px);
+    background-size:16px 16px;
+  }
+  .masthead h1 {
+    margin:0; font-family:"Arial Black","PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:clamp(30px,7vw,52px); letter-spacing:4px; color:var(--yellow);
+    -webkit-text-stroke:2px var(--ink); text-shadow:4px 4px 0 var(--ink);
+    transform:rotate(-1.2deg);
+  }
+  .masthead .sub {
+    display:inline-block; margin-top:8px; background:var(--cream); border:3px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink); padding:3px 14px; font-weight:800; font-size:14px;
+    transform:rotate(.6deg);
+  }
+  .burst {
+    position:absolute; top:8px; right:10px; width:86px; height:86px; display:grid; place-items:center;
+    background:var(--yellow); color:var(--red); font-weight:900; font-size:15px; text-align:center;
+    clip-path:polygon(50% 0,61% 12%,76% 5%,79% 20%,94% 18%,90% 33%,100% 42%,90% 52%,98% 65%,85% 70%,88% 85%,73% 82%,70% 97%,57% 88%,45% 100%,38% 87%,23% 94%,22% 79%,7% 82%,11% 67%,0 57%,10% 47%,2% 34%,15% 30%,13% 15%,27% 19%,32% 4%,43% 13%);
+    transform:rotate(10deg); line-height:1.15; padding:14px;
+  }
+  @media (max-width:560px){ .burst{ width:64px;height:64px;font-size:12px; } }
+  /* ---------- 面板與按鈕 ---------- */
+  .panel {
+    background:var(--paper); border:4px solid var(--ink); box-shadow:7px 7px 0 var(--ink);
+    padding:16px; margin-top:18px; position:relative;
+    background-image:radial-gradient(circle, rgba(27,42,107,.10) 1.4px, transparent 1.5px);
+    background-size:15px 15px;
+  }
+  .panel h2 { margin:0 0 12px; font-size:20px; color:var(--navy); text-shadow:2px 2px 0 var(--yellow); letter-spacing:1px; }
+  .btn {
+    font:inherit; font-weight:900; cursor:pointer; border:3px solid var(--ink);
+    background:var(--yellow); color:var(--ink); padding:10px 20px; font-size:16px;
+    box-shadow:5px 5px 0 var(--ink); transition:transform .08s, box-shadow .08s;
+  }
+  .btn:hover { transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--ink); }
+  .btn:active { transform:translate(4px,4px); box-shadow:1px 1px 0 var(--ink); }
+  .btn.blue { background:var(--blue); color:#fff; }
+  .btn.red { background:var(--red); color:#fff; }
+  .btn.cream { background:var(--cream); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+  input[type=text] {
+    font:inherit; font-weight:700; border:3px solid var(--ink); padding:10px 12px;
+    background:#fff; box-shadow:4px 4px 0 var(--ink); width:100%;
+  }
+  input[type=text]:focus { outline:none; background:#fff8d6; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1 1 auto; }
+  .row .btn { flex:0 0 auto; }
+  .hint { color:#444; font-size:14px; font-weight:600; }
+  .err {
+    display:none; margin-top:14px; background:var(--red); color:#fff; font-weight:900;
+    border:3px solid var(--ink); box-shadow:5px 5px 0 var(--ink); padding:10px 14px;
+    transform:rotate(-.5deg);
+  }
+  .code-badge {
+    display:inline-block; background:var(--yellow); border:3px solid var(--ink);
+    box-shadow:4px 4px 0 var(--red), 4px 4px 0 3px var(--ink); padding:2px 16px;
+    font-size:28px; font-weight:900; letter-spacing:6px; transform:rotate(-1deg);
+    background-image:radial-gradient(circle, rgba(230,57,70,.25) 1.6px, transparent 1.7px);
+    background-size:12px 12px;
+  }
+  /* ---------- 座位 ---------- */
+  .seats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .seat {
+    background:#fff; border:3.5px solid var(--ink); box-shadow:5px 5px 0 var(--ink);
+    padding:10px 12px; position:relative; min-height:104px;
+  }
+  .seat.current { background:#fff3b0; outline:4px solid var(--red); outline-offset:-8px; }
+  .seat.target { background:#e3f2ff; }
+  .seat.me { background:var(--cream); }
+  .seat .name { font-weight:900; font-size:17px; word-break:break-all; }
+  .seat .meta { font-size:13px; font-weight:700; color:#333; margin-top:2px; }
+  .tag {
+    display:inline-block; border:2.5px solid var(--ink); padding:0 8px; font-size:12px;
+    font-weight:900; margin-left:6px; vertical-align:2px; box-shadow:2px 2px 0 var(--ink);
+  }
+  .tag.host { background:var(--yellow); } .tag.ai { background:var(--green); color:#fff; }
+  .tag.safe { background:var(--green); color:#fff; transform:rotate(-3deg); }
+  .tag.loser { background:var(--purple); color:#fff; transform:rotate(3deg); }
+  .tag.turn { background:var(--red); color:#fff; }
+  .mini-backs { margin-top:8px; display:flex; }
+  .mini-back {
+    width:20px; height:29px; border:2.5px solid var(--ink); border-radius:4px; margin-left:-9px;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.5) 1.3px, transparent 1.4px) 0 0/7px 7px,
+      linear-gradient(145deg,var(--blue),var(--navy));
+    box-shadow:2px 2px 0 rgba(20,20,28,.55);
+  }
+  .mini-back:first-child { margin-left:0; }
+  .count-big { font-size:22px; font-weight:900; color:var(--navy); }
+  /* ---------- 中央抽牌區 ---------- */
+  .stage { text-align:center; }
+  .bubble {
+    display:inline-block; background:#fff; border:3.5px solid var(--ink); border-radius:18px;
+    box-shadow:5px 5px 0 var(--ink); padding:10px 20px; font-weight:900; font-size:clamp(16px,4vw,21px);
+    position:relative; max-width:92%;
+  }
+  .bubble:after {
+    content:""; position:absolute; left:50%; bottom:-15px; width:20px; height:20px;
+    background:#fff; border-right:3.5px solid var(--ink); border-bottom:3.5px solid var(--ink);
+    transform:translateX(-50%) rotate(45deg);
+  }
+  .bubble .who { color:var(--red); }
+  .fan {
+    display:flex; justify-content:center; align-items:flex-end; min-height:170px;
+    padding:34px 6px 8px; flex-wrap:nowrap; overflow-x:auto;
+  }
+  .fan-card {
+    flex:0 0 auto; width:74px; height:106px; margin-left:-26px; border:3.5px solid var(--ink);
+    border-radius:9px; position:relative; transform-origin:50% 115%;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.55) 2px, transparent 2.1px) 0 0/11px 11px,
+      radial-gradient(circle, rgba(255,210,63,.6) 2px, transparent 2.1px) 5px 5px/11px 11px,
+      linear-gradient(150deg,var(--blue),var(--navy) 70%);
+    box-shadow:4px 4px 0 rgba(20,20,28,.6);
+    transition:transform .15s;
+  }
+  .fan-card:first-child { margin-left:0; }
+  .fan-card:before {
+    content:"?"; position:absolute; inset:0; display:grid; place-items:center;
+    font-family:"Arial Black",sans-serif; font-size:38px; color:var(--yellow);
+    -webkit-text-stroke:1.5px var(--ink); text-shadow:3px 3px 0 var(--ink);
+  }
+  .fan.clickable .fan-card { cursor:pointer; }
+  .fan.clickable .fan-card:hover { transform:translateY(-24px) rotate(0deg) !important; z-index:5; outline:4px solid var(--yellow); }
+  .stage-meta { font-weight:800; color:#333; margin-top:6px; font-size:14px; }
+  /* ---------- 自己的手牌 ---------- */
+  .hand { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding-top:4px; }
+  .card {
+    width:66px; height:94px; background:#fff; border:3.5px solid var(--ink); border-radius:9px;
+    box-shadow:4px 4px 0 var(--ink); position:relative; padding:5px 7px; font-weight:900;
+    transition:transform .12s;
+  }
+  .card:hover { transform:translateY(-6px) rotate(-1deg); }
+  .card .rank { font-size:21px; line-height:1; font-family:"Arial Black",sans-serif; }
+  .card .suit { font-size:19px; line-height:1.1; }
+  .card .big { position:absolute; right:5px; bottom:2px; font-size:34px; opacity:.92; }
+  .card.red-suit { color:var(--red); } .card.black-suit { color:var(--navy); }
+  .card.joker {
+    background:
+      radial-gradient(circle, rgba(255,210,63,.55) 2px, transparent 2.1px) 0 0/11px 11px,
+      linear-gradient(160deg,#a55eea,var(--purple) 70%);
+    color:#fff; outline:3px solid var(--yellow); outline-offset:-8px;
+  }
+  .card.joker .face { font-size:36px; text-align:center; margin-top:6px; filter:drop-shadow(2px 2px 0 var(--ink)); }
+  .card.joker .jlabel {
+    text-align:center; font-weight:900; letter-spacing:3px; font-size:15px;
+    text-shadow:2px 2px 0 var(--ink);
+  }
+  .joker-warn {
+    display:inline-block; background:var(--purple); color:#fff; font-weight:900;
+    border:3px solid var(--ink); box-shadow:4px 4px 0 var(--ink); padding:3px 14px;
+    transform:rotate(-1.5deg); margin-bottom:10px;
+  }
+  .flash {
+    display:none; text-align:center; font-family:"Arial Black","Microsoft JhengHei",sans-serif;
+    font-size:clamp(22px,6vw,36px); color:var(--red); -webkit-text-stroke:1.5px var(--ink);
+    text-shadow:3px 3px 0 var(--yellow), 6px 6px 0 var(--ink); margin:6px 0 2px;
+    animation:pop .45s ease;
+  }
+  @keyframes pop { 0%{transform:scale(.4) rotate(-6deg);} 60%{transform:scale(1.18) rotate(2deg);} 100%{transform:scale(1);} }
+  /* ---------- 紀錄 / 結果 / 規則 ---------- */
+  .log {
+    max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-right:4px;
+  }
+  .log div {
+    background:#fff; border:2.5px solid var(--ink); border-radius:12px; padding:6px 12px;
+    font-size:14px; font-weight:600; box-shadow:3px 3px 0 rgba(20,20,28,.35); width:fit-content; max-width:100%;
+  }
+  .result {
+    text-align:center; padding:8px 0 2px;
+    background:repeating-conic-gradient(from 0deg at 50% 42%, rgba(255,210,63,.5) 0 10deg, rgba(255,255,255,0) 10deg 22deg);
+  }
+  .result .big-title {
+    font-family:"Arial Black","Microsoft JhengHei",sans-serif; font-size:clamp(26px,7vw,42px);
+    color:var(--red); -webkit-text-stroke:1.5px var(--ink);
+    text-shadow:3px 3px 0 var(--yellow), 6px 6px 0 var(--ink); transform:rotate(-1.5deg);
+  }
+  .rank-table { margin:14px auto 6px; border-collapse:collapse; background:#fff; }
+  .rank-table th,.rank-table td { border:3px solid var(--ink); padding:7px 16px; font-weight:800; }
+  .rank-table th { background:var(--navy); color:var(--yellow); }
+  .rank-table tr.me td { background:#fff3b0; }
+  .rules { font-size:15px; line-height:1.75; font-weight:600; }
+  .rules b { color:var(--red); }
+  .hidden { display:none !important; }
+  @media (max-width:560px){
+    .card{ width:54px;height:78px; } .card .big{ font-size:26px; }
+    .fan-card{ width:60px;height:88px;margin-left:-24px; }
+    .btn{ padding:9px 14px; font-size:15px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="burst">鬼牌<br>在誰手上!?</div>
+    <h1>抽鬼牌</h1>
+    <div class="sub">歡樂線上桌遊吧 ・ 2–4 人連線 ・ 可加 AI</div>
+  </header>
+
+  <div id="err" class="err"></div>
+
+  <!-- 入口 -->
+  <section id="entry" class="panel">
+    <h2>🎴 開房間或加入房間</h2>
+    <div class="row">
+      <input type="text" id="nickname" maxlength="12" placeholder="你的暱稱">
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="btnCreate">建立房間</button>
+      <input type="text" id="joinCode" maxlength="5" placeholder="輸入 5 碼房間代碼" style="text-transform:uppercase">
+      <button class="btn blue" id="btnJoin">加入房間</button>
+    </div>
+    <p class="hint">一個人先建立房間，把房間代碼傳給朋友，大家輸入代碼就能加入。人數不夠可以加 AI 補位！</p>
+  </section>
+
+  <!-- 遊戲區 -->
+  <div id="game" class="hidden">
+    <section class="panel">
+      <div class="row" style="align-items:center">
+        <div>房間代碼 <span class="code-badge" id="roomCode">-----</span></div>
+        <div style="text-align:right;font-weight:900" id="roundInfo"></div>
+      </div>
+      <div class="row" id="lobbyBtns" style="margin-top:14px">
+        <button class="btn cream" id="btnAI">＋ 加入 AI</button>
+        <button class="btn red" id="btnStart">開始遊戲！</button>
+      </div>
+      <p class="hint" id="lobbyHint"></p>
+    </section>
+
+    <section class="panel">
+      <h2>🪑 玩家座位</h2>
+      <div class="seats" id="seats"></div>
+    </section>
+
+    <section class="panel stage hidden" id="stagePanel">
+      <div class="flash" id="flash"></div>
+      <div class="bubble" id="bubble"></div>
+      <div class="fan" id="fan"></div>
+      <div class="stage-meta" id="stageMeta"></div>
+    </section>
+
+    <section class="panel hidden" id="handPanel">
+      <h2>🃏 我的手牌</h2>
+      <div style="text-align:center"><span class="joker-warn hidden" id="jokerWarn">👻 鬼牌在你手上！快想辦法讓別人抽走！</span></div>
+      <div class="hand" id="hand"></div>
+      <p class="hint" style="text-align:center">同點數湊成一對會自動丟掉。手牌清空就安全下莊，最後拿著鬼牌的人輸！</p>
+    </section>
+
+    <section class="panel hidden" id="resultPanel">
+      <div class="result">
+        <div class="big-title" id="resultTitle"></div>
+        <div id="resultBody"></div>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <button class="btn red hidden" id="btnNext">下一局 ▶</button>
+          <button class="btn hidden" id="btnRematch">再來一場（回大廳）</button>
+        </div>
+        <p class="hint" id="resultHint"></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>💬 戰況紀錄</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>📖 玩法規則</h2>
+    <div class="rules">
+      <p><b>牌組：</b>53 張（52 張一般牌＋1 張鬼牌），2–4 人，全部發完。</p>
+      <p><b>丟對子：</b>同點數的兩張牌（花色不限）湊成一對，開局與每次抽牌後都會<b>自動丟掉</b>。</p>
+      <p><b>輪流抽牌：</b>輪到你時，從<b>順時針下一位</b>玩家的手牌中點一張抽走。抽到的牌若和你手上的牌湊成對子，立刻丟掉。</p>
+      <p><b>安全下莊：</b>手牌先清空的人依序下莊得分；<b>最後只剩一人拿著鬼牌</b>，那個人輸掉這一局。</p>
+      <p><b>計分：</b>共打 3 局。4 人時第 1 名下莊 +3 分、第 2 名 +2 分、第 3 名 +1 分、輸家 0 分（人數較少時依比例縮減）。三局總分最高者獲勝！</p>
+      <p><b>小技巧：</b>鬼牌在手上時別緊張，裝沒事讓下一個人抽走它；抽牌時也可以觀察對方的表情（AI 的表情……看不出來就是了）。</p>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SUIT = { spade:['♠','black-suit'], heart:['♥','red-suit'], diamond:['♦','red-suit'], club:['♣','black-suit'] };
+const RANK = { 1:'A', 11:'J', 12:'Q', 13:'K' };
+let session = null; // { code, token, playerId }
+let state = null;
+let lastDrawSeq = 0;
+let drawing = false;
+
+try {
+  const saved = JSON.parse(sessionStorage.getItem('oldmaid-session') || 'null');
+  if (saved && saved.code && saved.token) session = saved;
+} catch (e) {}
+
+function saveSession() {
+  try { sessionStorage.setItem('oldmaid-session', JSON.stringify(session)); } catch (e) {}
+}
+function showErr(msg) {
+  const el = $('err');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+  clearTimeout(showErr.t);
+  showErr.t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+}
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('請求失敗（' + res.status + '）'));
+  return data;
+}
+function nickname() {
+  return ($('nickname').value || '').trim() || '玩家';
+}
+$('btnCreate').onclick = async () => {
+  try {
+    const d = await api('api/rooms', { nickname: nickname() });
+    session = { code: d.roomCode, token: d.token, playerId: d.playerId };
+    saveSession(); poll();
+  } catch (e) { showErr(e.message); }
+};
+$('btnJoin').onclick = async () => {
+  const code = ($('joinCode').value || '').trim().toUpperCase();
+  if (code.length !== 5) return showErr('請輸入 5 碼房間代碼');
+  try {
+    const d = await api('api/rooms/' + code + '/join', { nickname: nickname() });
+    session = { code, token: d.token, playerId: d.playerId };
+    saveSession(); poll();
+  } catch (e) { showErr(e.message); }
+};
+async function act(action, extra) {
+  try {
+    await api('api/rooms/' + session.code + '/' + action,
+      Object.assign({ token: session.token }, extra || {}));
+    poll();
+  } catch (e) { showErr(e.message); }
+}
+$('btnAI').onclick = () => act('ai');
+$('btnStart').onclick = () => act('start');
+$('btnNext').onclick = () => act('next-round');
+$('btnRematch').onclick = () => act('rematch');
+
+async function poll() {
+  if (!session) return;
+  try {
+    state = await api('api/rooms/' + session.code + '/state?token=' + encodeURIComponent(session.token));
+    render();
+  } catch (e) {
+    if (/身分驗證|找不到這個房間/.test(e.message)) {
+      session = null; state = null;
+      try { sessionStorage.removeItem('oldmaid-session'); } catch (err) {}
+      $('game').classList.add('hidden');
+      $('entry').classList.remove('hidden');
+    }
+  }
+}
+setInterval(poll, 1500);
+poll();
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function playerById(id) { return state.players.find(p => p.id === id); }
+
+function render() {
+  if (!state) return;
+  $('entry').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  $('roomCode').textContent = state.roomCode;
+  const you = state.you;
+  $('roundInfo').textContent = state.phase === 'lobby'
+    ? '大廳等待中（' + state.players.length + ' / 4 人）'
+    : '第 ' + state.round + ' / ' + state.maxRounds + ' 局 ・ 已丟 ' + state.pairsDiscarded + ' 對';
+
+  // 大廳按鈕
+  const inLobby = state.phase === 'lobby';
+  $('lobbyBtns').classList.toggle('hidden', !inLobby);
+  $('btnAI').disabled = !you.isHost || state.players.length >= 4;
+  $('btnStart').disabled = !you.isHost || state.players.length < 2;
+  $('lobbyHint').textContent = !inLobby ? '' :
+    you.isHost
+      ? (state.players.length < 2 ? '至少需要 2 位玩家：把房間代碼傳給朋友，或加入 AI 補位。' : '人數 OK 了，按「開始遊戲」開打！')
+      : '等待房主開始遊戲……';
+
+  renderSeats();
+  renderStage();
+  renderHand();
+  renderResult();
+  renderLog();
+  maybeFlash();
+}
+
+function renderSeats() {
+  $('seats').innerHTML = state.players.map(p => {
+    const cls = ['seat'];
+    if (state.currentPlayerId === p.id) cls.push('current');
+    if (state.targetPlayerId === p.id) cls.push('target');
+    if (state.you && state.you.playerId === p.id) cls.push('me');
+    let tags = '';
+    if (p.isHost) tags += '<span class="tag host">房主</span>';
+    if (p.isAI) tags += '<span class="tag ai">AI</span>';
+    if (state.currentPlayerId === p.id) tags += '<span class="tag turn">抽牌中</span>';
+    if (p.finishedRank) tags += '<span class="tag safe">安全下莊 第' + p.finishedRank + '名</span>';
+    if (p.isLoser && state.phase !== 'playing') tags += '<span class="tag loser">👻 鬼牌輸家</span>';
+    const backs = p.handCount > 0
+      ? '<div class="mini-backs">' + '<div class="mini-back"></div>'.repeat(Math.min(p.handCount, 14)) + '</div>'
+      : '<div class="meta">手牌已清空 🎉</div>';
+    return '<div class="' + cls.join(' ') + '">' +
+      '<div class="name">' + esc(p.name) + tags + '</div>' +
+      '<div class="meta">手牌 <span class="count-big">' + p.handCount + '</span> 張 ・ 總分 ' + p.score +
+      (p.online ? '' : ' ・ <span style="color:#c00">離線</span>') + '</div>' + backs + '</div>';
+  }).join('');
+}
+
+function renderStage() {
+  const panel = $('stagePanel');
+  if (state.phase !== 'playing') { panel.classList.add('hidden'); return; }
+  panel.classList.remove('hidden');
+  const cur = playerById(state.currentPlayerId);
+  const tgt = playerById(state.targetPlayerId);
+  const myTurn = state.you && state.you.isCurrent;
+  $('bubble').innerHTML = myTurn
+    ? '輪到你了！從 <span class="who">' + esc(tgt.name) + '</span> 的手牌中點一張抽走 👇'
+    : '<span class="who">' + esc(cur.name) + '</span> 正在從 <span class="who">' + esc(tgt.name) + '</span> 手中抽牌……';
+  const fan = $('fan');
+  const n = tgt.handCount;
+  fan.className = 'fan' + (myTurn ? ' clickable' : '');
+  fan.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'fan-card';
+    const mid = (n - 1) / 2;
+    const rot = n > 1 ? (i - mid) * Math.min(7, 46 / n) : 0;
+    const lift = Math.abs(i - mid) * 3;
+    d.style.transform = 'rotate(' + rot + 'deg) translateY(' + lift + 'px)';
+    d.title = myTurn ? '抽這張！' : '';
+    if (myTurn) d.onclick = () => drawCard(i);
+    fan.appendChild(d);
+  }
+  $('stageMeta').textContent = tgt.name + ' 還剩 ' + n + ' 張牌' +
+    (myTurn ? '，小心別抽到鬼牌！' : '') +
+    '（已丟棄 ' + state.discardCount + ' 張對子牌）';
+}
+
+async function drawCard(index) {
+  if (drawing) return;
+  drawing = true;
+  try {
+    await api('api/rooms/' + session.code + '/draw', { token: session.token, index });
+    await poll();
+  } catch (e) { showErr(e.message); }
+  drawing = false;
+}
+
+function cardHtml(c) {
+  if (c.suit === 'joker') {
+    return '<div class="card joker"><div class="face">🤡</div><div class="jlabel">鬼牌</div></div>';
+  }
+  const [sym, cls] = SUIT[c.suit];
+  const rank = RANK[c.rank] || c.rank;
+  return '<div class="card ' + cls + '"><div class="rank">' + rank + '</div>' +
+    '<div class="suit">' + sym + '</div><div class="big">' + sym + '</div></div>';
+}
+function renderHand() {
+  const panel = $('handPanel');
+  if (state.phase === 'lobby' || !state.you) { panel.classList.add('hidden'); return; }
+  panel.classList.remove('hidden');
+  $('jokerWarn').classList.toggle('hidden', !state.you.hasJoker);
+  $('hand').innerHTML = state.you.hand.length
+    ? state.you.hand.map(cardHtml).join('')
+    : '<p class="hint">手牌清空，安全下莊！在旁邊看戲吧 🍿</p>';
+}
+
+function maybeFlash() {
+  const ld = state.lastDraw;
+  if (!ld || ld.seq === lastDrawSeq) return;
+  const first = lastDrawSeq === 0;
+  lastDrawSeq = ld.seq;
+  if (first) return;
+  const flash = $('flash');
+  let text = '';
+  if (ld.pairsDiscarded > 0) text = '湊成對子！丟掉 ' + ld.pairsDiscarded + ' 對！💥';
+  else if (state.you && ld.drawerId === state.you.playerId && state.you.hasJoker) text = '糟糕……抽到鬼牌了！👻';
+  if (!text) return;
+  flash.textContent = text;
+  flash.style.display = 'block';
+  flash.style.animation = 'none';
+  void flash.offsetWidth;
+  flash.style.animation = '';
+  clearTimeout(maybeFlash.t);
+  maybeFlash.t = setTimeout(() => { flash.style.display = 'none'; }, 2200);
+}
+
+function renderResult() {
+  const panel = $('resultPanel');
+  if (state.phase !== 'roundEnd' && state.phase !== 'finished') {
+    panel.classList.add('hidden'); return;
+  }
+  panel.classList.remove('hidden');
+  const loser = playerById(state.loserId);
+  const finished = state.phase === 'finished';
+  $('resultTitle').textContent = finished ? '🏆 比賽結束！' : '👻 鬼牌現形！';
+  const rows = state.roundRanking.map((id, i) => {
+    const p = playerById(id);
+    const isLoser = id === state.loserId;
+    return '<tr' + (state.you && state.you.playerId === id ? ' class="me"' : '') + '>' +
+      '<td>' + (isLoser ? '👻 輸家' : '第 ' + (i + 1) + ' 名') + '</td>' +
+      '<td>' + esc(p.name) + '</td>' +
+      '<td>+' + (state.lastRoundScores[id] || 0) + '</td>' +
+      '<td>' + p.score + '</td></tr>';
+  }).join('');
+  let champion = '';
+  if (finished) {
+    const best = Math.max(...state.players.map(p => p.score));
+    const winners = state.players.filter(p => p.score === best).map(p => p.name);
+    champion = '<p style="font-weight:900;font-size:19px">總冠軍：' + esc(winners.join('、')) +
+      '（' + best + ' 分）🎉</p>';
+  }
+  $('resultBody').innerHTML =
+    '<p style="font-weight:800">第 ' + state.round + ' 局，鬼牌最後在 <b style="color:var(--purple)">' +
+    esc(loser ? loser.name : '?') + '</b> 手上！</p>' + champion +
+    '<table class="rank-table"><tr><th>名次</th><th>玩家</th><th>本局得分</th><th>總分</th></tr>' + rows + '</table>';
+  $('btnNext').classList.toggle('hidden', !(state.phase === 'roundEnd' && state.you.isHost));
+  $('btnRematch').classList.toggle('hidden', !state.you.isHost);
+  $('resultHint').textContent = state.you.isHost ? '' :
+    (state.phase === 'roundEnd' ? '等待房主開始下一局……' : '等待房主決定是否再來一場……');
+}
+
+function renderLog() {
+  const el = $('log');
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  el.innerHTML = state.log.map(m => '<div>' + esc(m) + '</div>').join('');
+  if (atBottom) el.scrollTop = el.scrollHeight;
+}
+</script>
+</body>
+</html>

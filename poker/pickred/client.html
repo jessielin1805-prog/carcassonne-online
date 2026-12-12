@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>撿紅點線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    background: #14213d;
+    background-image: radial-gradient(rgba(255,255,255,.14) 1.6px, transparent 1.7px), radial-gradient(rgba(255,209,102,.12) 1.6px, transparent 1.7px);
+    background-size: 22px 22px, 22px 22px; background-position: 0 0, 11px 11px;
+    color: #14141c; min-height: 100vh; padding: 12px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .masthead {
+    background: #e63946; border: 4px solid #14141c; box-shadow: 7px 7px 0 #14141c;
+    padding: 14px 18px; margin-bottom: 16px; transform: rotate(-.6deg);
+    background-image: radial-gradient(rgba(255,255,255,.25) 1.5px, transparent 1.6px); background-size: 16px 16px;
+  }
+  .masthead h1 {
+    font-family: "Arial Black","PingFang TC","Microsoft JhengHei",sans-serif;
+    color: #ffd60a; font-size: clamp(26px,6vw,42px); letter-spacing: 2px;
+    -webkit-text-stroke: 2px #14141c; text-shadow: 4px 4px 0 #14141c;
+  }
+  .masthead p { color: #fff; font-weight: 700; margin-top: 4px; text-shadow: 2px 2px 0 #14141c; }
+  .panel {
+    background: #fff8e7; border: 4px solid #14141c; box-shadow: 7px 7px 0 #14141c;
+    padding: 16px; margin-bottom: 16px; position: relative;
+    background-image: radial-gradient(rgba(230,57,70,.10) 1.4px, transparent 1.5px); background-size: 18px 18px;
+  }
+  .panel h2 { font-size: 20px; margin-bottom: 10px; color: #14213d; text-shadow: 2px 2px 0 #ffd60a; }
+  button {
+    font: inherit; font-weight: 800; cursor: pointer; border: 3px solid #14141c;
+    background: #ffd60a; color: #14141c; padding: 10px 18px; box-shadow: 4px 4px 0 #14141c;
+    transition: transform .08s, box-shadow .08s;
+  }
+  button:hover:not(:disabled) { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #14141c; }
+  button:active:not(:disabled) { transform: translate(3px,3px); box-shadow: 1px 1px 0 #14141c; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.secondary { background: #4cc9f0; } button.danger { background: #e63946; color: #fff; }
+  button.ghost { background: #fff; }
+  input {
+    font: inherit; font-weight: 700; border: 3px solid #14141c; padding: 10px 12px;
+    background: #fff; box-shadow: 4px 4px 0 #14141c; width: 100%;
+  }
+  input:focus { outline: none; background: #fff3c4; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1; min-width: 130px; } .row > button { flex: 0 1 auto; }
+  .hidden { display: none !important; }
+  .roomcode {
+    display: inline-block; background: #ffd60a; border: 3px solid #14141c; padding: 4px 16px;
+    font-size: 28px; font-weight: 900; letter-spacing: 6px; transform: rotate(-1.5deg);
+    box-shadow: 4px 4px 0 #e63946;
+  }
+  .seats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .seat {
+    background: #fff; border: 3px solid #14141c; box-shadow: 4px 4px 0 #14141c;
+    padding: 8px 12px; min-width: 140px; flex: 1; position: relative;
+  }
+  .seat.turn { background: #fff3c4; border-color: #e63946; box-shadow: 4px 4px 0 #e63946; }
+  .seat .name { font-weight: 900; font-size: 16px; }
+  .seat .meta { font-size: 13px; font-weight: 700; color: #444; margin-top: 2px; }
+  .score-badge {
+    position: absolute; top: -12px; right: -8px; background: #e63946; color: #ffd60a;
+    border: 3px solid #14141c; border-radius: 50%; width: 46px; height: 46px;
+    display: flex; align-items: center; justify-content: center; font-weight: 900;
+    transform: rotate(8deg); box-shadow: 3px 3px 0 #14141c; font-size: 15px;
+  }
+  .bubble {
+    background: #fff; border: 3px solid #14141c; border-radius: 16px; padding: 10px 16px;
+    font-weight: 800; position: relative; margin-bottom: 14px; box-shadow: 4px 4px 0 #14141c;
+  }
+  .bubble:after {
+    content: ""; position: absolute; left: 34px; bottom: -13px; width: 18px; height: 18px;
+    background: #fff; border-right: 3px solid #14141c; border-bottom: 3px solid #14141c;
+    transform: rotate(45deg);
+  }
+  .table-area {
+    background: #1d7a4f; border: 5px solid #14141c; box-shadow: 7px 7px 0 #14141c;
+    padding: 16px 12px; margin-bottom: 16px; min-height: 150px;
+    background-image: radial-gradient(rgba(255,255,255,.16) 1.6px, transparent 1.7px); background-size: 20px 20px;
+  }
+  .table-area .label { color: #ffd60a; font-weight: 900; text-shadow: 2px 2px 0 #14141c; margin-bottom: 10px; letter-spacing: 2px; }
+  .cards { display: flex; gap: 10px; flex-wrap: wrap; }
+  .card {
+    width: 64px; height: 92px; background: #fff; border: 3px solid #14141c; border-radius: 8px;
+    box-shadow: 4px 4px 0 #14141c; position: relative; user-select: none; flex: 0 0 auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; transition: transform .1s;
+  }
+  .card .rank { font-size: 26px; line-height: 1; }
+  .card .suit { font-size: 24px; line-height: 1.1; }
+  .card.red { color: #d90429; } .card.black { color: #14141c; }
+  .card .corner { position: absolute; top: 3px; left: 6px; font-size: 13px; line-height: 1; text-align: center; }
+  .card .pts {
+    position: absolute; top: -11px; right: -11px; background: #ffd60a; color: #14141c;
+    border: 2.5px solid #14141c; border-radius: 50%; width: 30px; height: 30px; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; transform: rotate(10deg);
+    box-shadow: 2px 2px 0 #14141c; z-index: 2;
+  }
+  .card.clickable { cursor: pointer; }
+  .card.clickable:hover { transform: translateY(-5px) rotate(-1deg); }
+  .card.selected { transform: translateY(-12px) rotate(-2deg); box-shadow: 5px 7px 0 #e63946; border-color: #e63946; }
+  .card.matchable { animation: pulse .7s infinite alternate; cursor: pointer; }
+  @keyframes pulse {
+    from { box-shadow: 4px 4px 0 #14141c, 0 0 0 3px #ffd60a; }
+    to   { box-shadow: 4px 4px 0 #14141c, 0 0 0 7px #ffd60a; transform: translateY(-4px); }
+  }
+  .deckpile {
+    width: 64px; height: 92px; border: 3px solid #14141c; border-radius: 8px; flex: 0 0 auto;
+    background: repeating-linear-gradient(45deg,#e63946 0 8px,#fff 8px 16px);
+    box-shadow: 4px 4px 0 #14141c; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: #14141c;
+  }
+  .deckpile span { background: #ffd60a; border: 2.5px solid #14141c; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+  .flip-reveal { display: flex; align-items: center; gap: 14px; }
+  .flip-reveal .card { width: 76px; height: 108px; transform: rotate(-3deg); box-shadow: 6px 6px 0 #e63946; }
+  .log { max-height: 170px; overflow-y: auto; font-weight: 700; font-size: 14px; }
+  .log div { background: #fff; border: 2.5px solid #14141c; border-radius: 12px; padding: 6px 12px; margin-bottom: 7px; box-shadow: 3px 3px 0 #14141c; }
+  table.rules { border-collapse: collapse; width: 100%; font-weight: 700; }
+  table.rules td, table.rules th { border: 2.5px solid #14141c; padding: 7px 10px; background: #fff; }
+  table.rules th { background: #ffd60a; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) rotate(-1.5deg);
+    background: #e63946; color: #fff; font-weight: 900; border: 3px solid #14141c;
+    box-shadow: 5px 5px 0 #14141c; padding: 12px 22px; z-index: 50;
+  }
+  .winburst {
+    text-align: center; padding: 22px 10px;
+    background: repeating-conic-gradient(from 0deg, #ffd60a 0 12deg, #ffb703 12deg 24deg);
+    border: 4px solid #14141c; box-shadow: 7px 7px 0 #14141c; margin-bottom: 16px;
+  }
+  .winburst h2 { font-size: clamp(24px,6vw,38px); color: #e63946; -webkit-text-stroke: 1.5px #14141c; text-shadow: 3px 3px 0 #14141c; }
+  .small { font-size: 13px; font-weight: 700; color: #555; }
+  @media (max-width: 560px) {
+    .card { width: 54px; height: 78px; } .card .rank { font-size: 21px; } .card .suit { font-size: 19px; }
+    .deckpile { width: 54px; height: 78px; }
+    .seat { min-width: 118px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <h1>撿紅點</h1>
+    <p>配對撿紅牌，紅 A 值 20 分！三局總分最高者勝！</p>
+  </div>
+
+  <!-- 大廳 -->
+  <div id="lobby" class="panel">
+    <h2>建立或加入房間</h2>
+    <div class="row" style="margin-bottom:12px">
+      <input id="nickname" maxlength="12" placeholder="你的暱稱">
+      <button id="btnCreate">建立房間</button>
+    </div>
+    <div class="row">
+      <input id="joinCode" maxlength="5" placeholder="輸入房間代碼" style="text-transform:uppercase">
+      <button id="btnJoin" class="secondary">加入房間</button>
+    </div>
+    <p class="small" style="margin-top:10px">2–4 人連線，人不夠可以加 AI 補位。把房間代碼傳給朋友就能一起玩！</p>
+  </div>
+
+  <!-- 房間等待 -->
+  <div id="waiting" class="panel hidden">
+    <h2>房間代碼 <span class="roomcode" id="roomCodeText"></span></h2>
+    <div class="seats" id="waitingSeats" style="margin:14px 0"></div>
+    <div class="row">
+      <button id="btnAddAI" class="secondary">加 AI 補位</button>
+      <button id="btnStart">開始遊戲</button>
+    </div>
+    <p class="small" id="waitingHint" style="margin-top:10px"></p>
+  </div>
+
+  <!-- 遊戲 -->
+  <div id="game" class="hidden">
+    <div class="bubble" id="statusBubble">載入中…</div>
+    <div class="seats" id="seats" style="margin-bottom:16px"></div>
+
+    <div id="flipPanel" class="panel hidden">
+      <h2>翻牌！</h2>
+      <div class="flip-reveal">
+        <div id="flipCard"></div>
+        <div style="font-weight:800" id="flipHint"></div>
+      </div>
+    </div>
+
+    <div class="table-area">
+      <div class="label">桌面 <span id="deckInfo"></span></div>
+      <div class="cards" id="tableCards"></div>
+    </div>
+
+    <div class="panel">
+      <h2>你的手牌 <span class="small" id="handHint"></span></h2>
+      <div class="cards" id="handCards"></div>
+      <div class="row" style="margin-top:14px">
+        <button id="btnDiscard" class="ghost hidden">沒得撿，把選的牌放到桌面</button>
+      </div>
+      <p class="small" id="capturedInfo" style="margin-top:10px"></p>
+    </div>
+
+    <div id="roundEndPanel" class="hidden">
+      <div class="winburst"><h2 id="roundEndTitle"></h2><p id="roundEndText" style="font-weight:800"></p></div>
+      <div class="panel"><div class="row">
+        <button id="btnNextRound">開始下一局</button>
+        <button id="btnRematch" class="secondary hidden">再來一場（三局）</button>
+      </div></div>
+    </div>
+
+    <div class="panel">
+      <h2>戰況紀錄</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- 規則 -->
+  <div class="panel">
+    <h2>玩法規則</h2>
+    <p style="font-weight:700;margin-bottom:10px">
+      每回合先打出一張手牌：能和桌面牌配對就兩張一起撿走（多張可配時自己選），不能配就留在桌面。
+      接著翻開牌堆頂一張：能配對一樣撿走，不能配就放到桌面。手牌與牌堆用完該局結束，桌面剩牌不計分。
+      共打三局，總分最高者獲勝（同分並列）。
+    </p>
+    <table class="rules">
+      <tr><th>配對方式</th><td>A–9：兩張相加等於 10（A+9、2+8、3+7、4+6、5+5）</td></tr>
+      <tr><th></th><td>10、J、Q、K：只能配相同點數（10+10、J+J、Q+Q、K+K）</td></tr>
+      <tr><th>計分（只算紅牌 ♥♦）</th><td>紅 A = 20 分；紅 2–9 = 牌面分數；紅 10/J/Q/K = 10 分；黑牌 0 分（全副紅牌共 208 分）</td></tr>
+      <tr><th>發牌</th><td>桌面 4 張、牌堆 24 張；手牌 2 人各 12 張、3 人各 8 張、4 人各 6 張</td></tr>
+    </table>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+const SUITS = ['♠','♥','♦','♣'];
+const RANK_NAMES = {1:'A',11:'J',12:'Q',13:'K'};
+const rankName = r => RANK_NAMES[r] || String(r);
+const isRed = c => c.suit === 1 || c.suit === 2;
+function points(c){ if(!isRed(c)) return 0; if(c.rank===1) return 20; if(c.rank>=10) return 10; return c.rank; }
+function matches(a,b){ if(a.rank<=9 && b.rank<=9) return a.rank+b.rank===10; return a.rank===b.rank; }
+const $ = id => document.getElementById(id);
+let roomCode = null, token = null, state = null, selectedCardId = null, pollTimer = null;
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(t._timer); t._timer = setTimeout(()=>t.classList.add('hidden'), 2600);
+}
+async function api(path, body){
+  const res = await fetch(path, body ? {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  } : undefined);
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || '連線失敗');
+  return data;
+}
+function cardEl(c, opts){
+  opts = opts || {};
+  const el = document.createElement('div');
+  el.className = 'card ' + (isRed(c) ? 'red' : 'black') + (opts.clickable ? ' clickable' : '') +
+    (opts.selected ? ' selected' : '') + (opts.matchable ? ' matchable' : '');
+  const pts = points(c);
+  el.innerHTML = '<div class="corner">' + rankName(c.rank) + '<br>' + SUITS[c.suit] + '</div>' +
+    (pts ? '<div class="pts">' + pts + '</div>' : '') +
+    '<div class="rank">' + rankName(c.rank) + '</div><div class="suit">' + SUITS[c.suit] + '</div>';
+  if(opts.onClick) el.onclick = opts.onClick;
+  return el;
+}
+function myTurn(){ return state && state.phase==='playing' && state.currentPlayerId===state.yourId; }
+function isHost(){ return state && state.hostId===state.yourId; }
+
+function render(){
+  if(!state) return;
+  $('lobby').classList.toggle('hidden', !!roomCode);
+  $('waiting').classList.toggle('hidden', !(roomCode && state.phase==='lobby'));
+  $('game').classList.toggle('hidden', !(roomCode && state.phase!=='lobby'));
+  if(state.phase==='lobby'){
+    $('roomCodeText').textContent = state.code;
+    $('waitingSeats').innerHTML = state.players.map(p =>
+      '<div class="seat"><div class="name">' + esc(p.name) + (p.id===state.hostId?' 👑':'') + '</div>' +
+      '<div class="meta">' + (p.isAI?'AI 玩家':'真人玩家') + '</div></div>').join('');
+    $('btnAddAI').disabled = !isHost() || state.players.length>=4;
+    $('btnStart').disabled = !isHost() || state.players.length<2;
+    $('waitingHint').textContent = isHost()
+      ? (state.players.length<2 ? '至少 2 人才能開始，可以加 AI 補位，或把代碼傳給朋友加入。' : '人齊了就按開始遊戲！')
+      : '等房主開始遊戲…';
+    return;
+  }
+  // 座位
+  $('seats').innerHTML = '';
+  for(const p of state.players){
+    const d = document.createElement('div');
+    d.className = 'seat' + (state.currentPlayerId===p.id && state.phase==='playing' ? ' turn' : '');
+    d.innerHTML = '<div class="score-badge">' + p.roundScore + '</div>' +
+      '<div class="name">' + esc(p.name) + (p.id===state.yourId?'（你）':'') + '</div>' +
+      '<div class="meta">手牌 ' + p.handCount + ' 張・已撿 ' + p.capturedCount + ' 張<br>總分 ' + p.totalScore + ' 分</div>';
+    $('seats').appendChild(d);
+  }
+  // 狀態泡泡
+  const cur = state.players.find(p=>p.id===state.currentPlayerId);
+  let status = '第 ' + state.round + ' / ' + state.maxRounds + ' 局';
+  if(state.phase==='playing'){
+    if(myTurn() && state.turnPhase==='play') status += ' — 輪到你！選一張手牌打出';
+    else if(myTurn() && state.turnPhase==='flipChoice') status += ' — 翻牌有多張可配，點桌面上要撿的牌！';
+    else status += ' — ' + (cur?cur.name:'') + ' 思考中…';
+  } else if(state.phase==='roundEnd') status += ' — 本局結束！';
+  else if(state.phase==='finished') status += ' — 三局結束！';
+  $('statusBubble').textContent = status;
+  // 翻牌面板
+  const showFlip = state.phase==='playing' && state.pendingFlip;
+  $('flipPanel').classList.toggle('hidden', !showFlip);
+  if(showFlip){
+    $('flipCard').innerHTML = ''; $('flipCard').appendChild(cardEl(state.pendingFlip));
+    $('flipHint').textContent = myTurn() ? '點桌面上閃爍的牌，把它撿走！' : (cur?cur.name:'') + ' 正在選要撿哪一張…';
+  }
+  // 桌面
+  $('deckInfo').textContent = '・牌堆剩 ' + state.deckCount + ' 張';
+  const tc = $('tableCards'); tc.innerHTML = '';
+  const deck = document.createElement('div'); deck.className='deckpile';
+  deck.innerHTML = '<span>' + state.deckCount + '</span>'; tc.appendChild(deck);
+  const selected = state.yourHand.find(c=>c.id===selectedCardId);
+  for(const c of state.table){
+    let matchable = false, onClick = null;
+    if(myTurn() && state.turnPhase==='flipChoice' && state.pendingTargets.includes(c.id)){
+      matchable = true; onClick = () => act('flip', { targetId: c.id });
+    } else if(myTurn() && state.turnPhase==='play' && selected && matches(selected, c)){
+      matchable = true; onClick = () => act('play', { cardId: selected.id, targetId: c.id });
+    }
+    tc.appendChild(cardEl(c, { matchable, clickable: !!onClick, onClick }));
+  }
+  if(state.table.length===0){
+    const e = document.createElement('div');
+    e.style.cssText = 'color:#fff;font-weight:800;align-self:center'; e.textContent = '桌面空空的';
+    tc.appendChild(e);
+  }
+  // 手牌
+  const hc = $('handCards'); hc.innerHTML = '';
+  const canPlay = myTurn() && state.turnPhase==='play';
+  for(const c of state.yourHand){
+    hc.appendChild(cardEl(c, {
+      clickable: canPlay, selected: c.id===selectedCardId,
+      onClick: canPlay ? () => { selectedCardId = (selectedCardId===c.id ? null : c.id); render(); } : null
+    }));
+  }
+  if(state.yourHand.length===0) hc.innerHTML = '<span class="small">手牌出完了</span>';
+  $('handHint').textContent = canPlay ? '（點選一張，再點桌面閃爍的牌撿走）' : '';
+  const selMatches = selected ? state.table.filter(t=>matches(selected,t)) : [];
+  $('btnDiscard').classList.toggle('hidden', !(canPlay && selected && selMatches.length===0));
+  const capPts = state.yourCaptured.reduce((s,c)=>s+points(c),0);
+  $('capturedInfo').textContent = '你已撿 ' + state.yourCaptured.length + ' 張，本局 ' + capPts + ' 分' +
+    (state.yourCaptured.length ? '：' + state.yourCaptured.map(c=>SUITS[c.suit]+rankName(c.rank)).join(' ') : '');
+  // 局末
+  const ended = state.phase==='roundEnd' || state.phase==='finished';
+  $('roundEndPanel').classList.toggle('hidden', !ended);
+  if(ended){
+    $('roundEndTitle').textContent = state.phase==='finished'
+      ? '🏆 冠軍：' + state.winners.join('、') : '第 ' + state.round + ' 局結束！';
+    $('roundEndText').textContent = state.players.map(p=>p.name+' 本局 '+p.roundScore+' 分／總分 '+p.totalScore).join('　');
+    $('btnNextRound').classList.toggle('hidden', state.phase!=='roundEnd');
+    $('btnNextRound').disabled = !isHost();
+    $('btnRematch').classList.toggle('hidden', state.phase!=='finished');
+    $('btnRematch').disabled = !isHost();
+    if(!isHost()) $('roundEndText').textContent += '（等房主繼續）';
+  }
+  // 紀錄
+  $('log').innerHTML = state.log.slice().reverse().map(m=>'<div>'+esc(m)+'</div>').join('');
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+async function act(action, extra){
+  try {
+    state = await api('api/rooms/' + roomCode + '/' + action, Object.assign({ token }, extra || {}));
+    selectedCardId = null;
+    render();
+  } catch(e){ toast(e.message); refresh(); }
+}
+async function refresh(){
+  if(!roomCode) return;
+  try { state = await api('api/rooms/' + roomCode + '/state?token=' + encodeURIComponent(token)); render(); }
+  catch(e){ /* 輪詢失敗先忽略 */ }
+}
+function enterRoom(data){
+  roomCode = data.roomCode; token = data.token;
+  try { sessionStorage.setItem('pickred', JSON.stringify({ roomCode, token })); } catch(e){}
+  refresh();
+  clearInterval(pollTimer); pollTimer = setInterval(refresh, 1500);
+}
+$('btnCreate').onclick = async () => {
+  try { enterRoom(await api('api/rooms', { nickname: $('nickname').value.trim() || '玩家' })); }
+  catch(e){ toast(e.message); }
+};
+$('btnJoin').onclick = async () => {
+  const code = $('joinCode').value.trim().toUpperCase();
+  if(!code) return toast('請輸入房間代碼');
+  try { enterRoom(await api('api/rooms/' + code + '/join', { nickname: $('nickname').value.trim() || '玩家' })); }
+  catch(e){ toast(e.message); }
+};
+$('btnAddAI').onclick = () => act('ai');
+$('btnStart').onclick = () => act('start');
+$('btnDiscard').onclick = () => { if(selectedCardId) act('play', { cardId: selectedCardId }); };
+$('btnNextRound').onclick = () => act('next-round');
+$('btnRematch').onclick = () => act('rematch');
+try {
+  const saved = JSON.parse(sessionStorage.getItem('pickred') || 'null');
+  if(saved && saved.roomCode && saved.token){ roomCode = saved.roomCode; token = saved.token; refresh(); pollTimer = setInterval(refresh, 1500); }
+} catch(e){}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"name":"poker-online","version":"1.0.0","description":"歡樂線上桌遊吧撲克遊戲：大老二、吹牛、撿紅點、排七、九九、抽鬼牌","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
