@@ -20,3 +20,14 @@ services:
     envVars:
       - key: HOST
         value: 0.0.0.0
+  - type: web
+    name: catearth-online
+    runtime: node
+    plan: free
+    rootDir: catearth
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

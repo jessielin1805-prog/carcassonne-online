@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天空貓城線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background: linear-gradient(180deg, #7ec8f7 0%, #aee3ff 45%, #e8f9ff 100%);
+    min-height: 100vh; color: #234; overflow-x: hidden;
+  }
+  .cloud { position: fixed; background: #fff; border-radius: 999px; opacity: .85;
+    filter: blur(1px); pointer-events: none; animation: drift linear infinite; z-index: 0; }
+  .cloud::before, .cloud::after { content:''; position:absolute; background:#fff; border-radius:50%; }
+  .cloud::before { width:55%; height:160%; left:15%; top:-80%; }
+  .cloud::after { width:40%; height:120%; right:12%; top:-55%; }
+  @keyframes drift { from { transform: translateX(-15vw); } to { transform: translateX(115vw); } }
+  header { position: relative; z-index: 2; text-align: center; padding: 14px 10px 4px; }
+  header h1 { font-size: clamp(26px, 5vw, 40px); color: #fff; letter-spacing: 2px;
+    text-shadow: 0 2px 0 #4a90c4, 0 4px 14px rgba(30,90,140,.45); }
+  header p { color: #14507e; font-weight: 600; margin-top: 2px; }
+  main { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 10px; }
+  .card { background: rgba(255,255,255,.92); border-radius: 18px; padding: 18px;
+    box-shadow: 0 10px 30px rgba(30,90,140,.25); margin-bottom: 14px; }
+  .hidden { display: none !important; }
+  input[type=text] { width: 100%; padding: 12px; border: 2px solid #bcd9ef; border-radius: 12px;
+    font-size: 16px; margin: 8px 0; }
+  button { cursor: pointer; border: none; border-radius: 12px; padding: 11px 18px;
+    font-size: 16px; font-weight: 700; background: #ffb340; color: #5b3a00;
+    box-shadow: 0 3px 0 #d98e1c; transition: transform .08s; }
+  button:hover { transform: translateY(-1px); }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  button.secondary { background: #e8f4fd; color: #14507e; box-shadow: 0 3px 0 #b9d6ee; }
+  button.danger { background: #ff8a7a; color: #6e1408; box-shadow: 0 3px 0 #d95f4c; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .room-code { font-size: 44px; font-weight: 900; letter-spacing: 8px; text-align: center; color: #14507e; }
+  .player-chip { display: inline-flex; align-items: center; gap: 6px; background: #f2f9ff;
+    border: 2px solid #d6ecfb; border-radius: 999px; padding: 6px 12px; margin: 4px; font-weight: 700; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  /* 棋盤 / 天空島 */
+  #gameWrap { display: flex; gap: 14px; align-items: flex-start; }
+  #boardSide { flex: 1 1 auto; min-width: 0; }
+  #sidePanel { flex: 0 0 270px; }
+  @media (max-width: 820px) { #gameWrap { flex-direction: column; } #sidePanel { flex: none; width: 100%; } }
+  .island { position: relative; background: linear-gradient(180deg,#8ee08a,#5cb85c);
+    border-radius: 26px; padding: 10px; max-width: 640px; margin: 0 auto;
+    box-shadow: 0 18px 0 #8a5a33, 0 26px 0 #6e4525, 0 44px 34px rgba(30,90,140,.35); }
+  .island::after { content:''; position:absolute; left:8%; right:8%; bottom:-58px; height:52px;
+    background: linear-gradient(180deg,#6e4525,#4c2e16); clip-path: polygon(0 0,100% 0,72% 100%,28% 100%);
+    z-index:-1; }
+  #board { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; }
+  .cell { aspect-ratio: 1; border-radius: 18%; background: rgba(255,255,255,.20);
+    display: flex; align-items: center; justify-content: center; position: relative; }
+  .cell.edge { background: rgba(255,240,200,.45); }
+  .cell.center { background: rgba(255,215,120,.65); }
+  .cell.valid { outline: 3px dashed #ffd23e; outline-offset: -3px; cursor: pointer; background: rgba(255,210,62,.35); }
+  .cell.valid:hover { background: rgba(255,210,62,.6); }
+  .cell.preview { background: rgba(255,120,180,.45); }
+  .cell.dest { outline: 3px solid #ff5da2; outline-offset: -3px; background: rgba(255,93,162,.35); }
+  .cell.swapSel { outline: 3px solid #7c4dff; outline-offset: -3px; }
+  .cell svg { width: 92%; height: 92%; pointer-events: none; }
+  .catBob { animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
+  .ghostCat { opacity: .55; }
+  /* 手牌 */
+  #hand { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 64px; }
+  .play-card { width: 104px; height: 146px; border-radius: 14px; background: linear-gradient(180deg,#fffdf4,#ffedb8);
+    border: 3px solid #e8c96a; box-shadow: 0 6px 14px rgba(90,60,0,.25); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; padding: 6px 4px;
+    transition: transform .12s; position: relative; }
+  .play-card:hover { transform: translateY(-8px); }
+  .play-card.selected { border-color: #ff5da2; transform: translateY(-12px); box-shadow: 0 12px 20px rgba(255,93,162,.4); }
+  .play-card.discardMark { border-color: #e74c3c; opacity: .65; }
+  .play-card.discardMark::after { content:'棄'; position:absolute; top:4px; right:6px; color:#e74c3c; font-weight:900; }
+  .play-card .cname { font-weight: 900; font-size: 15px; color: #7a4d00; }
+  .play-card svg { flex: 1; width: 100%; }
+  .chip-btn { padding: 7px 12px; font-size: 14px; border-radius: 999px; background: #e8f4fd;
+    color: #14507e; box-shadow: 0 2px 0 #b9d6ee; }
+  .chip-btn.selected { background: #ff5da2; color: #fff; box-shadow: 0 2px 0 #c93a7d; }
+  #prompt { text-align: center; font-size: 18px; font-weight: 800; color: #14507e; min-height: 26px; margin: 8px 0; }
+  #log { max-height: 180px; overflow-y: auto; font-size: 14px; line-height: 1.55; }
+  .stat { display:flex; justify-content:space-between; padding:4px 2px; border-bottom:1px dashed #d6ecfb; font-weight:600; }
+  .turnGlow { outline: 3px solid #ffd23e; }
+  .eliminated { opacity: .45; text-decoration: line-through; }
+  details.rules { font-size: 14.5px; line-height: 1.65; }
+  details.rules summary { cursor: pointer; font-weight: 800; color: #14507e; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 50;
+    background: #234; color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700;
+    opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 92vw; text-align: center; }
+  .mode-btn.selected { background: #ff5da2; color: #fff; box-shadow: 0 3px 0 #c93a7d; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐱 天空貓城</h1>
+  <p>巨貓推房子，別讓你的家掉下天空島！</p>
+</header>
+<main>
+  <!-- 首頁 -->
+  <section id="home" class="card">
+    <h2>開始遊戲</h2>
+    <input type="text" id="nickname" maxlength="12" placeholder="你的暱稱（例如：小明）">
+    <div class="row">
+      <button id="createBtn">建立房間</button>
+    </div>
+    <hr style="margin:16px 0;border:none;border-top:2px dashed #d6ecfb">
+    <div class="row">
+      <input type="text" id="joinCode" maxlength="5" placeholder="房間代碼（例如：AB3K7）" style="flex:1;text-transform:uppercase">
+      <button id="joinBtn" class="secondary">加入房間</button>
+    </div>
+    <details class="rules" style="margin-top:14px">
+      <summary>📖 玩法說明</summary>
+      <p>2–4 人。先輪流在天空島上放房子（2 人各 10 棟、3 人各 8 棟、4 人各 6 棟，不能放中央與最外圈），再輪流種樹擋貓。</p>
+      <p>每回合抽牌（冷靜模式抽 1 張、暴衝模式抽 2 張），最多打出 4 張牌：用移動牌讓巨貓照路線走，貓撞到房子會把房子往前推，連鎖推也可以；房子被推出島外就消失。貓不能走出島、不能上樹、不能撞另一隻貓，推不動的路線不能打。</p>
+      <p>特殊牌：<b>傳送</b>把貓送到任意空格；<b>貓薄荷</b>把貓引回中央；<b>房屋交換</b>交換任意兩棟房子。牌堆抽完洗回時，會再降臨一隻巨貓（最多 4 隻）。</p>
+      <p>回合結束手牌最多留 4 張。房子全掉光的玩家出局，最後還留有房子的人獲勝！</p>
+    </details>
+  </section>
+
+  <!-- 大廳 -->
+  <section id="lobby" class="card hidden">
+    <h2 style="text-align:center">房間代碼</h2>
+    <div class="room-code" id="lobbyCode"></div>
+    <div class="row" style="justify-content:center">
+      <button id="copyCodeBtn" class="secondary">複製房間代碼</button>
+    </div>
+    <div id="lobbyPlayers" style="text-align:center;margin:12px 0"></div>
+    <div class="row" style="justify-content:center" id="modeRow">
+      <span style="font-weight:800">模式：</span>
+      <button class="mode-btn secondary" data-mode="calm">😌 冷靜（抽1）</button>
+      <button class="mode-btn secondary" data-mode="rush">🚀 暴衝（抽2）</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button id="addAiBtn" class="secondary">加入 AI 玩家</button>
+      <button id="startBtn">開始遊戲</button>
+      <button id="leaveBtn" class="danger">離開房間</button>
+    </div>
+    <p id="lobbyHint" style="text-align:center;margin-top:10px;color:#567"></p>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="game" class="hidden">
+    <div id="gameWrap">
+      <div id="boardSide">
+        <div class="card" style="padding:14px">
+          <div id="prompt"></div>
+          <div class="island"><div id="board"></div></div>
+          <div id="hand"></div>
+          <div id="optionBar" class="row" style="justify-content:center;margin-top:12px"></div>
+          <div class="row" style="justify-content:center;margin-top:12px">
+            <button id="confirmPlayBtn" class="hidden">確定出牌</button>
+            <button id="endTurnBtn" class="secondary hidden">結束回合</button>
+          </div>
+        </div>
+      </div>
+      <div id="sidePanel">
+        <div class="card">
+          <h3>玩家</h3>
+          <div id="playerPanel"></div>
+          <div class="stat"><span>模式</span><span id="modeText"></span></div>
+          <div class="stat"><span>牌堆 / 棄牌</span><span id="deckText"></span></div>
+          <div class="stat"><span>巨貓數量</span><span id="catText"></span></div>
+          <div class="stat"><span>本回合已出牌</span><span id="playedText"></span></div>
+        </div>
+        <div class="card">
+          <h3>📜 事件紀錄</h3>
+          <div id="log"></div>
+        </div>
+        <div class="card hidden" id="winCard">
+          <h2 id="winTitle" style="text-align:center"></h2>
+          <div class="row" style="justify-content:center;margin-top:12px">
+            <button id="rematchBtn">再來一局</button>
+            <button id="leaveBtn2" class="danger">離開房間</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let session = null; // {code, playerId, token}
+let state = null;
+let selCard = -1, selOption = -1, swapFirst = null, discardMode = false;
+let discardMarks = new Set();
+let lastTurnKey = '';
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+  setTimeout(() => t.style.opacity = 0, 2600);
+}
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: {'Content-Type':'application/json'},
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('請求失敗 ' + res.status));
+  return data;
+}
+function saveSession() { localStorage.setItem('catearth-session', JSON.stringify(session)); }
+function clearSession() { session = null; state = null; localStorage.removeItem('catearth-session'); show('home'); }
+function show(which) {
+  for (const id of ['home','lobby','game']) $(id).classList.toggle('hidden', id !== which);
+}
+
+// ---------- SVG 美術 ----------
+function catSVG(ghost) {
+  return `<svg viewBox="0 0 100 100" class="${ghost ? 'ghostCat' : 'catBob'}">
+    <path d="M78 78 Q98 70 92 48 Q88 34 76 40 Q86 52 78 64 Z" fill="#2b2b3a"/>
+    <ellipse cx="50" cy="68" rx="30" ry="24" fill="#34344a"/>
+    <circle cx="50" cy="42" r="26" fill="#3d3d57"/>
+    <path d="M30 28 L24 6 L44 18 Z" fill="#34344a"/><path d="M70 28 L76 6 L56 18 Z" fill="#34344a"/>
+    <path d="M32 24 L29 13 L40 19 Z" fill="#ff9db8"/><path d="M68 24 L71 13 L60 19 Z" fill="#ff9db8"/>
+    <circle cx="41" cy="42" r="4.5" fill="#ffd23e"/><circle cx="59" cy="42" r="4.5" fill="#ffd23e"/>
+    <circle cx="41" cy="42" r="2" fill="#222"/><circle cx="59" cy="42" r="2" fill="#222"/>
+    <path d="M47 50 Q50 53 53 50" stroke="#ff9db8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M18 46 L34 48 M19 55 L34 52 M82 46 L66 48 M81 55 L66 52" stroke="#cfd6e4" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="36" cy="90" rx="10" ry="6" fill="#2b2b3a"/><ellipse cx="64" cy="90" rx="10" ry="6" fill="#2b2b3a"/>
+  </svg>`;
+}
+function houseSVG(color) {
+  return `<svg viewBox="0 0 100 100">
+    <rect x="24" y="46" width="52" height="42" rx="4" fill="#fff7e8" stroke="#c9a86a" stroke-width="2"/>
+    <path d="M14 50 L50 18 L86 50 Z" fill="${color}" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
+    <rect x="62" y="26" width="10" height="16" fill="#b08968"/>
+    <rect x="43" y="64" width="15" height="24" rx="6" fill="#8a5a33"/>
+    <circle cx="54" cy="77" r="2" fill="#ffd23e"/>
+    <rect x="29" y="56" width="12" height="12" rx="2" fill="#aee3ff" stroke="#c9a86a"/>
+    <rect x="60" y="56" width="12" height="12" rx="2" fill="#aee3ff" stroke="#c9a86a"/>
+  </svg>`;
+}
+function treeSVG() {
+  return `<svg viewBox="0 0 100 100">
+    <rect x="45" y="62" width="10" height="26" rx="3" fill="#8a5a33"/>
+    <circle cx="50" cy="40" r="27" fill="#2e9e4f"/>
+    <circle cx="32" cy="54" r="18" fill="#37b85c"/><circle cx="68" cy="54" r="18" fill="#37b85c"/>
+    <circle cx="42" cy="34" r="4" fill="#ff6b81"/><circle cx="60" cy="46" r="4" fill="#ff6b81"/>
+    <circle cx="50" cy="56" r="4" fill="#ffd23e"/>
+  </svg>`;
+}
+function patternSVG(steps) {
+  // 以朝北為前方畫路線: 起點貓爪, 每步一個腳印, 終點箭頭
+  const pts = [[0,0]];
+  let x = 0, y = 0;
+  for (const ch of steps) {
+    if (ch === 'F') y--; else if (ch === 'R') x++; else if (ch === 'L') x--; else y++;
+    pts.push([x,y]);
+  }
+  const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const cell = 22, pad = 16;
+  const W = (maxX-minX)*cell + pad*2, H = (maxY-minY)*cell + pad*2;
+  const px = p => [pad + (p[0]-minX)*cell, pad + (p[1]-minY)*cell];
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  s += `<polyline points="${pts.map(p=>px(p).join(',')).join(' ')}" fill="none" stroke="#ff8fb5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/>`;
+  pts.forEach((p,i) => {
+    const [cx,cy] = px(p);
+    if (i === 0) s += `<circle cx="${cx}" cy="${cy}" r="8" fill="#34344a"/><path d="M${cx-6} ${cy-5} L${cx-8} ${cy-13} L${cx-1} ${cy-8} Z M${cx+6} ${cy-5} L${cx+8} ${cy-13} L${cx+1} ${cy-8} Z" fill="#34344a"/><circle cx="${cx-3}" cy="${cy-1}" r="1.8" fill="#ffd23e"/><circle cx="${cx+3}" cy="${cy-1}" r="1.8" fill="#ffd23e"/>`;
+    else if (i === pts.length-1) s += `<circle cx="${cx}" cy="${cy}" r="7" fill="#ff5da2"/><path d="M${cx-4} ${cy+2} L${cx} ${cy-4} L${cx+4} ${cy+2}" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    else s += `<ellipse cx="${cx}" cy="${cy}" rx="5" ry="6.5" fill="#c98a4b" opacity=".85"/>`;
+  });
+  return s + '</svg>';
+}
+function specialSVG(kind) {
+  if (kind === 'teleport') return `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="34" fill="none" stroke="#7c4dff" stroke-width="7" stroke-dasharray="14 8"/>
+    <circle cx="50" cy="50" r="20" fill="none" stroke="#b388ff" stroke-width="6" stroke-dasharray="10 7"/>
+    <circle cx="50" cy="50" r="7" fill="#ffd23e"/>
+    <path d="M20 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#ffd23e"/>
+    <path d="M82 66 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 Z" fill="#ff8fb5"/></svg>`;
+  if (kind === 'catnip') return `<svg viewBox="0 0 100 100">
+    <path d="M50 88 Q46 55 50 26" stroke="#2e9e4f" stroke-width="5" fill="none"/>
+    <path d="M50 58 Q24 58 18 32 Q46 30 50 58Z" fill="#37b85c"/>
+    <path d="M50 46 Q76 46 82 20 Q54 18 50 46Z" fill="#2e9e4f"/>
+    <path d="M50 30 Q36 14 50 6 Q64 14 50 30Z" fill="#57cc72"/>
+    <circle cx="30" cy="76" r="4" fill="#ff9db8"/><circle cx="70" cy="80" r="4" fill="#ff9db8"/>
+    <circle cx="50" cy="88" r="4" fill="#ffd23e"/></svg>`;
+  return `<svg viewBox="0 0 100 100">
+    <g transform="translate(2,26) scale(.52)">${houseSVG('#e74c3c').replace(/<\/?svg[^>]*>/g,'')}</g>
+    <g transform="translate(46,26) scale(.52)">${houseSVG('#3498db').replace(/<\/?svg[^>]*>/g,'')}</g>
+    <path d="M28 18 Q50 4 72 18" stroke="#7c4dff" stroke-width="5" fill="none" marker-end="url(#ah)"/>
+    <path d="M72 88 Q50 100 28 88" stroke="#ff5da2" stroke-width="5" fill="none"/>
+    <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#7c4dff"/></marker></defs></svg>`;
+}
+function cardArt(card) {
+  return card.kind === 'move' ? patternSVG(card.steps) : specialSVG(card.kind);
+}
+
+// ---------- 渲染 ----------
+function myTurn() { return state && state.you && state.you.isCurrent; }
+function render() {
+  if (!state) return;
+  if (state.phase === 'lobby') { show('lobby'); renderLobby(); return; }
+  show('game'); renderGame();
+}
+function renderLobby() {
+  $('lobbyCode').textContent = state.roomCode;
+  $('lobbyPlayers').innerHTML = state.players.map(p =>
+    `<span class="player-chip"><span class="dot" style="background:${p.color}"></span>${p.name}${p.isHost?' 👑':''}${p.isAI?' 🤖':''}</span>`).join('');
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.mode === state.mode);
+    b.disabled = !state.you.isHost;
+  });
+  $('addAiBtn').disabled = !state.you.isHost || state.players.length >= 4;
+  $('startBtn').disabled = !state.you.isHost || state.players.length < 2;
+  $('lobbyHint').textContent = state.players.length < 2
+    ? '至少需要 2 位玩家（含 AI）才能開始，把房間代碼傳給朋友吧！'
+    : '人數到齊就可以開始了（最多 4 人）';
+}
+function promptText() {
+  const cur = state.players.find(p => p.id === state.currentPlayerId);
+  if (state.phase === 'setupHouses') return myTurn() ? '🏠 輪到你放房子，點亮起的格子' : `等待 ${cur.name} 放房子…`;
+  if (state.phase === 'setupTrees') return myTurn() ? '🌳 輪到你種樹，點亮起的格子' : `等待 ${cur.name} 種樹…`;
+  if (state.phase === 'finished') return '遊戲結束！';
+  if (!myTurn()) return `等待 ${cur.name} 出牌…`;
+  if (discardMode || state.awaitingDiscard) {
+    const excess = state.you.hand.length - state.handLimit;
+    return `請選擇要棄掉的 ${excess} 張牌（已選 ${discardMarks.size} 張）`;
+  }
+  if (selCard < 0) return `你的回合！選一張手牌出（已出 ${state.cardsPlayed}/${state.maxPlays} 張）`;
+  const card = state.you.hand[selCard];
+  if (card.kind === 'move') return '選擇貓咪與方向，預覽路線後按「確定出牌」';
+  if (card.kind === 'teleport') return '點一個亮起的空格，把貓傳送過去';
+  if (card.kind === 'catnip') return '點一隻貓，把牠引回中央';
+  if (card.kind === 'swap') return swapFirst ? '再點第二棟要交換的房子' : '點第一棟要交換的房子';
+  return '';
+}
+function renderGame() {
+  const turnKey = state.currentPlayerId + ':' + state.cardsPlayed + ':' + state.phase;
+  if (turnKey !== lastTurnKey) {
+    lastTurnKey = turnKey;
+    if (!state.awaitingDiscard) { selCard = -1; selOption = -1; swapFirst = null; discardMode = false; discardMarks.clear(); }
+  }
+  $('prompt').textContent = promptText();
+  // 棋盤
+  const board = $('board');
+  board.innerHTML = '';
+  const houseMap = {}, treeSet = new Set(), catMap = {};
+  for (const h of state.houses) houseMap[h.x+','+h.y] = h;
+  for (const t of state.trees) treeSet.add(t.x+','+t.y);
+  state.cats.forEach((c,i) => catMap[c.x+','+c.y] = i);
+  const colorOf = id => (state.players.find(p => p.id === id) || {}).color || '#999';
+  const validSet = new Set((state.you.setupValid || []).map(s => s.x+','+s.y));
+  let previewSet = new Set(), destKey = null, teleportSet = new Set();
+  const legal = selCard >= 0 && state.you.legalOptions ? state.you.legalOptions[selCard] : null;
+  if (legal && legal.type === 'move' && selOption >= 0 && legal.options[selOption]) {
+    const opt = legal.options[selOption];
+    previewSet = new Set(opt.path.map(p => p.x+','+p.y));
+    destKey = opt.dest.x + ',' + opt.dest.y;
+  }
+  if (legal && legal.type === 'teleport') teleportSet = new Set(legal.targets.map(s => s.x+','+s.y));
+  for (let y=0;y<state.size;y++) for (let x=0;x<state.size;x++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (x===0||y===0||x===state.size-1||y===state.size-1) cell.classList.add('edge');
+    if (x===state.center.x && y===state.center.y) cell.classList.add('center');
+    const k = x+','+y;
+    if (validSet.has(k) || teleportSet.has(k)) cell.classList.add('valid');
+    if (previewSet.has(k)) cell.classList.add('preview');
+    if (k === destKey) cell.classList.add('dest');
+    if (swapFirst && swapFirst.x===x && swapFirst.y===y) cell.classList.add('swapSel');
+    if (houseMap[k]) cell.innerHTML = houseSVG(colorOf(houseMap[k].ownerId));
+    else if (treeSet.has(k)) cell.innerHTML = treeSVG();
+    else if (k in catMap) cell.innerHTML = catSVG(false);
+    else if (previewSet.has(k)) cell.innerHTML = catSVG(true);
+    cell.onclick = () => onCellClick(x, y);
+    board.appendChild(cell);
+  }
+  // 手牌
+  const hand = $('hand');
+  hand.innerHTML = '';
+  state.you.hand.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'play-card' + (i===selCard ? ' selected' : '') + (discardMarks.has(i) ? ' discardMark' : '');
+    el.innerHTML = `<div class="cname">${card.name}</div>${cardArt(card)}`;
+    el.onclick = () => onCardClick(i);
+    hand.appendChild(el);
+  });
+  renderOptionBar(legal);
+  // 按鈕
+  const showEnd = myTurn() && state.phase === 'playing';
+  $('endTurnBtn').classList.toggle('hidden', !showEnd);
+  $('endTurnBtn').textContent = (discardMode || state.awaitingDiscard) ? '確認棄牌並結束回合' : '結束回合';
+  const canConfirm = legal && legal.type === 'move' && selOption >= 0;
+  $('confirmPlayBtn').classList.toggle('hidden', !canConfirm);
+  // 側邊欄
+  $('playerPanel').innerHTML = state.players.map(p =>
+    `<div class="stat ${p.id===state.currentPlayerId?'turnGlow':''} ${p.eliminated?'eliminated':''}" style="border-radius:8px;padding:6px">
+      <span><span class="dot" style="background:${p.color}"></span> ${p.name}${p.isAI?' 🤖':''}${p.id===state.you.playerId?'（你）':''}</span>
+      <span>🏠×${p.housesCount} 🃏×${p.handCount}</span></div>`).join('');
+  $('modeText').textContent = state.mode === 'calm' ? '😌 冷靜（抽1）' : '🚀 暴衝（抽2）';
+  $('deckText').textContent = state.deckCount + ' / ' + state.discardCount;
+  $('catText').textContent = state.cats.length + ' 隻';
+  $('playedText').textContent = state.cardsPlayed + ' / ' + state.maxPlays;
+  $('log').innerHTML = state.log.map(l => `<div>${l}</div>`).join('');
+  $('log').scrollTop = $('log').scrollHeight;
+  if (state.phase === 'finished') {
+    $('winCard').classList.remove('hidden');
+    const names = (state.winners || []).map(id => (state.players.find(p=>p.id===id)||{}).name).join('、');
+    $('winTitle').textContent = '🏆 ' + names + ' 獲勝！';
+    $('rematchBtn').disabled = !state.you.isHost;
+  } else $('winCard').classList.add('hidden');
+}
+function renderOptionBar(legal) {
+  const bar = $('optionBar');
+  bar.innerHTML = '';
+  if (!legal || !myTurn()) return;
+  if (legal.type === 'move') {
+    if (!legal.options.length) { bar.innerHTML = '<span>這張牌目前沒有合法路線</span>'; return; }
+    const dirNames = ['朝北','朝東','朝南','朝西'];
+    legal.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip-btn' + (i===selOption ? ' selected' : '');
+      b.textContent = `🐱${opt.catIndex+1} ${dirNames[opt.rotation]}` +
+        (opt.pushedOff.length ? ` 推掉${opt.pushedOff.length}棟!` : '');
+      b.onclick = () => { selOption = i; render(); };
+      bar.appendChild(b);
+    });
+  } else if (legal.type === 'catnip') {
+    legal.cats.forEach(ci => {
+      const b = document.createElement('button');
+      b.className = 'chip-btn';
+      b.textContent = `引回 🐱${ci+1}`;
+      b.onclick = () => playCard({ catIndex: ci });
+      bar.appendChild(b);
+    });
+  }
+}
+async function onCellClick(x, y) {
+  try {
+    if ((state.phase === 'setupHouses' || state.phase === 'setupTrees') && myTurn()) {
+      await api('POST', `/api/rooms/${session.code}/place`, { token: session.token, x, y });
+      await poll();
+      return;
+    }
+    if (!myTurn() || selCard < 0) return;
+    const legal = state.you.legalOptions[selCard];
+    if (!legal) return;
+    if (legal.type === 'teleport') {
+      const ci = state.cats.findIndex(c => c.x===x && c.y===y);
+      if (ci >= 0) { window._teleportCat = ci; toast('已選 🐱' + (ci+1) + '，再點目的地空格'); return; }
+      if (window._teleportCat == null) { toast('先點一隻貓，再點目的地空格'); return; }
+      await playCard({ catIndex: window._teleportCat, target: {x,y} });
+      window._teleportCat = null;
+    } else if (legal.type === 'catnip') {
+      const ci = state.cats.findIndex(c => c.x===x && c.y===y);
+      if (ci >= 0) await playCard({ catIndex: ci });
+    } else if (legal.type === 'swap') {
+      const h = state.houses.find(hh => hh.x===x && hh.y===y);
+      if (!h) return;
+      if (!swapFirst) { swapFirst = {x,y}; render(); }
+      else if (swapFirst.x===x && swapFirst.y===y) { swapFirst = null; render(); }
+      else await playCard({ target: { houseA: swapFirst, houseB: {x,y} } });
+    } else if (legal.type === 'move' && selOption >= 0) {
+      const opt = legal.options[selOption];
+      if (opt.dest.x===x && opt.dest.y===y) await confirmMove();
+    }
+  } catch (e) { toast(e.message); }
+}
+function onCardClick(i) {
+  if (!myTurn() || state.phase !== 'playing') return;
+  if (discardMode || state.awaitingDiscard) {
+    if (discardMarks.has(i)) discardMarks.delete(i); else discardMarks.add(i);
+    render();
+    return;
+  }
+  selCard = selCard === i ? -1 : i;
+  selOption = -1; swapFirst = null; window._teleportCat = null;
+  render();
+}
+async function playCard(opts) {
+  try {
+    await api('POST', `/api/rooms/${session.code}/play`,
+      { token: session.token, cardIndex: selCard, ...opts });
+    selCard = -1; selOption = -1; swapFirst = null;
+    await poll();
+  } catch (e) { toast(e.message); }
+}
+async function confirmMove() {
+  const legal = state.you.legalOptions[selCard];
+  const opt = legal.options[selOption];
+  await playCard({ catIndex: opt.catIndex, rotation: opt.rotation });
+}
+async function poll() {
+  if (!session) return;
+  try {
+    state = await api('GET', `/api/rooms/${session.code}/state?token=${session.token}`);
+    render();
+  } catch (e) {
+    if (/驗證失敗|找不到/.test(e.message)) { toast('房間已失效'); clearSession(); }
+  }
+}
+
+// ---------- 事件綁定 ----------
+$('createBtn').onclick = async () => {
+  try {
+    const name = $('nickname').value.trim() || '玩家';
+    const d = await api('POST', '/api/rooms', { nickname: name });
+    session = { code: d.roomCode, playerId: d.playerId, token: d.token };
+    saveSession(); await poll();
+  } catch (e) { toast(e.message); }
+};
+$('joinBtn').onclick = async () => {
+  try {
+    const code = $('joinCode').value.trim().toUpperCase();
+    if (code.length !== 5) return toast('請輸入 5 碼房間代碼');
+    const name = $('nickname').value.trim() || '玩家';
+    const d = await api('POST', `/api/rooms/${code}/join`, { nickname: name });
+    session = { code, playerId: d.playerId, token: d.token };
+    saveSession(); await poll();
+  } catch (e) { toast(e.message); }
+};
+$('copyCodeBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(state.roomCode); toast('已複製房間代碼'); }
+  catch { toast('房間代碼：' + state.roomCode); }
+};
+document.querySelectorAll('.mode-btn').forEach(b => {
+  b.onclick = async () => {
+    try { await api('POST', `/api/rooms/${session.code}/mode`, { token: session.token, mode: b.dataset.mode }); await poll(); }
+    catch (e) { toast(e.message); }
+  };
+});
+$('addAiBtn').onclick = async () => {
+  try { await api('POST', `/api/rooms/${session.code}/ai`, { token: session.token }); await poll(); }
+  catch (e) { toast(e.message); }
+};
+$('startBtn').onclick = async () => {
+  try { await api('POST', `/api/rooms/${session.code}/start`, { token: session.token }); await poll(); }
+  catch (e) { toast(e.message); }
+};
+$('leaveBtn').onclick = clearSession;
+$('leaveBtn2').onclick = clearSession;
+$('rematchBtn').onclick = async () => {
+  try { await api('POST', `/api/rooms/${session.code}/rematch`, { token: session.token }); await poll(); }
+  catch (e) { toast(e.message); }
+};
+$('confirmPlayBtn').onclick = confirmMove;
+$('endTurnBtn').onclick = async () => {
+  try {
+    const excess = state.you.hand.length - state.handLimit;
+    if (excess > 0 && !discardMode && !state.awaitingDiscard) {
+      discardMode = true; discardMarks.clear(); render();
+      toast('手牌超過 ' + state.handLimit + ' 張，請點選要棄掉的牌');
+      return;
+    }
+    if (excess > 0 && discardMarks.size !== excess) {
+      return toast('請選滿 ' + excess + ' 張要棄的牌');
+    }
+    await api('POST', `/api/rooms/${session.code}/end-turn`,
+      { token: session.token, discardIndexes: [...discardMarks] });
+    discardMode = false; discardMarks.clear(); selCard = -1;
+    await poll();
+  } catch (e) { toast(e.message); }
+};
+
+// 雲朵裝飾
+for (let i=0;i<6;i++) {
+  const c = document.createElement('div');
+  c.className = 'cloud';
+  const w = 90 + Math.random()*130;
+  c.style.width = w + 'px'; c.style.height = (w*0.32) + 'px';
+  c.style.top = (4 + Math.random()*55) + 'vh';
+  c.style.animationDuration = (70 + Math.random()*80) + 's';
+  c.style.animationDelay = (-Math.random()*90) + 's';
+  document.body.appendChild(c);
+}
+// 恢復上次房間
+try {
+  const saved = JSON.parse(localStorage.getItem('catearth-session') || 'null');
+  if (saved && saved.code && saved.token) { session = saved; poll(); }
+} catch {}
+setInterval(poll, 1500);
+</script>
+</body>
+</html>
