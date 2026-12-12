@@ -86,6 +86,14 @@
   table{width:100%;border-collapse:collapse;font-weight:800}
   td,th{border:3px solid #14141c;padding:7px 10px;background:#fff;text-align:left}
   th{background:#3a86ff;color:#fff}
+  .rankpick{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px auto 2px;max-width:560px}
+  .rankpick button{padding:7px 0;width:46px;font-size:17px;background:#fff;box-shadow:3px 3px 0 #14141c}
+  .rankpick button.on{background:#e63946;color:#ffd60a;transform:rotate(-2deg) scale(1.12)}
+  .seat .pass{display:inline-block;background:#3a86ff;color:#fff;border:2px solid #14141c;
+    padding:0 8px;font-size:12px;font-weight:900;transform:rotate(-2deg);margin-top:3px}
+  .discard{display:inline-block;margin-left:10px;font-weight:900;font-size:15px;background:#e9e2cf;
+    border:3px dashed #14141c;padding:5px 13px;transform:rotate(-1deg)}
+  #passBtn{background:#3a86ff;color:#fff}
   .hidden{display:none!important}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) rotate(-1.5deg);background:#e63946;color:#fff;
     font-weight:900;border:4px solid #14141c;box-shadow:6px 6px 0 #14141c;padding:12px 22px;z-index:50;max-width:90vw;text-align:center}
@@ -113,9 +121,9 @@
       <div class="seats" id="lobbySeats" style="margin:12px 0"></div>
       <div class="row">
         <button id="aiBtn" class="ghost">＋ 加 AI</button>
-        <button id="startBtn" class="red">開始比賽（3–6 人）</button>
+        <button id="startBtn" class="red">開始比賽（2–6 人）</button>
       </div>
-      <p style="font-weight:700">人數不足 3 人會自動補 AI。共打 3 局比總分。</p>
+      <p style="font-weight:700">2 人就能玩，人數不足會自動補 AI 到 2 人。共打 3 局比總分。</p>
     </div>
   </div>
 
@@ -129,12 +137,14 @@
     </div>
 
     <div class="panel table">
-      <div class="burst">這回合要聲稱 <span class="big" id="reqRank">A</span></div>
+      <div class="burst" id="burstInfo">領出指定點數</div>
+      <div class="rankpick hidden" id="rankPick"></div>
       <div class="pile" id="pile"></div>
-      <div class="claim" id="claimInfo">中央還沒有牌</div>
+      <div><span class="claim" id="claimInfo">中央還沒有牌</span><span class="discard" id="discardInfo">棄牌堆 0 張</span></div>
       <div class="reveal" id="reveal"></div>
       <div class="actions">
         <button id="playBtn">出牌</button>
+        <button id="passBtn">PASS</button>
         <button id="challengeBtn">抓吹牛！</button>
       </div>
       <p id="hint" style="font-weight:800;margin:12px 0 0"></p>
@@ -161,10 +171,12 @@
     <details>
       <summary>📖 玩法規則</summary>
       <ul style="font-weight:600;line-height:1.7">
-        <li>3–6 人，52 張牌平均分完。依 A、2、3…K、A… 的順序輪流出牌。</li>
-        <li>輪到你時，蓋下 1–4 張牌，聲稱它們是這回合指定的點數——可以說謊！</li>
-        <li>不想出牌時可以「抓吹牛」：翻開上一位玩家剛出的牌。只要有一張不是聲稱的點數，他就把中央所有牌收走，由你領出下一張；如果全是真的，換你把中央的牌全收走，由他領出。</li>
-        <li>誰先出完手牌、且下一位玩家沒有抓（或抓錯），誰就贏得該局；被抓到說謊就把中央牌全收回來繼續打。</li>
+        <li>2–6 人，一副 52 張牌（不含鬼牌）全發完，每人手牌可能差 1 張。第一局由持有 ♦3 的人先領出，之後每局領出者輪替。</li>
+        <li>領出者拿 1–3 張牌蓋在中央，並報出點數與張數，例如「兩張 7」——點數自己指定，出的牌可以真、可以假（吹牛）。</li>
+        <li>輪到下一位時三選一：<b>跟牌</b>（蓋 1–3 張，聲稱同一個點數）、<b>PASS</b>（不跟；之後有人出牌還能再跟）、或<b>抓！</b>（翻開上一家剛出的牌）。線上版由輪到的人喊抓。</li>
+        <li>抓包：真的在說謊 → 出牌者把中央所有牌收進手牌，由抓的人重新指定新點數領出；沒有說謊 → 喊抓的人收走中央所有牌，由被抓的人重新領出。</li>
+        <li>全員 PASS：如果大家都 PASS，中央的牌移到旁邊棄牌堆，由最後出牌的人重新指定新點數領出。</li>
+        <li>最先把手牌出完的人獲勝，但最後一手可以被抓：被抓到說謊要把中央牌全收回來繼續打；下一位跟牌、或全員 PASS，出完的人就直接贏得該局。</li>
         <li>每局贏家得分 = 其他玩家手上剩餘牌數總和（上限 20 分）。共 3 局，總分最高者是冠軍！</li>
       </ul>
     </details>
@@ -178,7 +190,7 @@ const SUITS=['♠','♥','♦','♣'];
 const RL={1:'A',11:'J',12:'Q',13:'K'};
 const rl=r=>RL[r]||r;
 let roomCode=localStorage.getItem('bluff_room')||'', token=localStorage.getItem('bluff_token')||'';
-let state=null, selected=new Set(); // keys rank-suit
+let state=null, selected=new Set(), pickRank=null; // keys rank-suit; pickRank = leader's claimed rank
 const cardKey=c=>c.rank+'-'+c.suit;
 
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden');
@@ -209,9 +221,12 @@ $('challengeBtn').onclick=()=>act('challenge');
 $('playBtn').onclick=()=>{
   if(!state) return;
   const idx=[]; state.myHand.forEach((c,i)=>{ if(selected.has(cardKey(c))) idx.push(i); });
-  if(idx.length<1||idx.length>4) return toast('請選 1–4 張牌');
-  selected.clear(); act('play',{cardIndexes:idx});
+  if(idx.length<1||idx.length>3) return toast('請選 1–3 張牌');
+  const claimedRank = state.isLeading ? pickRank : state.claimedRank;
+  if(state.isLeading && !claimedRank) return toast('先指定要聲稱的點數');
+  selected.clear(); act('play',{cardIndexes:idx,claimedRank});
 };
+$('passBtn').onclick=()=>act('pass');
 async function act(action, extra){
   try{ state=await api('api/rooms/'+roomCode+'/'+action,Object.assign({token},extra||{})); render(); }
   catch(e){ toast(e.message); poll(); }
@@ -232,7 +247,8 @@ function cardHTML(c,mini,sel){
 }
 function seatHTML(p){
   return '<div class="seat'+(p.isTurn?' turn':'')+'"><div class="nm">'+esc(p.name)+(p.isHost?' 👑':'')+'</div>'
-    +'<div class="ct">'+(p.isAI?'AI · ':'')+'手牌 '+p.handCount+' 張 · '+p.score+' 分</div></div>';
+    +'<div class="ct">'+(p.isAI?'AI · ':'')+'手牌 '+p.handCount+' 張 · '+p.score+' 分</div>'
+    +(p.passed?'<div><span class="pass">PASS</span></div>':'')+'</div>';
 }
 function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
@@ -256,13 +272,31 @@ function render(){
     ? (turnP&&turnP.id===state.myId?'⭐ 輪到你了！':'輪到 '+(turnP?turnP.name:'')+'…')
     : (state.phase==='matchEnd'?'比賽結束！':'本局結束');
   $('seats').innerHTML=state.players.map(seatHTML).join('');
-  $('reqRank').textContent=state.requiredRankLabel;
+  const myTurn0=state.phase==='playing'&&turnP&&turnP.id===state.myId;
+  if(state.isLeading){
+    $('burstInfo').innerHTML=myTurn0?'👑 你領出！指定點數':'等待領出者指定點數…';
+    if(myTurn0 && !pickRank && state.myHand.length){
+      const cnt={}; state.myHand.forEach(c=>cnt[c.rank]=(cnt[c.rank]||0)+1);
+      pickRank=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    }
+  } else {
+    $('burstInfo').innerHTML='跟牌點數 <span class="big">'+state.claimedRankLabel+'</span>';
+    pickRank=null;
+  }
+  const showPick=myTurn0&&state.isLeading;
+  $('rankPick').classList.toggle('hidden',!showPick);
+  if(showPick){
+    $('rankPick').innerHTML=Array.from({length:13},(_,i)=>i+1)
+      .map(r=>'<button data-r="'+r+'" class="'+(r===pickRank?'on':'')+'">'+rl(r)+'</button>').join('');
+    $('rankPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{ pickRank=+b.dataset.r; render(); });
+  }
+  $('discardInfo').textContent='棄牌堆 '+state.discardCount+' 張';
   $('pile').innerHTML=state.pileCount>0
     ? '<div class="pc">?</div><div class="pc">?</div><div class="pc">'+state.pileCount+'</div>'
     : '<div class="pc" style="background:#fff;color:#999;-webkit-text-stroke:0;text-shadow:none">空</div>';
   $('claimInfo').innerHTML=state.lastPlay
-    ? esc(state.lastPlay.playerName)+' 聲稱蓋了 <b>'+state.lastPlay.count+' 張 '+state.lastPlay.claimedRankLabel+'</b>（中央共 '+state.pileCount+' 張）'
-    : '中央還沒有牌，由領出者聲稱 '+state.requiredRankLabel;
+    ? esc(state.lastPlay.playerName)+' 聲稱「<b>'+state.lastPlay.count+' 張 '+state.lastPlay.claimedRankLabel+'</b>」（中央共 '+state.pileCount+' 張）'
+    : '中央還沒有牌，領出者指定點數';
   if(state.lastReveal){
     const r=state.lastReveal;
     $('reveal').innerHTML='<div>'+esc(r.challengerName)+' 抓 '+esc(r.challengedName)+'（聲稱 '+r.claimedRankLabel+'）：</div>'
@@ -282,17 +316,22 @@ function render(){
       if(!myTurn) return;
       const k=el.dataset.key;
       if(selected.has(k)) selected.delete(k);
-      else { if(selected.size>=4) return toast('最多選 4 張'); selected.add(k); }
+      else { if(selected.size>=3) return toast('最多選 3 張'); selected.add(k); }
       render();
     };
   });
   $('playBtn').disabled=!myTurn;
-  $('playBtn').textContent='出牌（聲稱 '+state.requiredRankLabel+'）';
+  $('playBtn').textContent=state.isLeading
+    ? '出牌（聲稱 '+(selected.size||'?')+' 張 '+(pickRank?rl(pickRank):'?')+'）'
+    : '跟牌（聲稱 '+(selected.size||'?')+' 張 '+state.claimedRankLabel+'）';
+  $('passBtn').disabled=!myTurn||state.isLeading||!state.lastPlay;
   $('challengeBtn').disabled=!myTurn||!state.lastPlay;
   $('hint').textContent=!myTurn?''
     : state.pendingWinnerName
-      ? '⚠️ '+state.pendingWinnerName+' 出完手牌了！抓他吹牛，或出牌就讓他獲勝！'
-      : '選 1–4 張牌蓋下聲稱是 '+state.requiredRankLabel+'（可以說謊😏），或抓上一位玩家吹牛。';
+      ? '⚠️ '+state.pendingWinnerName+' 出完手牌了！喊「抓！」翻他的牌，跟牌或全員 PASS 就讓他獲勝！'
+      : state.isLeading
+        ? '你領出：先選要聲稱的點數，再選 1–3 張牌蓋下（可以說謊😏）。'
+        : '跟牌聲稱 '+state.claimedRankLabel+'（選 1–3 張，可以說謊😏），或 PASS，或抓上一位玩家吹牛。';
 
   const ended=state.phase==='roundEnd'||state.phase==='matchEnd';
   $('endPanel').classList.toggle('hidden',!ended);
