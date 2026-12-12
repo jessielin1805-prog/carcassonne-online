@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>矮人礦坑線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:radial-gradient(1200px 700px at 50% -10%, #4a3421 0%, #2b1d12 55%, #1c120a 100%);
+    color:#f7ead2; min-height:100vh; }
+  header { background:linear-gradient(180deg,#3a2817,#2b1d12); padding:10px 14px; display:flex;
+    align-items:center; gap:10px; flex-wrap:wrap; border-bottom:2px solid #6b4a26; }
+  header h1 { font-size:19px; margin:0; color:#ffd98a; text-shadow:0 2px 4px rgba(0,0,0,.6); }
+  .wrap { max-width:1150px; margin:0 auto; padding:12px; }
+  .card { background:linear-gradient(160deg,#3d2b18,#2e2013); border:1px solid #6b4a26; border-radius:14px;
+    padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,.45); }
+  input[type=text] { font-size:16px; padding:10px; border-radius:8px; border:1px solid #8a6535; width:100%;
+    margin:6px 0; background:#fff8ec; color:#2b1d12; }
+  button { font-size:16px; padding:10px 18px; border:none; border-radius:9px; font-weight:700; cursor:pointer;
+    margin:4px 4px 4px 0; background:linear-gradient(180deg,#f2b84b,#d98f26); color:#2b1d05;
+    box-shadow:0 3px 0 #9a6214, 0 5px 10px rgba(0,0,0,.35); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 #9a6214; }
+  button.secondary { background:linear-gradient(180deg,#7fb069,#588157); color:#0f2412; box-shadow:0 3px 0 #3c5a3e; }
+  button.ghost { background:transparent; color:#f7ead2; border:1px solid #a07c4a; box-shadow:none; }
+  button.danger { background:linear-gradient(180deg,#e0655a,#b23a30); color:#fff; box-shadow:0 3px 0 #7c271e; }
+  button:disabled { opacity:.45; cursor:default; }
+  .code { font-size:44px; font-weight:800; letter-spacing:7px; text-align:center; margin:8px 0; color:#ffd98a; }
+  .playerRow { display:flex; align-items:center; gap:8px; padding:8px; border-radius:9px;
+    background:rgba(255,220,160,.08); margin:6px 0; flex-wrap:wrap; }
+  .online { width:9px; height:9px; border-radius:50%; background:#57d977; display:inline-block; }
+  .offline { background:#888; }
+  .small { font-size:13px; opacity:.88; }
+  .hidden { display:none !important; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%); top:14px; background:#b23a30; color:#fff;
+    padding:10px 16px; border-radius:9px; z-index:80; display:none; max-width:92vw; box-shadow:0 6px 20px rgba(0,0,0,.5); }
+  .modal { position:fixed; inset:0; background:rgba(10,6,3,.72); z-index:70; display:none;
+    align-items:center; justify-content:center; }
+  .modal .box { background:linear-gradient(165deg,#fff6e3,#f3e2c2); color:#2b1d12; border-radius:16px;
+    padding:20px; max-width:600px; max-height:86vh; overflow-y:auto; margin:12px; line-height:1.7; font-size:15px;
+    border:3px solid #a07c4a; box-shadow:0 14px 44px rgba(0,0,0,.6); }
+  /* 玩家面板 */
+  #playerBar { display:flex; gap:8px; flex-wrap:wrap; }
+  .pchip { background:linear-gradient(160deg,#46331d,#33240f); border:2px solid #6b4a26; border-radius:12px;
+    padding:7px 10px; min-width:118px; cursor:default; transition:all .15s; }
+  .pchip.current { border-color:#ffd75e; box-shadow:0 0 0 2px rgba(255,215,94,.5), 0 0 16px rgba(255,190,60,.45); }
+  .pchip.targetable { cursor:pointer; border-color:#ff9d5c; animation:pulse 1s infinite alternate; }
+  @keyframes pulse { from { box-shadow:0 0 4px rgba(255,157,92,.4);} to { box-shadow:0 0 16px rgba(255,157,92,.95);} }
+  .pchip .pname { font-weight:800; font-size:14px; display:flex; align-items:center; gap:5px; }
+  .pchip .pmeta { font-size:12px; opacity:.9; display:flex; align-items:center; gap:6px; margin-top:2px; }
+  .tools { display:flex; gap:3px; margin-top:4px; }
+  .tools .tool { width:30px; height:30px; border-radius:7px; background:rgba(255,240,210,.12);
+    display:flex; align-items:center; justify-content:center; }
+  .tools .tool.broken { background:rgba(200,50,40,.35); outline:1px solid #e0655a; }
+  .tools svg { width:24px; height:24px; }
+  /* 棋盤 */
+  #boardWrap { position:relative; height:52vh; min-height:330px; border-radius:14px; overflow:hidden;
+    touch-action:none; border:2px solid #6b4a26;
+    background:
+      radial-gradient(700px 380px at 78% 50%, rgba(255,190,80,.13), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 76px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 76px),
+      linear-gradient(160deg,#241708,#170e05); }
+  #boardWorld { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .cell { position:absolute; width:76px; height:76px; }
+  .cell svg { width:100%; height:100%; display:block; filter:drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+  .cell.clickable { cursor:pointer; }
+  .cell.clickable:hover { outline:3px solid #ff9d5c; outline-offset:-3px; border-radius:8px; }
+  .hl { position:absolute; width:76px; height:76px; border:3px dashed #ffd75e; background:rgba(255,215,94,.22);
+    border-radius:9px; cursor:pointer; z-index:5; animation:hlpulse 1s infinite alternate; }
+  @keyframes hlpulse { from { background:rgba(255,215,94,.14);} to { background:rgba(255,215,94,.38);} }
+  .boardBtns { position:absolute; right:8px; top:8px; z-index:10; display:flex; flex-direction:column; gap:4px; }
+  .boardBtns button { padding:6px 11px; font-size:15px; margin:0; }
+  /* 手牌 */
+  #handWrap { display:flex; gap:10px; overflow-x:auto; padding:14px 6px 10px; min-height:158px; }
+  .handCard { flex:none; width:96px; height:136px; border-radius:11px; cursor:pointer; position:relative;
+    transition:transform .15s, box-shadow .15s; box-shadow:0 5px 12px rgba(0,0,0,.55); }
+  .handCard svg { width:100%; height:100%; display:block; border-radius:11px; }
+  .handCard:hover { transform:translateY(-7px); }
+  .handCard.selected { transform:translateY(-14px); box-shadow:0 0 0 3px #ffd75e, 0 14px 24px rgba(0,0,0,.6); }
+  .handCard.unplayable { filter:grayscale(.55) brightness(.75); }
+  #actionBar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; min-height:46px; }
+  #banner { background:linear-gradient(90deg,#7a4d16,#a86e1f); border:1px solid #ffd98a; color:#fff6e3;
+    border-radius:10px; padding:9px 13px; font-weight:700; margin-bottom:10px; display:none; }
+  #log { max-height:118px; overflow-y:auto; font-size:13px; line-height:1.55; background:rgba(0,0,0,.32);
+    border-radius:9px; padding:8px 11px; border:1px solid #57401f; }
+  .roleCard { display:flex; gap:12px; align-items:center; background:linear-gradient(150deg,#503a1e,#38270f);
+    border:2px solid #c99a4b; border-radius:13px; padding:10px 14px; }
+  .roleCard svg { width:58px; height:58px; flex:none; }
+  .rankRow { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px;
+    background:rgba(255,220,160,.09); margin:6px 0; font-size:16px; }
+  .goldNum { color:#ffd75e; font-weight:800; }
+  .rowflex { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⛏️ 矮人礦坑線上對戰</h1>
+  <button class="ghost" id="rulesBtn">規則說明</button>
+  <span class="small" id="connInfo"></span>
+</header>
+<div id="toast"></div>
+
+<div class="wrap">
+  <!-- 首頁 -->
+  <section id="homeScreen">
+    <div class="card">
+      <h2>開始挖礦！</h2>
+      <p class="small">3–8 人連線對戰（含 AI 補位）。矮人們要合力挖隧道找到金礦，但隊伍裡藏著破壞者……誰是真正的夥伴？</p>
+      <label>你的暱稱（最多 12 字）</label>
+      <input type="text" id="nickname" maxlength="12" placeholder="例如：小明">
+      <button id="createBtn">建立房間</button>
+      <hr style="border-color:#6b4a26">
+      <label>加入朋友的房間（輸入 5 碼房間代碼）</label>
+      <input type="text" id="joinCode" maxlength="5" placeholder="例如：AB3K7" style="text-transform:uppercase">
+      <button id="joinBtn" class="secondary">加入房間</button>
+    </div>
+  </section>
+
+  <!-- 大廳 -->
+  <section id="lobbyScreen" class="hidden">
+    <div class="card">
+      <h2>礦坑大廳</h2>
+      <div class="small" style="text-align:center">房間代碼（傳給朋友加入）</div>
+      <div class="code" id="roomCodeBig"></div>
+      <div style="text-align:center"><button id="copyBtn" class="secondary">複製房間代碼</button></div>
+      <div id="lobbyPlayers"></div>
+      <div id="hostControls" class="hidden">
+        <button id="addAiBtn">加入 AI 玩家</button>
+        <button id="startBtn">開始比賽（3 回合）</button>
+        <span class="small">至少 3 位玩家（含 AI）才能開始，最多 8 位</span>
+      </div>
+      <p id="waitHost" class="small hidden">等待房主開始比賽…</p>
+      <button id="leaveBtn" class="ghost">離開房間</button>
+    </div>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="gameScreen" class="hidden">
+    <div id="banner"></div>
+    <div class="card" style="padding:12px">
+      <div class="rowflex" style="justify-content:space-between; align-items:center">
+        <div>
+          <div id="turnInfo" style="font-weight:800; font-size:17px"></div>
+          <div class="small" id="deckInfo"></div>
+        </div>
+        <div class="roleCard" id="roleCard"></div>
+      </div>
+      <div id="playerBar" style="margin-top:11px"></div>
+    </div>
+    <div id="boardWrap">
+      <div id="boardWorld"></div>
+      <div class="boardBtns">
+        <button id="zoomIn">＋</button>
+        <button id="zoomOut">－</button>
+        <button id="recenter">置中</button>
+      </div>
+    </div>
+    <p class="small">操作：拖曳平移礦坑、按鈕縮放。輪到你時點選下方手牌：路徑牌會顯示金色可放位置；行動牌依提示點選目標。</p>
+    <div class="card" style="padding:10px 12px">
+      <div id="actionBar"></div>
+      <div id="handWrap"></div>
+    </div>
+    <div class="card" style="padding:10px 12px">
+      <div class="small">事件紀錄</div>
+      <div id="log"></div>
+    </div>
+  </section>
+
+  <!-- 回合結束 -->
+  <section id="roundEndScreen" class="hidden">
+    <div class="card">
+      <h2 id="roundEndTitle"></h2>
+      <div id="roundEndList"></div>
+      <button id="nextRoundBtn" class="hidden">開始下一回合</button>
+      <p id="waitNext" class="small hidden">等待房主開始下一回合…</p>
+    </div>
+    <div class="card"><div class="small">事件紀錄</div><div id="logRound"></div></div>
+  </section>
+
+  <!-- 比賽結束 -->
+  <section id="finishScreen" class="hidden">
+    <div class="card">
+      <h2>🏆 比賽結束</h2>
+      <div id="ranking"></div>
+      <button id="rematchBtn" class="hidden">再來一場（回到大廳）</button>
+      <button id="homeBtn" class="ghost">回首頁</button>
+    </div>
+    <div class="card"><div class="small">事件紀錄</div><div id="logFinish"></div></div>
+  </section>
+</div>
+
+<div class="modal" id="peekModal">
+  <div class="box" style="text-align:center">
+    <h2>🗺️ 地圖偷看結果</h2>
+    <div id="peekArt" style="width:150px;height:150px;margin:8px auto"></div>
+    <p id="peekText" style="font-size:18px;font-weight:800"></p>
+    <p class="small">只有你知道這個結果，別讓破壞者發現！</p>
+    <button id="closePeek">知道了</button>
+  </div>
+</div>
+
+<div class="modal" id="chooseModal">
+  <div class="box" style="text-align:center">
+    <h2 id="chooseTitle">請選擇</h2>
+    <div id="chooseBtns"></div>
+    <button class="ghost" id="closeChoose" style="color:#2b1d12;border-color:#a07c4a">取消</button>
+  </div>
+</div>
+
+<div class="modal" id="rulesModal">
+  <div class="box">
+    <h2>規則說明（矮人礦坑）</h2>
+    <p><b>目標：</b>3–8 位玩家，每回合秘密分為「挖金礦矮人」與「破壞者」。矮人要合力鋪隧道，從起點（梯子）挖到三張終點牌中藏有金礦的那張；破壞者要暗中阻撓，讓牌抽完都挖不到金礦。比賽共 <b>3 回合</b>，每回合重新抽身分。</p>
+    <p><b>你的回合：</b>打出一張牌或棄掉一張牌，然後補一張牌（牌堆抽完為止）。</p>
+    <p><b>路徑牌：</b>必須與既有牌相鄰、相接邊的隧道開口要吻合（開口接開口、岩壁接岩壁），且隧道要能連回起點。牌可旋轉 180 度。接通終點牌時翻開它：是金礦則矮人獲勝；是石頭則繼續挖。帶有<b>死路</b>標記的牌隧道會中斷，後面接不過去。</p>
+    <p><b>行動牌：</b>🔨 破壞工具（十字鎬/礦燈/礦車，工具壞掉的人不能放路徑牌）、🛠️ 修復工具（雙修復牌任選一種修）、🪨 落石（移除一張已放置的路徑牌）、🗺️ 地圖（偷看一張終點牌，只有你知道結果）。</p>
+    <p><b>計分（簡化版）：</b>矮人獲勝：每位矮人 +3 塊金礦，接通金礦的人再 +1。破壞者獲勝：每位破壞者 +3（只有 1 位破壞者時 +4）。3 回合後金礦最多者奪冠！</p>
+    <p class="small">小提示：留意誰放死路、誰亂破壞工具——破壞者就在你們之中。</p>
+    <button id="closeRules">知道了</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ================= 美化牌面 SVG =================
+const TOOL_NAMES = { pickaxe:'十字鎬', lantern:'礦燈', cart:'礦車' };
+let _uid = 0;
+function uid() { return 'g' + (++_uid); }
+function seededRand(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646;
+  return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function cardSeed(card) {
+  const str = JSON.stringify(card);
+  let h = 7; for (let i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) % 100000;
+  return h + 11;
+}
+// 岩壁背景 + 水晶 + 小石子 (viewBox 0 0 100 H)
+function rockBg(id, H, seed) {
+  const rnd = seededRand(seed);
+  let deco = '';
+  const crystalColors = ['#7fe7dc','#b49ae8','#ffd75e','#8fd0ff'];
+  for (let i=0;i<5;i++) {
+    const cx = 6 + rnd()*88, cy = 6 + rnd()*(H-12), s = 2.2 + rnd()*3.4;
+    const col = crystalColors[Math.floor(rnd()*crystalColors.length)];
+    deco += '<polygon points="' + cx + ',' + (cy-s*1.7) + ' ' + (cx+s*0.75) + ',' + cy + ' ' +
+      cx + ',' + (cy+s*0.8) + ' ' + (cx-s*0.75) + ',' + cy + '" fill="' + col +
+      '" opacity="0.85"><animate attributeName="opacity" values="0.55;0.95;0.55" dur="' +
+      (2.2+rnd()*2).toFixed(1) + 's" repeatCount="indefinite"/></polygon>';
+  }
+  for (let i=0;i<9;i++) {
+    const cx = 4 + rnd()*92, cy = 4 + rnd()*(H-8), r = 1 + rnd()*2.4;
+    deco += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) +
+      '" fill="#000" opacity="' + (0.14+rnd()*0.2).toFixed(2) + '"/>';
+  }
+  return '<defs>' +
+    '<radialGradient id="' + id + 'rock" cx="50%" cy="42%" r="85%">' +
+    '<stop offset="0%" stop-color="#5a4630"/><stop offset="55%" stop-color="#42311e"/>' +
+    '<stop offset="100%" stop-color="#2a1c0f"/></radialGradient>' +
+    '<linearGradient id="' + id + 'tun" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#e8b45e"/><stop offset="50%" stop-color="#c98a35"/>' +
+    '<stop offset="100%" stop-color="#9c6524"/></linearGradient>' +
+    '<radialGradient id="' + id + 'glow" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.95"/>' +
+    '<stop offset="55%" stop-color="#ffbe4d" stop-opacity="0.38"/>' +
+    '<stop offset="100%" stop-color="#ffbe4d" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
+    '<rect x="0" y="0" width="100" height="' + H + '" fill="url(#' + id + 'rock)"/>' + deco;
+}
+function cardFrame(H, stroke) {
+  return '<rect x="1.6" y="1.6" width="96.8" height="' + (H-3.2) + '" rx="9" fill="none" stroke="' +
+    (stroke || '#c99a4b') + '" stroke-width="3.2"/>' +
+    '<rect x="5.2" y="5.2" width="89.6" height="' + (H-10.4) + '" rx="6.5" fill="none" stroke="rgba(255,225,170,.4)" stroke-width="1.1"/>';
+}
+// 隧道: edges [N,E,S,W], 在 100x100 區域 (yOffset 平移)
+function tunnelSVG(id, edges, dead, yOff) {
+  const C = 50, cy = 50 + yOff;
+  const ends = [[C, yOff-4],[104, cy],[C, 104+yOff],[-4, cy]];
+  let paths = '';
+  for (let d=0;d<4;d++) {
+    if (!edges[d]) continue;
+    const [ex,ey] = ends[d];
+    paths += '<line x1="' + C + '" y1="' + cy + '" x2="' + ex + '" y2="' + ey + '"/>';
+  }
+  if (!paths) return '';
+  let s = '<g stroke-linecap="round">' +
+    '<g stroke="#2e1f10" stroke-width="37">' + paths + '</g>' +
+    '<g stroke="url(#' + id + 'tun)" stroke-width="29">' + paths + '</g>' +
+    '<g stroke="#8a5a24" stroke-width="21" opacity="0.55">' + paths + '</g>' +
+    '<g stroke="#ffe1a0" stroke-width="2.6" stroke-dasharray="5 6" opacity="0.8">' + paths + '</g></g>';
+  // 木支架: 每個開口一組橫樑 + 兩側柱
+  for (let d=0;d<4;d++) {
+    if (!edges[d]) continue;
+    const horiz = (d === 1 || d === 3);
+    const bx = d===1 ? 90 : d===3 ? 10 : C;
+    const by = d===0 ? yOff+10 : d===2 ? yOff+90 : cy;
+    if (horiz) {
+      s += '<rect x="' + (bx-3) + '" y="' + (by-19) + '" width="6" height="38" rx="2.5" fill="#6e4520" stroke="#4a2d12" stroke-width="1.4"/>';
+    } else {
+      s += '<rect x="' + (bx-19) + '" y="' + (by-3) + '" width="38" height="6" rx="2.5" fill="#6e4520" stroke="#4a2d12" stroke-width="1.4"/>';
+    }
+  }
+  // 中央礦燈光暈 + 小燈
+  s += '<circle cx="' + C + '" cy="' + cy + '" r="21" fill="url(#' + id + 'glow)"/>';
+  if (dead) {
+    // 死路: 中央落石堵住
+    s += '<g>' +
+      '<polygon points="34,' + (cy+13) + ' 40,' + (cy-9) + ' 54,' + (cy-15) + ' 67,' + (cy-4) + ' 66,' + (cy+13) + '" fill="#7d7d84" stroke="#4c4c52" stroke-width="2"/>' +
+      '<polygon points="42,' + (cy+13) + ' 47,' + (cy-3) + ' 58,' + (cy-6) + ' 62,' + (cy+13) + '" fill="#9a9aa2" stroke="#5c5c64" stroke-width="1.6"/>' +
+      '<circle cx="38" cy="' + (cy+11) + '" r="5" fill="#8b8b93" stroke="#55555e"/>' +
+      '<circle cx="63" cy="' + (cy+12) + '" r="4.4" fill="#8b8b93" stroke="#55555e"/>' +
+      '<path d="M46 ' + (cy-12) + ' L52 ' + (cy-2) + ' L48 ' + (cy+7) + '" stroke="#3f3f46" stroke-width="2" fill="none"/></g>';
+  } else {
+    s += '<g><rect x="45.5" y="' + (cy-8) + '" width="9" height="13" rx="2.4" fill="#5a3d1c" stroke="#33220d" stroke-width="1.4"/>' +
+      '<circle cx="50" cy="' + (cy-1.5) + '" r="3.4" fill="#ffe9a8">' +
+      '<animate attributeName="r" values="3.1;3.8;3.1" dur="1.6s" repeatCount="indefinite"/></circle>' +
+      '<path d="M46 ' + (cy-8) + ' Q50 ' + (cy-14) + ' 54 ' + (cy-8) + '" stroke="#33220d" stroke-width="1.8" fill="none"/></g>';
+  }
+  return s;
+}
+function dwarfSVG(cx, cy, s, opts) {
+  opts = opts || {};
+  const beard = opts.beard || '#e8e2d4';
+  const helm = opts.helm || '#d98f26';
+  const skin = '#f2c79b';
+  return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' +
+    '<ellipse cx="0" cy="26" rx="17" ry="5" fill="#000" opacity="0.28"/>' +
+    // 身體 (工作服)
+    '<path d="M-13 26 Q-15 4 0 2 Q15 4 13 26 Z" fill="' + (opts.clothes || '#4a6b8a') + '" stroke="#2c2114" stroke-width="1.6"/>' +
+    '<rect x="-13" y="17" width="26" height="5" fill="#6e4520"/>' +
+    '<rect x="-3.4" y="16.4" width="6.8" height="6.2" rx="1.4" fill="#f2b84b" stroke="#9a6214"/>' +
+    // 鬍鬚
+    '<path d="M-13 -6 Q-15 14 -6 22 Q0 26 6 22 Q15 14 13 -6 Q7 -1 0 -1 Q-7 -1 -13 -6 Z" fill="' + beard + '" stroke="#b8ad97" stroke-width="1.2"/>' +
+    // 臉
+    '<circle cx="0" cy="-9" r="10.5" fill="' + skin + '" stroke="#c98f5f" stroke-width="1.2"/>' +
+    '<circle cx="-6.4" cy="-5.4" r="2.6" fill="#f0a58a" opacity="0.75"/><circle cx="6.4" cy="-5.4" r="2.6" fill="#f0a58a" opacity="0.75"/>' +
+    '<ellipse cx="0" cy="-4.6" rx="3" ry="2.4" fill="#e8a87c"/>' +
+    (opts.sneaky
+      ? '<path d="M-7.5 -13 L-2.5 -11.4 M7.5 -13 L2.5 -11.4" stroke="#4a3220" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="-4.4" cy="-9.4" r="1.5" fill="#2b1d12"/><circle cx="4.4" cy="-9.4" r="1.5" fill="#2b1d12"/>'
+      : '<circle cx="-4.2" cy="-10" r="1.7" fill="#2b1d12"/><circle cx="4.2" cy="-10" r="1.7" fill="#2b1d12"/>' +
+        '<circle cx="-3.6" cy="-10.7" r="0.6" fill="#fff"/><circle cx="4.8" cy="-10.7" r="0.6" fill="#fff"/>') +
+    // 安全帽 + 頭燈
+    '<path d="M-13.5 -13 A13.5 11 0 0 1 13.5 -13 Z" fill="' + helm + '" stroke="#8a5a14" stroke-width="1.6"/>' +
+    '<rect x="-15" y="-14.6" width="30" height="4" rx="2" fill="' + helm + '" stroke="#8a5a14" stroke-width="1.4"/>' +
+    '<circle cx="0" cy="-19" r="8.5" fill="#ffbe4d" opacity="0.35"/>' +
+    '<circle cx="0" cy="-19" r="4.6" fill="#5a3d1c" stroke="#33220d" stroke-width="1.3"/>' +
+    '<circle cx="0" cy="-19" r="2.7" fill="#ffeeb5"/>' +
+    '</g>';
+}
+function toolSVG(tool, cx, cy, s, broken) {
+  let g = '';
+  if (tool === 'pickaxe') {
+    g = '<line x1="-3" y1="17" x2="7" y2="-13" stroke="#8a5a2b" stroke-width="5.4" stroke-linecap="round"/>' +
+      '<path d="M-19 -6 Q0 -21 21 -9 Q10 -13 4 -9 Q-6 -14 -19 -6 Z" fill="#b9c2cc" stroke="#6e7a86" stroke-width="1.8"/>' +
+      '<path d="M-19 -6 Q-13 -3 -8 -6 M21 -9 Q15 -6 10 -8" stroke="#6e7a86" stroke-width="1.6" fill="none"/>';
+  } else if (tool === 'lantern') {
+    g = '<circle cx="0" cy="1" r="17" fill="#ffbe4d" opacity="0.32"/>' +
+      '<path d="M-7 -15 Q0 -22 7 -15" stroke="#4a3220" stroke-width="2.6" fill="none"/>' +
+      '<rect x="-10" y="-15" width="20" height="5" rx="2" fill="#5a3d1c" stroke="#33220d"/>' +
+      '<rect x="-9" y="-10" width="18" height="22" rx="3" fill="#ffe1a0" stroke="#5a3d1c" stroke-width="2.4"/>' +
+      '<path d="M0 -6 Q5.5 1 0 8 Q-5.5 1 0 -6 Z" fill="#f28c28"/>' +
+      '<circle cx="0" cy="3" r="2.6" fill="#fff3c4"/>' +
+      '<rect x="-11" y="12" width="22" height="5" rx="2" fill="#5a3d1c" stroke="#33220d"/>';
+  } else { // cart
+    g = '<polygon points="-19,-9 19,-9 14,9 -14,9" fill="#7a4d22" stroke="#4a2d12" stroke-width="2"/>' +
+      '<line x1="-17" y1="-2" x2="17" y2="-2" stroke="#4a2d12" stroke-width="1.8"/>' +
+      '<circle cx="-8" cy="-12" r="5.4" fill="#f2b84b" stroke="#b57e1e" stroke-width="1.4"/>' +
+      '<circle cx="2" cy="-14" r="6.4" fill="#ffd75e" stroke="#b57e1e" stroke-width="1.4"/>' +
+      '<circle cx="11" cy="-11" r="4.8" fill="#f2b84b" stroke="#b57e1e" stroke-width="1.4"/>' +
+      '<circle cx="-10" cy="14" r="4.6" fill="#3c3c44" stroke="#17171c" stroke-width="1.6"/>' +
+      '<circle cx="10" cy="14" r="4.6" fill="#3c3c44" stroke="#17171c" stroke-width="1.6"/>' +
+      '<line x1="-19" y1="19" x2="19" y2="19" stroke="#8a8a93" stroke-width="2.4"/>';
+  }
+  let overlay = '';
+  if (broken) {
+    overlay = '<path d="M-4 -19 L3 -6 L-3 3 L4 19" stroke="#40260f" stroke-width="2.6" fill="none"/>' +
+      '<g stroke="#d63a2e" stroke-width="5" stroke-linecap="round" opacity="0.92">' +
+      '<line x1="-15" y1="-15" x2="15" y2="15"/><line x1="15" y1="-15" x2="-15" y2="15"/></g>';
+  }
+  return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' + g + overlay + '</g>';
+}
+function goldPileSVG(cx, cy, s) {
+  return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' +
+    '<circle cx="0" cy="-4" r="30" fill="#ffbe4d" opacity="0.3"/>' +
+    '<circle cx="-17" cy="9" r="10" fill="#e8a93c" stroke="#b57e1e" stroke-width="2"/>' +
+    '<circle cx="17" cy="9" r="10" fill="#e8a93c" stroke="#b57e1e" stroke-width="2"/>' +
+    '<circle cx="0" cy="11" r="12" fill="#f2b84b" stroke="#b57e1e" stroke-width="2"/>' +
+    '<circle cx="-9" cy="-3" r="10.5" fill="#ffd75e" stroke="#c98f1e" stroke-width="2"/>' +
+    '<circle cx="10" cy="-4" r="9.5" fill="#ffd75e" stroke="#c98f1e" stroke-width="2"/>' +
+    '<circle cx="0" cy="-14" r="9" fill="#ffe38a" stroke="#c98f1e" stroke-width="2"/>' +
+    '<path d="M-24 -18 l2.4 5 5 2.4 -5 2.4 -2.4 5 -2.4 -5 -5 -2.4 5 -2.4 Z" fill="#fff3c4"/>' +
+    '<path d="M21 -24 l1.9 4 4 1.9 -4 1.9 -1.9 4 -1.9 -4 -4 -1.9 4 -1.9 Z" fill="#fff3c4"/></g>';
+}
+function stonePileSVG(cx, cy, s) {
+  return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')">' +
+    '<polygon points="-26,16 -18,-8 2,-16 20,-6 26,16" fill="#7d7d84" stroke="#4c4c52" stroke-width="2.4"/>' +
+    '<polygon points="-12,16 -6,-4 12,-8 18,16" fill="#9a9aa2" stroke="#5c5c64" stroke-width="2"/>' +
+    '<path d="M-4 -13 L2 -2 L-3 8" stroke="#45454d" stroke-width="2.2" fill="none"/>' +
+    '<circle cx="-21" cy="14" r="6" fill="#8b8b93" stroke="#55555e" stroke-width="1.8"/>' +
+    '<circle cx="23" cy="15" r="5" fill="#8b8b93" stroke="#55555e" stroke-width="1.8"/></g>';
+}
+function labelSVG(text, y, color) {
+  return '<text x="50" y="' + y + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' +
+    (color || '#ffe9bd') + '" stroke="rgba(30,18,6,.85)" stroke-width="3.4" paint-order="stroke" ' +
+    'font-family="PingFang TC,Microsoft JhengHei,sans-serif">' + text + '</text>';
+}
+// 手牌 (直式 100x140)
+function handCardSVG(card, rotation) {
+  const id = uid(), H = 140;
+  let inner = rockBg(id, H, cardSeed(card));
+  if (card.kind === 'path') {
+    const edges = rotation === 180
+      ? [card.edges[2], card.edges[3], card.edges[0], card.edges[1]] : card.edges;
+    inner += tunnelSVG(id, edges, card.dead, 8);
+    const names = { cross:'十字隧道', t:'T字隧道', straight:'直隧道', curve:'彎隧道' };
+    inner += labelSVG((card.dead ? '💀 死路・' : '') + names[card.shape], 130, card.dead ? '#ffb3a0' : '#ffe9bd');
+  } else if (card.kind === 'break') {
+    inner += dwarfSVG(31, 62, 1.06, { sneaky:true, beard:'#8a7a68', helm:'#7a4d8a', clothes:'#5a4a6b' });
+    inner += toolSVG(card.tool, 71, 60, 1.18, true);
+    inner += labelSVG('破壞' + TOOL_NAMES[card.tool], 130, '#ffb3a0');
+  } else if (card.kind === 'repair') {
+    inner += dwarfSVG(29, 64, 1.06, { beard:'#e8e2d4' });
+    if (card.tools.length === 1) {
+      inner += toolSVG(card.tools[0], 71, 58, 1.18, false);
+    } else {
+      inner += toolSVG(card.tools[0], 63, 48, 0.92, false);
+      inner += toolSVG(card.tools[1], 80, 76, 0.92, false);
+    }
+    inner += '<g transform="translate(82 22)"><circle r="12.5" fill="#58a05c" stroke="#eaffea" stroke-width="2.2"/>' +
+      '<path d="M-3.4 -7.5 h6.8 v4.1 h4.1 v6.8 h-4.1 v4.1 h-6.8 v-4.1 h-4.1 v-6.8 h4.1 Z" fill="#fff"/></g>';
+    inner += labelSVG('修復' + card.tools.map(t => TOOL_NAMES[t]).join('/'), 130, '#c4f0c0');
+  } else if (card.kind === 'rockfall') {
+    inner += tunnelSVG(id, [1,1,1,1], false, 8);
+    inner += '<g>' +
+      '<polygon points="18,16 30,6 40,18 32,30 19,27" fill="#8b8b93" stroke="#55555e" stroke-width="2"/>' +
+      '<polygon points="58,10 74,4 82,18 70,30 58,24" fill="#7d7d84" stroke="#4c4c52" stroke-width="2"/>' +
+      '<polygon points="38,34 52,26 60,40 48,50 37,45" fill="#9a9aa2" stroke="#5c5c64" stroke-width="2"/>' +
+      '<path d="M26 34 v12 M70 34 v12 M48 54 v10" stroke="#d8c9a8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 6"/></g>';
+    inner += labelSVG('🪨 落石', 130, '#ffd9b0');
+  } else if (card.kind === 'map') {
+    inner += '<g transform="rotate(-5 50 62)">' +
+      '<rect x="14" y="16" width="72" height="92" rx="6" fill="#f0dcb2" stroke="#a07c4a" stroke-width="2.6"/>' +
+      '<path d="M24 92 Q38 66 34 52 Q31 38 48 34 Q66 30 72 22" stroke="#b23a30" stroke-width="3" fill="none" stroke-dasharray="6 5" stroke-linecap="round"/>' +
+      '<circle cx="24" cy="92" r="4.4" fill="#7a4d22"/>' +
+      '<path d="M66 16 l12 12 M78 16 L66 28" stroke="#d63a2e" stroke-width="4.4" stroke-linecap="round"/>' +
+      '<path d="M20 30 q6 -7 12 0 M60 88 q6 -7 12 0" stroke="#b89a68" stroke-width="2.2" fill="none"/></g>' +
+      '<g transform="translate(72 96)"><circle r="15" fill="rgba(190,230,255,.4)" stroke="#6e4520" stroke-width="4.4"/>' +
+      '<line x1="11" y1="11" x2="22" y2="24" stroke="#6e4520" stroke-width="6.4" stroke-linecap="round"/>' +
+      '<circle cx="-4" cy="-5" r="4.6" fill="#fff" opacity="0.75"/></g>';
+    inner += labelSVG('🗺️ 地圖', 130, '#ffe9bd');
+  }
+  inner += cardFrame(H, card.kind === 'break' ? '#c96a5a' : card.kind === 'repair' ? '#7fb069' : '#c99a4b');
+  return '<svg viewBox="0 0 100 ' + H + '" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+}
+// 棋盤格子 (100x100)
+function boardCellSVG(cell, known) {
+  const id = uid();
+  let inner = rockBg(id, 100, cell.x * 131 + cell.y * 17 + 500);
+  if (cell.kind === 'start') {
+    inner += tunnelSVG(id, cell.edges, false, 0);
+    inner += '<circle cx="50" cy="30" r="30" fill="url(#' + id + 'glow)"/>' +
+      '<g stroke="#7a4d22" stroke-width="5" stroke-linecap="round">' +
+      '<line x1="40" y1="6" x2="40" y2="72"/><line x1="60" y1="6" x2="60" y2="72"/></g>' +
+      '<g stroke="#a86e35" stroke-width="4.4" stroke-linecap="round">' +
+      '<line x1="40" y1="16" x2="60" y2="16"/><line x1="40" y1="29" x2="60" y2="29"/>' +
+      '<line x1="40" y1="42" x2="60" y2="42"/><line x1="40" y1="55" x2="60" y2="55"/>' +
+      '<line x1="40" y1="68" x2="60" y2="68"/></g>' +
+      labelSVG('起點', 93, '#ffe9bd');
+  } else if (cell.kind === 'goal' && !cell.revealed) {
+    inner += '<rect x="7" y="7" width="86" height="86" rx="10" fill="#33240f" stroke="#c99a4b" stroke-width="2.6"/>' +
+      '<circle cx="50" cy="47" r="27" fill="url(#' + id + 'glow)"/>' +
+      '<text x="50" y="66" text-anchor="middle" font-size="46" font-weight="900" fill="#ffd75e" ' +
+      'stroke="#7a4d16" stroke-width="1.6" font-family="Georgia,serif">?</text>' +
+      labelSVG('終點', 90, '#ffe9bd');
+    if (known === 'gold') inner += '<g transform="translate(80 20)"><circle r="13" fill="#f2b84b" stroke="#fff3c4" stroke-width="2.2"/>' +
+      '<text y="5.5" text-anchor="middle" font-size="14">⛏</text></g>';
+    if (known === 'stone') inner += '<g transform="translate(80 20)"><circle r="13" fill="#7d7d84" stroke="#e8e8ec" stroke-width="2.2"/>' +
+      '<text y="5.5" text-anchor="middle" font-size="13" fill="#fff" font-weight="800">石</text></g>';
+  } else if (cell.kind === 'goal' && cell.revealed) {
+    inner += tunnelSVG(id, cell.edges, false, 0);
+    if (cell.isGold) { inner += goldPileSVG(50, 52, 1.05); inner += labelSVG('✨ 金礦！', 93, '#ffe38a'); }
+    else { inner += stonePileSVG(50, 54, 1.0); inner += labelSVG('石頭', 93, '#e8e8ec'); }
+  } else {
+    inner += tunnelSVG(id, cell.edges, cell.dead, 0);
+  }
+  inner += cardFrame(100, cell.kind === 'goal' ? '#ffd75e' : cell.kind === 'start' ? '#ffe9bd' : '#8a6535');
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+}
+function roleArtSVG(role) {
+  const id = uid();
+  let inner = rockBg(id, 100, role === 'saboteur' ? 777 : 555);
+  if (role === 'saboteur') {
+    inner += dwarfSVG(50, 52, 1.5, { sneaky:true, beard:'#8a7a68', helm:'#7a4d8a', clothes:'#5a4a6b' });
+  } else {
+    inner += dwarfSVG(42, 52, 1.5, {});
+    inner += goldPileSVG(76, 74, 0.62);
+  }
+  inner += cardFrame(100, role === 'saboteur' ? '#b49ae8' : '#ffd75e');
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+}
+function toolIconSVG(tool, broken) {
+  return '<svg viewBox="-24 -24 48 48" xmlns="http://www.w3.org/2000/svg">' +
+    toolSVG(tool, 0, 0, 1, broken) + '</svg>';
+}
+
+
+// ================= 遊戲邏輯 =================
+const CELL = 76;
+let S = null;
+let session = JSON.parse(localStorage.getItem('sab_session') || 'null');
+let view = { ox: 0, oy: 0, scale: 1 };
+let selected = -1;        // 選中的手牌 index
+let rotation = 0;         // 路徑牌旋轉 0/180
+let targetMode = null;    // 'break'|'repair'|'rockfall'|'map'
+let roleHidden = false;
+let lastPhase = '';
+const $ = id => document.getElementById(id);
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3600); }
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: {'Content-Type':'application/json'},
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('請求失敗 ' + res.status));
+  return data;
+}
+function saveSession() { localStorage.setItem('sab_session', JSON.stringify(session)); }
+function clearSession() { session = null; localStorage.removeItem('sab_session'); }
+
+async function refresh() {
+  if (!session) { render(); return; }
+  try {
+    S = await api('GET', '/api/rooms/' + session.roomCode + '/state?token=' + session.token);
+    $('connInfo').textContent = '房間 ' + session.roomCode;
+  } catch (e) {
+    if (/身分驗證|找不到這個房間/.test(e.message)) { clearSession(); S = null; toast('已離開房間'); }
+  }
+  render();
+}
+setInterval(refresh, 1500);
+
+function show(id) {
+  for (const s of ['homeScreen','lobbyScreen','gameScreen','roundEndScreen','finishScreen']) {
+    $(s).classList.toggle('hidden', s !== id);
+  }
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function playerName(id) { const p = S && S.players.find(p => p.id === id); return p ? p.name : ''; }
+
+function render() {
+  if (!session || !S) { show('homeScreen'); return; }
+  if (S.phase === 'lobby') { renderLobby(); show('lobbyScreen'); }
+  else if (S.phase === 'playing') { renderGame(); show('gameScreen'); }
+  else if (S.phase === 'roundEnd') { renderRoundEnd(); show('roundEndScreen'); }
+  else if (S.phase === 'finished') { renderFinish(); show('finishScreen'); }
+  if (S.phase !== lastPhase) {
+    lastPhase = S.phase;
+    if (S.phase === 'playing') { selected = -1; targetMode = null; recenter(); }
+  }
+}
+function renderLobby() {
+  $('roomCodeBig').textContent = S.roomCode;
+  $('lobbyPlayers').innerHTML = S.players.map(p =>
+    '<div class="playerRow"><span class="online' + (p.online ? '' : ' offline') + '"></span>' +
+    '<b>' + esc(p.name) + '</b>' + (p.isHost ? ' 👑房主' : '') + (p.isAI ? ' 🤖' : '') +
+    (p.id === S.you.playerId ? '（你）' : '') + '</div>').join('') +
+    '<p class="small">目前 ' + S.players.length + ' 位玩家（3–8 位可開始）</p>';
+  $('hostControls').classList.toggle('hidden', !S.you.isHost);
+  $('waitHost').classList.toggle('hidden', S.you.isHost);
+  $('addAiBtn').disabled = S.players.length >= 8;
+  $('startBtn').disabled = S.players.length < 3;
+}
+function roleLabel(role) { return role === 'saboteur' ? '🕳️ 破壞者' : '⛏️ 挖金礦矮人'; }
+function renderGame() {
+  const cur = S.players.find(p => p.id === S.currentPlayerId);
+  $('turnInfo').textContent = '第 ' + S.round + ' / ' + S.maxRounds + ' 回合 · ' +
+    (S.you.isCurrent ? '輪到你出牌！' : '等待 ' + (cur ? cur.name : '') + ' 出牌…');
+  $('deckInfo').textContent = '牌堆剩 ' + S.deckCount + ' 張 · 棄牌 ' + S.discardCount + ' 張';
+  // 身分卡
+  const role = S.you.role;
+  $('roleCard').innerHTML = roleHidden
+    ? '<div style="font-size:30px">🙈</div><div><b>身分已隱藏</b><br><button class="ghost" id="roleToggle" style="padding:4px 10px;font-size:13px">顯示身分</button></div>'
+    : roleArtSVG(role) + '<div><div class="small">你的秘密身分</div><b style="font-size:17px">' + roleLabel(role) + '</b><br>' +
+      '<span class="small">' + (role === 'saboteur' ? '暗中阻撓矮人挖到金礦！' : '合力挖隧道找到金礦！') + '</span> ' +
+      '<button class="ghost" id="roleToggle" style="padding:3px 9px;font-size:12px">隱藏</button></div>';
+  $('roleToggle').onclick = () => { roleHidden = !roleHidden; renderGame(); };
+  // 玩家面板
+  $('playerBar').innerHTML = S.players.map(p => {
+    const targetable = (targetMode === 'break' || targetMode === 'repair') && S.you.isCurrent;
+    return '<div class="pchip' + (p.id === S.currentPlayerId ? ' current' : '') +
+      (targetable ? ' targetable' : '') + '" data-pid="' + p.id + '">' +
+      '<div class="pname"><span class="online' + (p.online ? '' : ' offline') + '"></span>' + esc(p.name) +
+      (p.isHost ? ' 👑' : '') + (p.id === S.you.playerId ? '（你）' : '') + '</div>' +
+      '<div class="pmeta"><span class="goldNum">🪙 ' + p.score + '</span><span>🃏 ' + p.handCount + '</span></div>' +
+      '<div class="tools">' + ['pickaxe','lantern','cart'].map(t =>
+        '<span class="tool' + (p.broken[t] ? ' broken' : '') + '" title="' + TOOL_NAMES[t] + (p.broken[t] ? '（已損壞）' : '') + '">' +
+        toolIconSVG(t, p.broken[t]) + '</span>').join('') + '</div></div>';
+  }).join('');
+  document.querySelectorAll('.pchip.targetable').forEach(el => {
+    el.onclick = () => onPlayerTarget(el.dataset.pid);
+  });
+  renderBoard();
+  renderHand();
+  $('log').innerHTML = S.log.map(esc).join('<br>');
+  $('log').scrollTop = $('log').scrollHeight;
+  updateBanner();
+}
+function updateBanner() {
+  const b = $('banner');
+  if (!S.you.isCurrent || selected < 0) { b.style.display = 'none'; return; }
+  const card = S.you.hand[selected];
+  let msg = '';
+  if (targetMode === 'break') msg = '🔨 點選一位玩家，破壞他的' + TOOL_NAMES[card.tool];
+  else if (targetMode === 'repair') msg = '🛠️ 點選一位玩家，修復他的工具';
+  else if (targetMode === 'rockfall') msg = '🪨 點選棋盤上一張路徑牌，將它移除';
+  else if (targetMode === 'map') msg = '🗺️ 點選一張終點牌（?）偷看';
+  else if (card.kind === 'path') msg = '⛏️ 點金色格子放置隧道（可先旋轉）';
+  b.textContent = msg;
+  b.style.display = msg ? 'block' : 'none';
+}
+function renderBoard() {
+  const world = $('boardWorld');
+  const known = (S.you && S.you.knownGoals) || {};
+  let html = '';
+  for (const cell of S.board) {
+    const clickable = S.you.isCurrent && selected >= 0 &&
+      ((targetMode === 'rockfall' && cell.kind === 'path') ||
+       (targetMode === 'map' && cell.kind === 'goal'));
+    html += '<div class="cell' + (clickable ? ' clickable' : '') + '" data-x="' + cell.x + '" data-y="' + cell.y +
+      '" style="left:' + (cell.x*CELL) + 'px;top:' + (cell.y*CELL) + 'px">' +
+      boardCellSVG(cell, cell.kind === 'goal' ? known[cell.goalIndex] : null) + '</div>';
+  }
+  // 合法放置高亮
+  if (S.you.isCurrent && selected >= 0 && !targetMode) {
+    const card = S.you.hand[selected];
+    if (card && card.kind === 'path') {
+      const cells = new Map();
+      for (const pl of (S.you.legalPlacements[selected] || [])) {
+        const k = pl.x + ',' + pl.y;
+        if (!cells.has(k) || pl.rotation === rotation) cells.set(k, pl);
+      }
+      for (const pl of cells.values()) {
+        html += '<div class="hl" data-x="' + pl.x + '" data-y="' + pl.y + '" data-rot="' + pl.rotation +
+          '" style="left:' + (pl.x*CELL) + 'px;top:' + (pl.y*CELL) + 'px"></div>';
+      }
+    }
+  }
+  world.innerHTML = html;
+  applyView();
+  world.querySelectorAll('.hl').forEach(el => {
+    el.onclick = ev => { ev.stopPropagation(); playCard({ type:'path', x:+el.dataset.x, y:+el.dataset.y, rotation:+el.dataset.rot }); };
+  });
+  world.querySelectorAll('.cell.clickable').forEach(el => {
+    el.onclick = ev => {
+      ev.stopPropagation();
+      const x = +el.dataset.x, y = +el.dataset.y;
+      if (targetMode === 'rockfall') playCard({ type:'rockfall', x, y });
+      else if (targetMode === 'map') {
+        const cell = S.board.find(c => c.x === x && c.y === y);
+        if (cell) playCard({ type:'map', goalIndex: cell.goalIndex });
+      }
+    };
+  });
+}
+function cardPlayable(card) {
+  if (!S.you.isCurrent) return false;
+  if (card.kind === 'path') {
+    const broken = ['pickaxe','lantern','cart'].some(t => S.you.broken[t]);
+    return !broken;
+  }
+  return true;
+}
+function renderHand() {
+  const hand = S.you.hand;
+  if (selected >= hand.length) selected = -1;
+  $('handWrap').innerHTML = hand.map((card, i) =>
+    '<div class="handCard' + (i === selected ? ' selected' : '') + (cardPlayable(card) ? '' : ' unplayable') +
+    '" data-i="' + i + '">' + handCardSVG(card, i === selected ? rotation : 0) + '</div>').join('') ||
+    '<p class="small">手牌已用完</p>';
+  document.querySelectorAll('.handCard').forEach(el => {
+    el.onclick = () => selectCard(+el.dataset.i);
+  });
+  // 動作列
+  const bar = $('actionBar');
+  if (!S.you.isCurrent) {
+    bar.innerHTML = '<span class="small">等待其他玩家出牌…（你的手牌 ' + hand.length + ' 張）</span>';
+    return;
+  }
+  if (selected < 0) {
+    bar.innerHTML = '<b>👉 點選一張手牌出牌，或選牌後棄牌</b>';
+    return;
+  }
+  const card = hand[selected];
+  let html = '<b>已選：' + esc(cardLabel(card)) + '</b>';
+  if (card.kind === 'path') {
+    const broken = ['pickaxe','lantern','cart'].some(t => S.you.broken[t]);
+    if (broken) html += '<span class="small" style="color:#ffb3a0">工具損壞中，不能放路徑牌</span>';
+    else if (!(S.you.legalPlacements[selected] || []).length) html += '<span class="small" style="color:#ffb3a0">這張牌目前無處可放</span>';
+    html += '<button id="rotateBtn" class="secondary">旋轉 180° ⟳</button>';
+  }
+  if (card.kind !== 'path' && !targetMode) html += '<button id="useBtn">使用這張牌</button>';
+  if (targetMode) html += '<button id="cancelTarget" class="ghost">取消選擇目標</button>';
+  html += '<button id="discardBtn" class="danger">棄掉這張牌</button>';
+  bar.innerHTML = html;
+  const rb = $('rotateBtn'); if (rb) rb.onclick = () => { rotation = rotation === 0 ? 180 : 0; renderGame(); };
+  const ub = $('useBtn'); if (ub) ub.onclick = () => { targetMode = card.kind; renderGame(); };
+  const ct = $('cancelTarget'); if (ct) ct.onclick = () => { targetMode = null; renderGame(); };
+  $('discardBtn').onclick = () => playCard({ type:'discard' });
+}
+function cardLabel(card) {
+  if (card.kind === 'path') return (card.dead ? '死路・' : '') +
+    { cross:'十字隧道', t:'T字隧道', straight:'直隧道', curve:'彎隧道' }[card.shape];
+  if (card.kind === 'break') return '破壞' + TOOL_NAMES[card.tool];
+  if (card.kind === 'repair') return '修復' + card.tools.map(t => TOOL_NAMES[t]).join('/');
+  if (card.kind === 'rockfall') return '落石';
+  if (card.kind === 'map') return '地圖';
+  return card.kind;
+}
+function selectCard(i) {
+  if (selected === i) { selected = -1; targetMode = null; }
+  else { selected = i; rotation = 0; targetMode = null; }
+  renderGame();
+}
+async function playCard(action) {
+  if (selected < 0) return;
+  const cardIndex = selected;
+  selected = -1; targetMode = null; rotation = 0;
+  try {
+    const res = await api('POST', '/api/rooms/' + session.roomCode + '/play',
+      { token: session.token, cardIndex, action });
+    if (res.peek) showPeek(res.peek);
+  } catch (e) { toast(e.message); }
+  refresh();
+}
+function onPlayerTarget(pid) {
+  const card = S.you.hand[selected];
+  if (!card) return;
+  if (targetMode === 'break') {
+    if (pid === S.you.playerId) { toast('不能破壞自己的工具'); return; }
+    playCard({ type:'break', targetPlayerId: pid, tool: card.tool });
+  } else if (targetMode === 'repair') {
+    const target = S.players.find(p => p.id === pid);
+    const options = card.tools.filter(t => target.broken[t]);
+    if (!options.length) { toast(target.name + ' 沒有可修復的工具（這張牌能修：' +
+      card.tools.map(t => TOOL_NAMES[t]).join('/') + '）'); return; }
+    if (options.length === 1) { playCard({ type:'repair', targetPlayerId: pid, tool: options[0] }); return; }
+    showChoose('修復 ' + target.name + ' 的哪個工具？', options.map(t => ({
+      label: '🛠️ ' + TOOL_NAMES[t],
+      fn: () => playCard({ type:'repair', targetPlayerId: pid, tool: t }),
+    })));
+  }
+}
+function showPeek(peek) {
+  $('peekArt').innerHTML = boardCellSVG({ x:8, y:0, kind:'goal', edges:[1,1,1,1], dead:false,
+    revealed:true, isGold:peek.isGold, goalIndex:peek.goalIndex }, null);
+  $('peekText').textContent = peek.isGold ? '✨ 這張是金礦！往這裡挖！' : '🪨 這張是石頭，別往這裡挖';
+  $('peekModal').style.display = 'flex';
+}
+function showChoose(title, options) {
+  $('chooseTitle').textContent = title;
+  $('chooseBtns').innerHTML = '';
+  for (const o of options) {
+    const b = document.createElement('button');
+    b.textContent = o.label;
+    b.onclick = () => { $('chooseModal').style.display = 'none'; o.fn(); };
+    $('chooseBtns').appendChild(b);
+  }
+  $('chooseModal').style.display = 'flex';
+}
+function renderRoundEnd() {
+  const digWin = S.roundWinner === 'diggers';
+  $('roundEndTitle').textContent = '第 ' + S.round + ' 回合結束：' +
+    (digWin ? '⛏️ 挖金礦矮人獲勝！' : '🕳️ 破壞者獲勝！');
+  $('roundEndList').innerHTML = [...S.players].sort((a,b) => b.score - a.score).map(p =>
+    '<div class="rankRow"><span>' + (p.role === 'saboteur' ? '🕳️' : '⛏️') + '</span><b>' + esc(p.name) + '</b>' +
+    '<span class="small">' + roleLabel(p.role) + '</span>' +
+    '<span style="margin-left:auto" class="goldNum">+' + (S.lastRoundScores[p.id] || 0) + ' 🪙</span>' +
+    '<span>總計 <b class="goldNum">' + p.score + '</b></span></div>').join('');
+  $('nextRoundBtn').classList.toggle('hidden', !S.you.isHost);
+  $('waitNext').classList.toggle('hidden', S.you.isHost);
+  $('logRound').innerHTML = S.log.map(esc).join('<br>');
+}
+function renderFinish() {
+  const ranked = [...S.players].sort((a,b) => b.score - a.score);
+  $('ranking').innerHTML = ranked.map((p, i) =>
+    '<div class="rankRow"><span>' + ['🥇','🥈','🥉'][i] || (i+1) + '.' + '</span><b>' + esc(p.name) + '</b>' +
+    '<span class="small">最後回合：' + roleLabel(p.role) + '</span>' +
+    '<span style="margin-left:auto" class="goldNum">🪙 ' + p.score + '</span></div>').join('');
+  $('rematchBtn').classList.toggle('hidden', !S.you.isHost);
+  $('logFinish').innerHTML = S.log.map(esc).join('<br>');
+}
+// ---------- 棋盤平移/縮放 ----------
+function applyView() {
+  $('boardWorld').style.transform =
+    'translate(' + view.ox + 'px,' + view.oy + 'px) scale(' + view.scale + ')';
+}
+function recenter() {
+  const wrap = $('boardWrap');
+  const w = wrap.clientWidth || 800, h = wrap.clientHeight || 400;
+  view.scale = Math.min(1, w / (11.5 * CELL));
+  view.ox = w/2 - 4 * CELL * view.scale;
+  view.oy = h/2 - 0 * CELL * view.scale;
+  applyView();
+}
+(function initPan() {
+  const wrap = $('boardWrap');
+  let drag = null;
+  wrap.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy, moved: false };
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    if (drag.moved) { view.ox = drag.ox + dx; view.oy = drag.oy + dy; applyView(); }
+  });
+  wrap.addEventListener('pointerup', () => { setTimeout(() => drag = null, 0); });
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    view.scale = Math.max(0.35, Math.min(1.8, view.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+    applyView();
+  }, { passive:false });
+})();
+// ---------- 按鈕 ----------
+$('createBtn').onclick = async () => {
+  try {
+    const nickname = $('nickname').value.trim() || '玩家';
+    const r = await api('POST', '/api/rooms', { nickname });
+    session = { roomCode: r.roomCode, playerId: r.playerId, token: r.token };
+    saveSession(); refresh();
+  } catch (e) { toast(e.message); }
+};
+$('joinBtn').onclick = async () => {
+  try {
+    const code = $('joinCode').value.trim().toUpperCase();
+    if (code.length !== 5) { toast('請輸入 5 碼房間代碼'); return; }
+    const nickname = $('nickname').value.trim() || '玩家';
+    const r = await api('POST', '/api/rooms/' + code + '/join', { nickname });
+    session = { roomCode: code, playerId: r.playerId, token: r.token };
+    saveSession(); refresh();
+  } catch (e) { toast(e.message); }
+};
+$('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(S.roomCode); toast('房間代碼已複製：' + S.roomCode); }
+  catch { toast('房間代碼：' + S.roomCode); }
+};
+$('addAiBtn').onclick = async () => {
+  try { await api('POST', '/api/rooms/' + session.roomCode + '/ai', { token: session.token }); }
+  catch (e) { toast(e.message); }
+  refresh();
+};
+$('startBtn').onclick = async () => {
+  try { await api('POST', '/api/rooms/' + session.roomCode + '/start', { token: session.token }); }
+  catch (e) { toast(e.message); }
+  refresh();
+};
+$('leaveBtn').onclick = () => { clearSession(); S = null; render(); };
+$('nextRoundBtn').onclick = async () => {
+  try { await api('POST', '/api/rooms/' + session.roomCode + '/next-round', { token: session.token }); }
+  catch (e) { toast(e.message); }
+  refresh();
+};
+$('rematchBtn').onclick = async () => {
+  try { await api('POST', '/api/rooms/' + session.roomCode + '/rematch', { token: session.token }); }
+  catch (e) { toast(e.message); }
+  refresh();
+};
+$('homeBtn').onclick = () => { clearSession(); S = null; render(); };
+$('zoomIn').onclick = () => { view.scale = Math.min(1.8, view.scale * 1.2); applyView(); };
+$('zoomOut').onclick = () => { view.scale = Math.max(0.35, view.scale / 1.2); applyView(); };
+$('recenter').onclick = recenter;
+$('rulesBtn').onclick = () => $('rulesModal').style.display = 'flex';
+$('closeRules').onclick = () => $('rulesModal').style.display = 'none';
+$('closePeek').onclick = () => $('peekModal').style.display = 'none';
+$('closeChoose').onclick = () => $('chooseModal').style.display = 'none';
+document.addEventListener('keydown', e => {
+  if ((e.key === 'r' || e.key === 'R') && selected >= 0 && S && S.you.isCurrent) {
+    rotation = rotation === 0 ? 180 : 0; renderGame();
+  }
+});
+refresh();
+
+</script>
+</body>
+</html>

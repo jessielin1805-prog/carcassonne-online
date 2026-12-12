@@ -9,3 +9,14 @@ services:
     envVars:
       - key: HOST
         value: 0.0.0.0
+  - type: web
+    name: saboteur-online
+    runtime: node
+    plan: free
+    rootDir: saboteur
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

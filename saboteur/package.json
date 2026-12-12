@@ -1,0 +1,1 @@
+{"description":"歡樂線上桌遊吧 - 矮人礦坑 (Saboteur) 風格連線桌遊（3–8 人、秘密身分、AI 補位）","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"saboteur-online","scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}
