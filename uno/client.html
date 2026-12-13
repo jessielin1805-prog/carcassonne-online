@@ -116,23 +116,28 @@
   .unoCard .symbol {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     font-size: 56px; z-index: 2;
+    /* 經典 UNO：中央大數字＝卡牌顏色＋深色描邊，白橢圓上清楚可讀 */
+    -webkit-text-stroke: 2px #111;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.85);
   }
-  .unoCard.big .symbol { font-size: 78px; }
+  .unoCard.big .symbol { font-size: 78px; -webkit-text-stroke: 2.5px #111; }
   .unoCard .corner {
-    position: absolute; font-size: 19px; z-index: 3; line-height: 1;
-    text-shadow: 1px 1px 0 rgba(0,0,0,.35);
+    position: absolute; font-size: 19px; z-index: 3; line-height: 1; color: #fff;
+    -webkit-text-stroke: 1px #111;
+    text-shadow: 1.5px 1.5px 0 #111;
   }
   .unoCard.big .corner { font-size: 26px; }
   .unoCard .corner.tl { top: 6px; left: 8px; }
   .unoCard .corner.br { bottom: 6px; right: 8px; transform: rotate(180deg); }
-  .unoCard.red { background: #e63946; } .unoCard.red .symbol { color: #e63946; }
-  .unoCard.yellow { background: #ffb703; } .unoCard.yellow .symbol { color: #e08e00; }
-  .unoCard.green { background: #2a9d4a; } .unoCard.green .symbol { color: #2a9d4a; }
-  .unoCard.blue { background: #2277dd; } .unoCard.blue .symbol { color: #2277dd; }
+  /* 四色皆高飽和純色；黃色用鮮明亮黃（非琥珀橘），數字同為黃色，一眼與紅牌區分 */
+  .unoCard.red { background: #d90429; } .unoCard.red .symbol { color: #d90429; }
+  .unoCard.yellow { background: #ffde00; } .unoCard.yellow .symbol { color: #ffcf00; }
+  .unoCard.green { background: #009b3a; } .unoCard.green .symbol { color: #009b3a; }
+  .unoCard.blue { background: #0066cc; } .unoCard.blue .symbol { color: #0066cc; }
   .unoCard.wild { background: #222; }
   .unoCard .wildCircle {
     width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff;
-    background: conic-gradient(#e63946 0 25%, #2277dd 0 50%, #2a9d4a 0 75%, #ffb703 0);
+    background: conic-gradient(#d90429 0 25%, #0066cc 0 50%, #009b3a 0 75%, #ffde00 0);
   }
   .unoCard.big .wildCircle { width: 88px; height: 88px; }
   .unoCard .wildPlus { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -157,7 +162,7 @@
   .handCard { transition: transform .12s; cursor: default; }
   .handCard.playable { cursor: pointer; transform: translateY(-14px); outline: 4px solid #ffd23f; }
   .handCard.playable:hover { transform: translateY(-22px) scale(1.05); }
-  .handCard.dim { filter: saturate(.45) brightness(.82); }
+  .handCard.dim { filter: saturate(.72) brightness(.86); }
 
   .unoBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 2px; }
   #unoBtn {
@@ -186,8 +191,8 @@
   }
   .colorPick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
   .colorPick button { font-size: 26px; padding: 26px 10px; color: #fff; }
-  .colorPick .cp-red { background: #e63946; } .colorPick .cp-yellow { background: #ffb703; color: #111; }
-  .colorPick .cp-green { background: #2a9d4a; } .colorPick .cp-blue { background: #2277dd; }
+  .colorPick .cp-red { background: #d90429; } .colorPick .cp-yellow { background: #ffde00; color: #111; }
+  .colorPick .cp-green { background: #009b3a; } .colorPick .cp-blue { background: #0066cc; }
 
   details.rules { font-size: 16px; line-height: 1.65; }
   details.rules summary { font-weight: 900; font-size: 19px; cursor: pointer; }
@@ -341,7 +346,7 @@ let pendingWildIndex = -1;
 let unoCountdownTimer = null;
 const $ = id => document.getElementById(id);
 const COLOR_NAMES = { red: '紅色', yellow: '黃色', green: '綠色', blue: '藍色' };
-const COLOR_HEX = { red: '#e63946', yellow: '#ffb703', green: '#2a9d4a', blue: '#2277dd' };
+const COLOR_HEX = { red: '#d90429', yellow: '#ffde00', green: '#009b3a', blue: '#0066cc' };
 
 function toast(msg) {
   const t = $('toast');
@@ -448,7 +453,7 @@ function renderGame() {
   $('deckLabel').textContent = '牌堆（剩 ' + S.deckCount + ' 張）' + (S.you.canDraw ? '・點我抽牌' : '');
   $('discardPile').innerHTML = cardHtml(S.topCard, true);
   $('colorBanner').innerHTML = S.currentColor
-    ? '<span class="colorDot" style="background:' + COLOR_HEX[S.currentColor] + '"></span>現在要出：' + COLOR_NAMES[S.currentColor]
+    ? '<span class="colorDot" style="background:' + COLOR_HEX[S.currentColor] + '"></span>現在要出：<span style="color:' + COLOR_HEX[S.currentColor] + ';-webkit-text-stroke:1px #111">' + COLOR_NAMES[S.currentColor] + '</span>'
     : '';
 
   // UNO 按鈕
