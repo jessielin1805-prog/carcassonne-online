@@ -97,3 +97,25 @@ services:
     envVars:
       - key: HOST
         value: 0.0.0.0
+  - type: web
+    name: uno-online
+    runtime: node
+    plan: free
+    rootDir: uno
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+  - type: web
+    name: monopoly-online
+    runtime: node
+    plan: free
+    rootDir: monopoly
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

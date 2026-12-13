@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地產大亨線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  /* ===== 美系漫畫風 + 大清楚 ===== */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --ink:#14100c; --paper:#fff3d6; --cream:#fffaf0; --red:#e63946; --yellow:#ffc914;
+    --blue:#1d6fb8; --orange:#f2762e; --navy:#1b2340; --green:#2a9d5c;
+    --display:"Arial Black","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    --dots:radial-gradient(rgba(20,16,12,.14) 1.3px, transparent 1.4px);
+  }
+  body { margin:0; font-size:16px; font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:
+      radial-gradient(rgba(255,201,20,.16) 1.6px, transparent 1.7px),
+      radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.3px),
+      radial-gradient(1200px 700px at 50% -10%, #2c3a6e 0%, var(--navy) 55%, #0d1126 100%);
+    background-size:22px 22px, 15px 15px, cover;
+    background-position:0 0, 7px 9px, 0 0;
+    color:var(--ink); min-height:100vh; }
+  header { background:var(--red); padding:10px 14px; display:flex; align-items:center; gap:10px;
+    flex-wrap:wrap; border-bottom:4px solid var(--ink); box-shadow:0 5px 0 rgba(0,0,0,.35);
+    background-image:radial-gradient(rgba(0,0,0,.18) 1.4px, transparent 1.5px); background-size:16px 16px; }
+  header h1 { font-family:var(--display); font-size:24px; margin:0; color:var(--yellow);
+    letter-spacing:1px; text-shadow:2.5px 2.5px 0 var(--ink); }
+  header .small { color:#fff; font-weight:700; text-shadow:1.5px 1.5px 0 var(--ink); }
+  h2 { font-family:var(--display); letter-spacing:.5px; text-shadow:2px 2px 0 var(--yellow); margin:.35em 0 .5em; }
+  .wrap { max-width:1100px; margin:0 auto; padding:14px 10px 30px; }
+  .card { background:var(--paper); background-image:var(--dots); background-size:14px 14px;
+    border:3.5px solid var(--ink); border-radius:12px; padding:16px; margin-bottom:14px;
+    box-shadow:6px 6px 0 var(--ink); }
+  input[type=text], input[type=number], select { font-size:17px; padding:11px; border-radius:8px;
+    border:3px solid var(--ink); width:100%; margin:6px 0; background:var(--cream);
+    font-weight:700; box-shadow:3px 3px 0 var(--ink); outline:none; font-family:inherit; }
+  button { font-family:inherit; font-size:17px; padding:12px 20px; border:3px solid var(--ink);
+    border-radius:10px; font-weight:900; letter-spacing:.5px; cursor:pointer; margin:4px 4px 4px 0;
+    background:var(--yellow); color:var(--ink); box-shadow:4px 4px 0 var(--ink);
+    transition:transform .07s, box-shadow .07s; min-height:50px; }
+  button:hover:not(:disabled) { transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--ink); }
+  button:active:not(:disabled) { transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink); }
+  button.secondary { background:var(--blue); color:#fff; text-shadow:1.5px 1.5px 0 rgba(0,0,0,.45); }
+  button.green { background:var(--green); color:#fff; text-shadow:1.5px 1.5px 0 rgba(0,0,0,.45); }
+  button.ghost { background:var(--cream); }
+  button.danger { background:var(--red); color:#fff; text-shadow:1.5px 1.5px 0 rgba(0,0,0,.45); }
+  button.smallBtn { font-size:14px; padding:7px 12px; min-height:40px; }
+  button:disabled { opacity:.45; cursor:default; }
+  .code { font-family:var(--display); font-size:48px; letter-spacing:8px; text-align:center;
+    margin:8px 0; color:var(--red); text-shadow:3px 3px 0 var(--ink); }
+  .small { font-size:14px; opacity:.88; font-weight:600; }
+  .hidden { display:none !important; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%) rotate(-1deg); top:14px;
+    background:var(--red); color:#fff; font-weight:900; padding:12px 18px; border-radius:12px;
+    border:3.5px solid var(--ink); z-index:90; display:none; max-width:92vw; font-size:16px;
+    box-shadow:5px 5px 0 var(--ink); text-shadow:1.5px 1.5px 0 rgba(0,0,0,.4); }
+  .modal { position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center;
+    background:rgba(13,17,38,.78);
+    background-image:radial-gradient(rgba(255,255,255,.13) 1.5px, transparent 1.6px); background-size:18px 18px; }
+  .modal .box { background:var(--paper); background-image:var(--dots); background-size:14px 14px;
+    border-radius:14px; padding:20px; width:min(620px,94vw); max-height:88vh; overflow-y:auto;
+    line-height:1.65; font-size:16px; border:4px solid var(--ink); box-shadow:8px 8px 0 var(--ink); }
+  /* 玩家列 */
+  #playerBar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .pchip { background:var(--cream); border:3px solid var(--ink); border-radius:12px;
+    padding:8px 12px; min-width:150px; flex:1; box-shadow:4px 4px 0 var(--ink); font-size:15px; }
+  .pchip.current { background:var(--yellow); transform:rotate(-1deg); box-shadow:5px 5px 0 var(--red); }
+  .pchip.bankrupt { opacity:.5; text-decoration:line-through; }
+  .pname { font-weight:900; font-size:17px; display:flex; align-items:center; gap:7px; }
+  .tokenDot { width:22px; height:22px; border-radius:50%; border:3px solid var(--ink);
+    display:inline-flex; align-items:center; justify-content:center; color:#fff;
+    font-size:13px; font-weight:900; text-shadow:1px 1px 0 rgba(0,0,0,.5); flex:none; }
+  .online { width:11px; height:11px; border-radius:50%; background:#37d95a; display:inline-block; border:2px solid var(--ink); }
+  .offline { background:#9a9aa2; }
+  /* 棋盤: 11x11 外圈, 滿版正方形 */
+  #board { display:grid; grid-template-columns:repeat(11,1fr); grid-template-rows:repeat(11,1fr);
+    width:min(97vw,860px); aspect-ratio:1/1; margin:0 auto 14px; background:#fdf6dd;
+    border:5px solid var(--ink); border-radius:14px; box-shadow:8px 8px 0 var(--ink);
+    overflow:hidden; }
+  .space { position:relative; border:1.5px solid var(--ink); background:var(--cream);
+    padding:1px; cursor:pointer; overflow:hidden; display:flex; flex-direction:column;
+    align-items:center; text-align:center; }
+  .space:hover { background:#fff0b8; }
+  .space .bar { width:100%; height:22%; min-height:8px; border-bottom:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; font-size:clamp(9px,1.8vw,14px);
+    line-height:1; flex:none; }
+  .space .sname { font-weight:900; font-size:clamp(10px,2.5vw,16px); line-height:1.15;
+    margin-top:2px; word-break:break-all; }
+  .space .sprice { font-weight:800; font-size:clamp(9px,2.1vw,14px); color:#444; }
+  .space .sicon { font-size:clamp(14px,3.6vw,26px); line-height:1.1; }
+  .space.corner { background:#ffe9a8; }
+  .space.corner .sname { font-size:clamp(11px,2.8vw,18px); }
+  .space.mortgaged { background:#d8d8d8; }
+  .space.mortgaged .sname { text-decoration:line-through; }
+  .ownerStrip { position:absolute; left:0; right:0; bottom:0; height:14%; min-height:6px;
+    border-top:2px solid var(--ink); }
+  .houses { font-size:clamp(9px,2vw,14px); line-height:1; }
+  .tokens { position:absolute; left:1px; right:1px; bottom:15%; display:flex; flex-wrap:wrap;
+    gap:1px; justify-content:center; pointer-events:none; }
+  .ptoken { width:clamp(15px,3.4vw,26px); height:clamp(15px,3.4vw,26px); border-radius:50%;
+    border:2.5px solid var(--ink); color:#fff; font-weight:900;
+    font-size:clamp(10px,2.2vw,15px); display:flex; align-items:center; justify-content:center;
+    text-shadow:1px 1px 0 rgba(0,0,0,.55); box-shadow:2px 2px 0 rgba(0,0,0,.4); }
+  /* 中央面板 */
+  #center { grid-column:2/11; grid-row:2/11; background:
+      radial-gradient(rgba(255,201,20,.25) 1.6px, transparent 1.7px),
+      linear-gradient(160deg,#fff3d6,#ffe3a3);
+    background-size:18px 18px, cover;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:8px; text-align:center; overflow:hidden; }
+  #center h2 { font-size:clamp(20px,5vw,38px); margin:2px 0; color:var(--red);
+    text-shadow:2.5px 2.5px 0 var(--ink); }
+  #diceRow { font-size:clamp(44px,11vw,84px); line-height:1.05; letter-spacing:6px; }
+  #banner { font-weight:900; font-size:clamp(15px,3.6vw,22px); background:var(--ink); color:var(--yellow);
+    border-radius:10px; padding:7px 14px; margin:6px 0; max-width:100%; }
+  #cardBanner { display:none; background:#fff; border:3.5px solid var(--ink); border-radius:12px;
+    padding:9px 14px; font-weight:800; font-size:clamp(14px,3.2vw,19px); margin:6px 0;
+    box-shadow:4px 4px 0 var(--ink); transform:rotate(-1deg); max-width:96%; }
+  #actionBtns { display:flex; flex-wrap:wrap; justify-content:center; }
+  #actionBtns button { font-size:clamp(15px,3.6vw,20px); padding:10px 16px; }
+  /* 下方面板 */
+  .panels { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px) { .panels { grid-template-columns:1fr; } }
+  .propCard { display:inline-block; vertical-align:top; width:172px; margin:5px; background:#fff;
+    border:3px solid var(--ink); border-radius:10px; overflow:hidden; box-shadow:4px 4px 0 var(--ink);
+    font-size:14px; }
+  .propCard .pbar { padding:5px 8px; font-weight:900; font-size:16px; color:#fff;
+    text-shadow:1.5px 1.5px 0 rgba(0,0,0,.5); border-bottom:3px solid var(--ink); }
+  .propCard .pbody { padding:7px 9px; line-height:1.5; font-weight:700; }
+  .propCard button { font-size:13px; padding:6px 9px; min-height:36px; margin:2px 2px 2px 0; }
+  #logBox { max-height:300px; overflow-y:auto; font-size:15px; line-height:1.65; font-weight:600; }
+  #logBox div { border-bottom:1.5px dashed rgba(20,16,12,.3); padding:3px 0; }
+  .alertBanner { background:var(--red); color:#fff; border:4px solid var(--ink); border-radius:12px;
+    padding:14px 16px; margin-bottom:14px; font-size:18px; font-weight:900;
+    box-shadow:6px 6px 0 var(--ink); text-shadow:1.5px 1.5px 0 rgba(0,0,0,.4); }
+  .winBanner { background:var(--yellow); border:4px solid var(--ink); border-radius:12px;
+    padding:18px; margin-bottom:14px; font-size:24px; font-weight:900; text-align:center;
+    box-shadow:6px 6px 0 var(--ink); }
+  .tradeCheck { display:block; font-size:16px; font-weight:700; padding:5px 0; }
+  .tradeCheck input { width:20px; height:20px; vertical-align:middle; }
+  table.rentTable { border-collapse:collapse; width:100%; font-size:16px; font-weight:700; }
+  table.rentTable td { border:2px solid var(--ink); padding:6px 10px; background:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏠 地產大亨</h1>
+  <span class="small">歡樂線上桌遊吧・2–4 人連線・AI 補位</span>
+</header>
+<div class="wrap">
+  <div id="toast"></div>
+
+  <!-- 大廳 -->
+  <section id="lobby" class="card">
+    <h2>進入遊戲</h2>
+    <div id="joinForm">
+      <label class="small">你的暱稱</label>
+      <input type="text" id="nickname" maxlength="12" placeholder="例如：小明">
+      <button id="createBtn" class="green">建立房間</button>
+      <hr>
+      <label class="small">用房間代碼加入朋友的房間</label>
+      <input type="text" id="joinCode" maxlength="5" placeholder="5 碼代碼" style="text-transform:uppercase">
+      <button id="joinBtn" class="secondary">加入房間</button>
+    </div>
+    <div id="roomInfo" class="hidden">
+      <div class="small" style="text-align:center">房間代碼（分享給朋友）</div>
+      <div class="code" id="roomCodeText"></div>
+      <div id="lobbyPlayers"></div>
+      <div id="hostBtns" class="hidden">
+        <button id="addAiBtn" class="secondary">＋ 加入 AI</button>
+        <button id="startBtn" class="green">開始遊戲（2–4 人）</button>
+      </div>
+      <p class="small" id="lobbyHint">等待房主開始遊戲…</p>
+      <button id="leaveBtn" class="ghost smallBtn">離開房間</button>
+    </div>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="game" class="hidden">
+    <div id="winBanner" class="winBanner hidden"></div>
+    <div id="debtBanner" class="alertBanner hidden"></div>
+    <div id="tradeBanner" class="alertBanner hidden" style="background:var(--blue)"></div>
+    <div id="playerBar"></div>
+    <div id="board"></div>
+    <div class="panels">
+      <div class="card">
+        <h2>我的地產</h2>
+        <div id="myProps"><span class="small">還沒有地產，擲骰買地吧！</span></div>
+        <div style="margin-top:10px">
+          <button id="tradeBtn" class="secondary">🤝 提出交易</button>
+          <button id="rematchBtn" class="ghost hidden">重開遊戲（房主）</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>遊戲紀錄</h2>
+        <div id="logBox"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>規則說明</h2>
+      <div style="font-size:15px;line-height:1.75;font-weight:600">
+        <p>🎲 輪到你時擲兩顆骰子前進，經過或停在起點領 $200。擲出雙骰可再擲一次，連續三次雙骰直接入獄。</p>
+        <p>🏠 停在無主地產可買下（不拍賣）；停在別人的地產要付租金。集滿同色地產租金加倍，並可平均蓋房（最多 4 棟再升級旅館）。</p>
+        <p>🚂 車站租金依擁有數量 $25／50／100／200；💡🚰 公共事業租金為骰子點數 ×4（兩間都擁有 ×10）。</p>
+        <p>🔒 入獄後：繳 $50 保釋金、用免獄卡，或試擲雙骰（失敗 3 次須繳錢並依點數前進）。在獄中仍可收租、蓋房、交易。</p>
+        <p>🏦 抵押地產可拿半價現金，贖回需付抵押值＋10% 利息。抵押中的地產不收租，也擋住同色蓋房。</p>
+        <p>🤝 自己回合可向其他玩家提出交易（現金＋地產交換，有建築的街道不可交易）。</p>
+        <p>💸 付不出錢時進入債務階段：賣建築／抵押籌錢後繳清；籌不出來就破產，資產全給債權人（欠銀行則地產歸還銀行）。最後一位未破產者獲勝；滿 60 回合以淨資產最高者獲勝。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 地產詳情 -->
+<div class="modal" id="detailModal">
+  <div class="box">
+    <h2 id="detailTitle"></h2>
+    <div id="detailBody"></div>
+    <button id="detailClose" class="secondary">關閉</button>
+  </div>
+</div>
+
+<!-- 交易 -->
+<div class="modal" id="tradeModal">
+  <div class="box">
+    <h2>🤝 提出交易</h2>
+    <label class="small">交易對象</label>
+    <select id="tradeTarget"></select>
+    <label class="small">我出多少現金</label>
+    <input type="number" id="tradeOfferCash" min="0" value="0">
+    <div class="small">我出的地產</div>
+    <div id="tradeOfferProps"></div>
+    <label class="small">我要對方出多少現金</label>
+    <input type="number" id="tradeRequestCash" min="0" value="0">
+    <div class="small">我要對方的地產</div>
+    <div id="tradeRequestProps"></div>
+    <button id="tradeSubmit" class="green">送出交易提案</button>
+    <button id="tradeClose" class="ghost">取消</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+var session = null;
+try { session = JSON.parse(localStorage.getItem('monopoly_session') || 'null'); } catch (e) { session = null; }
+var state = null;
+var seenCardSeq = 0;
+var DICE_FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.style.display = 'none'; }, 3200);
+}
+function api(path, body) {
+  return fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  }).then(function (res) {
+    return res.json().then(function (data) {
+      if (!res.ok) throw new Error(data.error || '發生錯誤');
+      return data;
+    });
+  });
+}
+function saveSession() { localStorage.setItem('monopoly_session', JSON.stringify(session)); }
+function clearSession() { session = null; state = null; localStorage.removeItem('monopoly_session'); }
+function act(action, extra) {
+  if (!session) return;
+  var body = { token: session.token };
+  if (extra) for (var k in extra) body[k] = extra[k];
+  api('api/rooms/' + session.roomCode + '/' + action, body)
+    .then(refresh)
+    .catch(function (e) { toast(e.message); refresh(); });
+}
+function refresh() {
+  if (!session) { render(); return; }
+  api('api/rooms/' + session.roomCode + '/state?token=' + encodeURIComponent(session.token))
+    .then(function (s) { state = s; render(); })
+    .catch(function (e) {
+      if (/驗證|找不到/.test(e.message)) { clearSession(); render(); }
+    });
+}
+
+// 棋盤位置 -> 11x11 格線 (row, col) 1 起算
+function spacePos(idx) {
+  if (idx === 0) return [11, 11];
+  if (idx < 10) return [11, 11 - idx];
+  if (idx === 10) return [11, 1];
+  if (idx < 20) return [11 - (idx - 10), 1];
+  if (idx === 20) return [1, 1];
+  if (idx < 30) return [1, idx - 19];
+  if (idx === 30) return [1, 11];
+  return [11 - (idx - 30), 11];
+}
+function phaseText() {
+  if (!state || state.phase !== 'playing') return '';
+  var cur = state.players[state.currentIdx];
+  var mine = state.you && state.you.isCurrent;
+  var who = mine ? '輪到你' : '輪到 ' + cur.name;
+  switch (state.turnPhase) {
+    case 'preRoll': return who + '：擲骰子！';
+    case 'buy': {
+      var b = state.board[state.pending.spaceIdx];
+      return (state.pending.playerIdx === state.you.index ? '你要' : state.players[state.pending.playerIdx].name + ' 考慮') +
+        '買下「' + b.name + '」$' + b.price + '？';
+    }
+    case 'postRoll': return who + '：可蓋房／交易，然後結束回合';
+    case 'jailChoice': return who + ' 在監獄：繳保釋金、用免獄卡或試擲雙骰';
+    case 'debt': return state.players[state.pending.playerIdx].name + ' 債務籌錢中…';
+    case 'trade': return '交易等待 ' + state.players[state.pendingTrade.toIdx].name + ' 回覆…';
+    default: return who;
+  }
+}
+function render() {
+  var inRoom = !!session;
+  $('joinForm').classList.toggle('hidden', inRoom);
+  $('roomInfo').classList.toggle('hidden', !inRoom);
+  if (!inRoom || !state) {
+    $('game').classList.add('hidden');
+    $('lobby').classList.remove('hidden');
+    return;
+  }
+  $('roomCodeText').textContent = state.roomCode;
+  var isHost = state.you && state.you.isHost;
+  $('hostBtns').classList.toggle('hidden', !(isHost && state.phase === 'lobby'));
+  $('lobbyHint').textContent = state.phase === 'lobby'
+    ? (isHost ? '加入 AI 或等朋友加入（2–4 人）後按開始' : '等待房主開始遊戲…')
+    : '';
+  $('lobbyPlayers').innerHTML = state.players.map(function (p, i) {
+    return '<div style="font-size:17px;font-weight:800;padding:6px 0">' +
+      '<span class="tokenDot" style="background:' + p.color + '">' + (i + 1) + '</span> ' +
+      esc(p.name) + (p.isHost ? ' 👑房主' : '') + (p.isAI ? ' 🤖' : '') +
+      ' <span class="online' + (p.online ? '' : ' offline') + '"></span>' +
+      (p.wins ? ' 🏆×' + p.wins : '') + '</div>';
+  }).join('');
+
+  if (state.phase === 'lobby') {
+    $('game').classList.add('hidden');
+    $('lobby').classList.remove('hidden');
+    return;
+  }
+  $('lobby').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  renderGame();
+}
+function renderGame() {
+  // 玩家列
+  $('playerBar').innerHTML = state.players.map(function (p, i) {
+    var cur = state.phase === 'playing' && state.currentIdx === i;
+    return '<div class="pchip' + (cur ? ' current' : '') + (p.bankrupt ? ' bankrupt' : '') + '">' +
+      '<div class="pname"><span class="tokenDot" style="background:' + p.color + '">' + (i + 1) + '</span>' +
+      esc(p.name) + (p.isAI ? ' 🤖' : '') + (cur ? ' 🎲' : '') +
+      ' <span class="online' + (p.online ? '' : ' offline') + '"></span></div>' +
+      '<div>💵 $' + p.cash + '｜淨資產 $' + p.netWorth + '</div>' +
+      '<div class="small">地產 ' + p.properties.length + ' 塊' +
+      (p.inJail ? '｜🔒 監獄中' : '') + (p.jailCards ? '｜免獄卡×' + p.jailCards : '') +
+      (p.bankrupt ? '｜💸 已破產' : '') + (p.wins ? '｜🏆×' + p.wins : '') + '</div></div>';
+  }).join('');
+
+  // 勝負橫幅
+  var win = $('winBanner');
+  if (state.phase === 'finished' && state.winnerIdx >= 0) {
+    win.classList.remove('hidden');
+    win.innerHTML = '🏆 冠軍是 ' + esc(state.players[state.winnerIdx].name) +
+      '！（淨資產 $' + state.players[state.winnerIdx].netWorth + '）' +
+      (state.you.isHost ? '<br><button class="green" onclick="act(\'rematch\')">再來一局（回大廳）</button>' : '');
+  } else win.classList.add('hidden');
+  $('rematchBtn').classList.toggle('hidden', !state.you.isHost);
+
+  // 債務橫幅
+  var debt = $('debtBanner');
+  if (state.pending && state.pending.type === 'debt') {
+    var d = state.pending;
+    var me = d.playerIdx === state.you.index;
+    var creditor = d.creditorIdx >= 0 ? state.players[d.creditorIdx].name : '銀行';
+    debt.classList.remove('hidden');
+    debt.innerHTML = '⚠️ ' + esc(state.players[d.playerIdx].name) + ' 需付 $' + d.amount +
+      ' 給 ' + esc(creditor) + '（' + esc(d.reason || '') + '）' +
+      (me ? '<br><span style="font-size:15px">現金不足：請在下方「我的地產」賣建築或抵押地產籌錢，籌夠後按繳清；籌不出來只能宣告破產。</span>' +
+        '<br><button class="green" ' + (state.players[d.playerIdx].cash >= d.amount ? '' : 'disabled') +
+        ' onclick="act(\'pay-debt\')">繳清債務 $' + d.amount + '</button>' +
+        '<button class="danger" onclick="if(confirm(\'確定宣告破產？資產將全數轉給債權人\'))act(\'bankrupt\')">宣告破產</button>' : '');
+  } else debt.classList.add('hidden');
+
+  // 交易橫幅
+  var tb = $('tradeBanner');
+  if (state.pendingTrade) {
+    var t = state.pendingTrade;
+    var names = function (list) {
+      return list.map(function (i) { return '「' + state.board[i].name + '」'; }).join('、') || '無';
+    };
+    tb.classList.remove('hidden');
+    tb.innerHTML = '🤝 ' + esc(state.players[t.fromIdx].name) + ' 向 ' + esc(state.players[t.toIdx].name) +
+      ' 提出交易：出 $' + t.offerCash + '＋' + names(t.offerProps) +
+      '，換 $' + t.requestCash + '＋' + names(t.requestProps) +
+      (state.you.legal.tradeResponder
+        ? '<br><button class="green" onclick="act(\'trade-respond\',{accept:true})">接受交易</button>' +
+          '<button class="danger" onclick="act(\'trade-respond\',{accept:false})">拒絕</button>'
+        : state.you.legal.tradeProposer
+          ? '<br><button class="ghost" onclick="act(\'trade-cancel\')">取消提案</button>'
+          : '');
+  } else tb.classList.add('hidden');
+
+  renderBoard();
+  renderMyProps();
+
+  $('logBox').innerHTML = state.log.slice().reverse().map(function (line) {
+    return '<div>' + esc(line) + '</div>';
+  }).join('');
+  $('tradeBtn').disabled = !state.you.legal.canTrade;
+}
+function renderBoard() {
+  var board = $('board');
+  var html = '';
+  state.board.forEach(function (space) {
+    var pos = spacePos(space.idx);
+    var corner = [0, 10, 20, 30].indexOf(space.idx) >= 0;
+    var barColor = space.color || (space.type === 'station' ? '#333' :
+      space.type === 'utility' ? '#f2c705' : space.type === 'chance' ? '#e63946' :
+      space.type === 'community' ? '#1d6fb8' : '#bbb');
+    var houses = '';
+    if (space.houses === 5) houses = '<div class="houses">🏨</div>';
+    else if (space.houses > 0) houses = '<div class="houses">' + '🏠'.repeat(space.houses) + '</div>';
+    var tokens = state.players.map(function (p, i) {
+      if (p.bankrupt || p.position !== space.idx) return '';
+      return '<span class="ptoken" style="background:' + p.color + '">' + (i + 1) + '</span>';
+    }).join('');
+    html += '<div class="space' + (corner ? ' corner' : '') + (space.mortgaged ? ' mortgaged' : '') +
+      '" style="grid-row:' + pos[0] + ';grid-column:' + pos[1] + '" onclick="showDetail(' + space.idx + ')">' +
+      '<div class="bar" style="background:' + barColor + '">' + houses + '</div>' +
+      (corner || !space.price ? '<div class="sicon">' + (space.icon || '') + '</div>' : '') +
+      '<div class="sname">' + esc(space.name) + '</div>' +
+      (space.price ? '<div class="sprice">$' + space.price + (space.mortgaged ? ' 抵押中' : '') + '</div>' : '') +
+      '<div class="tokens">' + tokens + '</div>' +
+      (space.owner >= 0
+        ? '<div class="ownerStrip" style="background:' + state.players[space.owner].color + '"></div>' : '') +
+      '</div>';
+  });
+  // 中央面板
+  var dice = state.dice
+    ? DICE_FACES[state.dice[0]] + DICE_FACES[state.dice[1]]
+    : '🎲🎲';
+  var cardHtml = '';
+  if (state.lastCard) {
+    cardHtml = '<div id="cardBanner" style="display:block">' +
+      (state.lastCard.deck === 'chance' ? '❓ 機會' : '🎴 命運') + '：' +
+      esc(state.lastCard.playerName) + '「' + esc(state.lastCard.text) + '」</div>';
+  }
+  html += '<div id="center"><h2>地產大亨</h2>' +
+    '<div class="small" style="font-weight:900">第 ' + state.round + ' / ' + state.maxRounds + ' 回合</div>' +
+    '<div id="diceRow">' + dice + '</div>' +
+    '<div id="banner">' + esc(state.phase === 'finished' ? '遊戲結束' : phaseText()) + '</div>' +
+    cardHtml +
+    '<div id="actionBtns">' + actionButtons() + '</div></div>';
+  board.innerHTML = html;
+}
+function actionButtons() {
+  if (state.phase !== 'playing' || !state.you) return '';
+  var legal = state.you.legal;
+  var btns = '';
+  if (legal.canRoll) btns += '<button class="green" onclick="act(\'roll\')">🎲 擲骰子</button>';
+  if (legal.canBuy) {
+    var space = state.board[state.pending.spaceIdx];
+    var afford = state.players[state.you.index].cash >= space.price;
+    btns += '<button class="green" ' + (afford ? '' : 'disabled') +
+      ' onclick="act(\'buy\')">🏠 買下 $' + space.price + '</button>' +
+      '<button class="ghost" onclick="act(\'decline\')">不買</button>' +
+      (afford ? '' : '<div class="small">現金不足，可先在下方抵押地產籌錢</div>');
+  }
+  if (legal.canJailChoice) {
+    var me = state.players[state.you.index];
+    btns += '<button class="green" onclick="act(\'pay-jail\')">繳保釋金 $50 出獄</button>' +
+      (me.jailCards ? '<button class="secondary" onclick="act(\'use-jail-card\')">用免獄卡</button>' : '') +
+      '<button class="ghost" onclick="act(\'roll-jail\')">試擲雙骰（失敗 ' + me.jailTurns + '/3）</button>';
+  }
+  if (legal.canEndTurn) btns += '<button class="secondary" onclick="act(\'end-turn\')">結束回合 ➡️</button>';
+  return btns;
+}
+function renderMyProps() {
+  var me = state.players[state.you.index];
+  var legal = state.you.legal;
+  if (!me.properties.length) {
+    $('myProps').innerHTML = '<span class="small">還沒有地產，擲骰買地吧！</span>';
+    return;
+  }
+  var sorted = me.properties.slice().sort(function (a, b) { return a - b; });
+  $('myProps').innerHTML = sorted.map(function (idx) {
+    var s = state.board[idx];
+    var barColor = s.color || (s.type === 'station' ? '#333' : '#f2c705');
+    var info = '';
+    if (s.type === 'street') {
+      info = '租金 $' + s.rents[s.houses] + (s.houses === 5 ? '（旅館）' :
+        s.houses ? '（' + s.houses + ' 棟房）' : '（空地，集滿同色加倍）') +
+        '<br>蓋房 $' + s.houseCost + '／棟';
+    } else if (s.type === 'station') info = '租金 $25／50／100／200（依車站數）';
+    else info = '租金 骰點 ×4（兩間 ×10）';
+    if (s.mortgaged) info += '<br>⚠️ 抵押中，贖回 $' + Math.ceil(s.mortgage * 11 / 10);
+    var btns = '';
+    if (s.type === 'street' && legal.canBuild && !s.mortgaged && s.houses < 5) {
+      btns += '<button class="green" onclick="act(\'build\',{spaceIdx:' + idx + '})">' +
+        (s.houses === 4 ? '蓋旅館' : '蓋房') + ' $' + s.houseCost + '</button>';
+    }
+    if (s.type === 'street' && s.houses > 0 && legal.canManage) {
+      btns += '<button class="ghost" onclick="act(\'sell-building\',{spaceIdx:' + idx + '})">賣建築 +$' +
+        (s.houseCost / 2) + '</button>';
+    }
+    if (!s.mortgaged && legal.canManage) {
+      btns += '<button class="secondary" onclick="act(\'mortgage\',{spaceIdx:' + idx + '})">抵押 +$' +
+        s.mortgage + '</button>';
+    }
+    if (s.mortgaged && legal.canBuild) {
+      btns += '<button class="green" onclick="act(\'unmortgage\',{spaceIdx:' + idx + '})">贖回 $' +
+        Math.ceil(s.mortgage * 11 / 10) + '</button>';
+    }
+    return '<div class="propCard"><div class="pbar" style="background:' + barColor + '">' +
+      esc(s.name) + '</div><div class="pbody">買價 $' + s.price + '<br>' + info +
+      '<div>' + btns + '</div></div></div>';
+  }).join('');
+}
+function showDetail(idx) {
+  if (!state) return;
+  var s = state.board[idx];
+  $('detailTitle').textContent = (s.icon || '') + ' ' + s.name;
+  var html = '';
+  if (s.owner >= 0) {
+    html += '<p>擁有者：<b>' + esc(state.players[s.owner].name) + '</b>' +
+      (s.mortgaged ? '（抵押中，不收租）' : '') +
+      (s.houses === 5 ? '｜🏨 旅館' : s.houses ? '｜🏠×' + s.houses : '') + '</p>';
+  } else if (s.price) html += '<p>目前無主，可購買。</p>';
+  if (s.type === 'street') {
+    var labels = ['空地租金', '1 棟房', '2 棟房', '3 棟房', '4 棟房', '旅館'];
+    html += '<p>買價 $' + s.price + '｜抵押 $' + s.mortgage + '｜蓋房 $' + s.houseCost + '／棟' +
+      '｜' + esc(s.groupName) + '色地產（集滿空地租金加倍）</p><table class="rentTable">' +
+      labels.map(function (label, i) {
+        return '<tr><td>' + label + '</td><td>$' + s.rents[i] + '</td></tr>';
+      }).join('') + '</table>';
+  } else if (s.type === 'station') {
+    html += '<p>買價 $200｜抵押 $100</p><table class="rentTable">' +
+      [25, 50, 100, 200].map(function (r, i) {
+        return '<tr><td>擁有 ' + (i + 1) + ' 座車站</td><td>$' + r + '</td></tr>';
+      }).join('') + '</table>';
+  } else if (s.type === 'utility') {
+    html += '<p>買價 $150｜抵押 $75<br>租金：骰子點數 ×4；兩間公共事業都擁有時 ×10。</p>';
+  } else if (s.type === 'tax') html += '<p>停在此格繳 $' + s.amount + ' 給銀行。</p>';
+  else if (s.type === 'chance') html += '<p>抽一張機會卡。</p>';
+  else if (s.type === 'community') html += '<p>抽一張命運卡。</p>';
+  else if (s.type === 'go') html += '<p>經過或停在此格領 $200。</p>';
+  else if (s.type === 'jail') html += '<p>探監格：只是路過沒事；入獄的玩家在此等待出獄。</p>';
+  else if (s.type === 'parking') html += '<p>免費休息，什麼事都不會發生。</p>';
+  else if (s.type === 'goToJail') html += '<p>直接入獄，不領 $200。</p>';
+  $('detailBody').innerHTML = html;
+  $('detailModal').style.display = 'flex';
+}
+
+// 交易視窗
+function openTrade() {
+  if (!state) return;
+  var others = state.players.map(function (p, i) { return { p: p, i: i }; })
+    .filter(function (x) { return x.i !== state.you.index && !x.p.bankrupt; });
+  $('tradeTarget').innerHTML = others.map(function (x) {
+    return '<option value="' + x.i + '">' + esc(x.p.name) + '（現金 $' + x.p.cash + '）</option>';
+  }).join('');
+  renderTradeProps();
+  $('tradeModal').style.display = 'flex';
+}
+function tradeCheckboxes(ownerIdx, cls) {
+  var props = state.players[ownerIdx].properties;
+  if (!props.length) return '<span class="small">（沒有地產）</span>';
+  return props.map(function (idx) {
+    var s = state.board[idx];
+    var hasBuildings = s.type === 'street' && state.board.some(function (o) {
+      return o.type === 'street' && o.group === s.group && o.houses > 0;
+    });
+    return '<label class="tradeCheck"><input type="checkbox" class="' + cls + '" value="' + idx + '"' +
+      (hasBuildings ? ' disabled' : '') + '> ' + esc(s.name) + '（$' + s.price +
+      (s.mortgaged ? '，抵押中' : '') + (hasBuildings ? '，有建築不可交易' : '') + '）</label>';
+  }).join('');
+}
+function renderTradeProps() {
+  $('tradeOfferProps').innerHTML = tradeCheckboxes(state.you.index, 'offerProp');
+  var target = Number($('tradeTarget').value);
+  $('tradeRequestProps').innerHTML = isNaN(target) ? '' : tradeCheckboxes(target, 'requestProp');
+}
+function checkedValues(cls) {
+  return Array.prototype.map.call(document.querySelectorAll('.' + cls + ':checked'),
+    function (el) { return Number(el.value); });
+}
+
+// 事件綁定
+$('createBtn').onclick = function () {
+  api('api/rooms', { nickname: $('nickname').value })
+    .then(function (d) {
+      session = { roomCode: d.roomCode, playerId: d.playerId, token: d.token };
+      saveSession(); refresh();
+    })
+    .catch(function (e) { toast(e.message); });
+};
+$('joinBtn').onclick = function () {
+  var code = $('joinCode').value.trim().toUpperCase();
+  if (code.length !== 5) { toast('請輸入 5 碼房間代碼'); return; }
+  api('api/rooms/' + code + '/join', { nickname: $('nickname').value })
+    .then(function (d) {
+      session = { roomCode: code, playerId: d.playerId, token: d.token };
+      saveSession(); refresh();
+    })
+    .catch(function (e) { toast(e.message); });
+};
+$('addAiBtn').onclick = function () { act('ai'); };
+$('startBtn').onclick = function () { act('start'); };
+$('leaveBtn').onclick = function () { clearSession(); render(); };
+$('rematchBtn').onclick = function () { act('rematch'); };
+$('detailClose').onclick = function () { $('detailModal').style.display = 'none'; };
+$('detailModal').onclick = function (e) { if (e.target === this) this.style.display = 'none'; };
+$('tradeBtn').onclick = openTrade;
+$('tradeClose').onclick = function () { $('tradeModal').style.display = 'none'; };
+$('tradeTarget').onchange = renderTradeProps;
+$('tradeSubmit').onclick = function () {
+  $('tradeModal').style.display = 'none';
+  act('trade', {
+    targetIdx: Number($('tradeTarget').value),
+    offerCash: Number($('tradeOfferCash').value) || 0,
+    requestCash: Number($('tradeRequestCash').value) || 0,
+    offerProps: checkedValues('offerProp'),
+    requestProps: checkedValues('requestProp')
+  });
+};
+
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>

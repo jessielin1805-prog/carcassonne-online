@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNO 線上對戰｜歡樂線上桌遊吧</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: #1b2a6b;
+    background-image: radial-gradient(circle, rgba(255,255,255,.14) 1.6px, transparent 1.7px);
+    background-size: 22px 22px;
+    color: #222; min-height: 100vh;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 12px; }
+  h1.logo {
+    text-align: center; color: #ffd23f; margin: 10px 0 2px; font-size: 44px; letter-spacing: 2px;
+    text-shadow: 3px 3px 0 #d62828, 6px 6px 0 rgba(0,0,0,.45);
+    -webkit-text-stroke: 2px #111;
+  }
+  .subtitle { text-align: center; color: #fff; font-weight: 700; margin-bottom: 14px; font-size: 17px; }
+  .panel {
+    background: #fff8e7; border: 4px solid #111; border-radius: 18px;
+    box-shadow: 7px 7px 0 rgba(0,0,0,.45); padding: 16px; margin-bottom: 16px;
+  }
+  .hidden { display: none !important; }
+  button {
+    font-family: inherit; font-weight: 900; cursor: pointer;
+    border: 3px solid #111; border-radius: 14px; padding: 12px 20px; font-size: 18px;
+    background: #ffd23f; color: #111; box-shadow: 4px 4px 0 #111;
+    transition: transform .06s;
+  }
+  button:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 #111; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.red { background: #e63946; color: #fff; }
+  button.green { background: #2a9d4a; color: #fff; }
+  button.blue { background: #2277dd; color: #fff; }
+  input[type=text] {
+    font-family: inherit; font-size: 19px; font-weight: 700; padding: 11px 14px;
+    border: 3px solid #111; border-radius: 12px; width: 100%; margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  input.nickname { text-transform: none; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1; }
+  .small { font-size: 14px; color: #555; }
+  .roomCodeBig { font-size: 46px; font-weight: 900; letter-spacing: 8px; text-align: center; color: #d62828; }
+  .playerRow {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 18px;
+    border-bottom: 2px dashed #ccc;
+  }
+  .online { width: 13px; height: 13px; border-radius: 50%; background: #2a9d4a; border: 2px solid #111; flex: none; }
+  .online.offline { background: #bbb; }
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: #111; color: #ffd23f; font-weight: 900; font-size: 18px;
+    padding: 13px 24px; border-radius: 14px; border: 3px solid #ffd23f;
+    display: none; z-index: 99; max-width: 92vw; text-align: center;
+  }
+
+  /* ===== 遊戲畫面 ===== */
+  .statusBar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    font-weight: 900; font-size: 18px;
+  }
+  .badge {
+    display: inline-block; padding: 5px 14px; border: 3px solid #111; border-radius: 999px;
+    background: #fff; font-weight: 900;
+  }
+  .badge.turn { background: #ffd23f; }
+  .playersGrid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .playerCard {
+    flex: 1 1 130px; background: #fff; border: 3px solid #111; border-radius: 14px;
+    padding: 9px 11px; box-shadow: 4px 4px 0 rgba(0,0,0,.35); position: relative;
+  }
+  .playerCard.current { background: #fff3b0; outline: 4px solid #e63946; }
+  .playerCard.me { background: #dff3ff; }
+  .playerCard .pname { font-weight: 900; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .playerCard .pcount { font-size: 26px; font-weight: 900; }
+  .playerCard .pscore { font-size: 14px; color: #555; font-weight: 700; }
+  .unoTag {
+    position: absolute; top: -13px; right: -6px; background: #e63946; color: #fff;
+    border: 3px solid #111; border-radius: 999px; padding: 2px 11px; font-weight: 900;
+    transform: rotate(8deg); font-size: 15px;
+  }
+
+  .tableArea {
+    display: flex; align-items: center; justify-content: center; gap: 26px; flex-wrap: wrap;
+    padding: 14px 6px 6px;
+  }
+  .pileWrap { text-align: center; }
+  .pileLabel { font-weight: 900; color: #fff; font-size: 16px; margin-top: 7px; text-shadow: 2px 2px 0 #111; }
+  .colorBanner {
+    text-align: center; font-size: 27px; font-weight: 900; color: #fff;
+    text-shadow: 2px 2px 0 #111; margin: 4px 0 0;
+  }
+  .colorDot {
+    display: inline-block; width: 30px; height: 30px; border-radius: 50%;
+    border: 4px solid #111; vertical-align: -6px; margin-right: 8px;
+  }
+  .dirArrow { font-size: 40px; color: #ffd23f; text-shadow: 3px 3px 0 #111; font-weight: 900; }
+
+  /* ===== UNO 卡牌 ===== */
+  .unoCard {
+    width: 96px; height: 144px; border-radius: 14px; border: 4px solid #111;
+    position: relative; flex: none; overflow: hidden;
+    box-shadow: 4px 5px 0 rgba(0,0,0,.4); user-select: none;
+    font-weight: 900; color: #fff;
+  }
+  .unoCard.big { width: 132px; height: 198px; border-radius: 18px; }
+  .unoCard .oval {
+    position: absolute; inset: 9% 7%; background: #fff; border-radius: 50%;
+    transform: rotate(-24deg);
+  }
+  .unoCard .symbol {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 56px; z-index: 2;
+  }
+  .unoCard.big .symbol { font-size: 78px; }
+  .unoCard .corner {
+    position: absolute; font-size: 19px; z-index: 3; line-height: 1;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.35);
+  }
+  .unoCard.big .corner { font-size: 26px; }
+  .unoCard .corner.tl { top: 6px; left: 8px; }
+  .unoCard .corner.br { bottom: 6px; right: 8px; transform: rotate(180deg); }
+  .unoCard.red { background: #e63946; } .unoCard.red .symbol { color: #e63946; }
+  .unoCard.yellow { background: #ffb703; } .unoCard.yellow .symbol { color: #e08e00; }
+  .unoCard.green { background: #2a9d4a; } .unoCard.green .symbol { color: #2a9d4a; }
+  .unoCard.blue { background: #2277dd; } .unoCard.blue .symbol { color: #2277dd; }
+  .unoCard.wild { background: #222; }
+  .unoCard .wildCircle {
+    width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff;
+    background: conic-gradient(#e63946 0 25%, #2277dd 0 50%, #2a9d4a 0 75%, #ffb703 0);
+  }
+  .unoCard.big .wildCircle { width: 88px; height: 88px; }
+  .unoCard .wildPlus { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 44px; z-index: 3; text-shadow: 2px 2px 0 #111; }
+  .unoCard.big .wildPlus { font-size: 62px; }
+  .unoCard.back {
+    background: #d62828; display: flex; align-items: center; justify-content: center;
+  }
+  .unoCard.back .backText {
+    color: #ffd23f; font-size: 34px; transform: rotate(-18deg);
+    -webkit-text-stroke: 1.5px #111; text-shadow: 3px 3px 0 #111;
+  }
+  .unoCard.big.back .backText { font-size: 48px; }
+  button.deckBtn { background: none; border: none; box-shadow: none; padding: 0; }
+  button.deckBtn:active { transform: translate(2px,2px); }
+  button.deckBtn:disabled { opacity: .75; }
+
+  .handArea {
+    display: flex; gap: 10px; overflow-x: auto; padding: 20px 6px 14px;
+    min-height: 178px; align-items: flex-end;
+  }
+  .handCard { transition: transform .12s; cursor: default; }
+  .handCard.playable { cursor: pointer; transform: translateY(-14px); outline: 4px solid #ffd23f; }
+  .handCard.playable:hover { transform: translateY(-22px) scale(1.05); }
+  .handCard.dim { filter: saturate(.45) brightness(.82); }
+
+  .unoBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 2px; }
+  #unoBtn {
+    background: #e63946; color: #fff; font-size: 34px; padding: 14px 46px; border-radius: 999px;
+    animation: pulse .55s infinite alternate;
+  }
+  #catchBtn {
+    background: #7b2d8b; color: #fff; font-size: 26px; padding: 14px 34px; border-radius: 999px;
+    animation: pulse .55s infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.09); } }
+
+  .logBox {
+    background: #fff; border: 3px solid #111; border-radius: 14px; padding: 10px 14px;
+    max-height: 190px; overflow-y: auto; font-size: 16px; line-height: 1.55;
+  }
+  .logBox div:last-child { font-weight: 900; }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modalBox {
+    background: #fff8e7; border: 4px solid #111; border-radius: 20px;
+    box-shadow: 8px 8px 0 rgba(0,0,0,.5); padding: 22px; text-align: center; max-width: 480px; width: 100%;
+  }
+  .colorPick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .colorPick button { font-size: 26px; padding: 26px 10px; color: #fff; }
+  .colorPick .cp-red { background: #e63946; } .colorPick .cp-yellow { background: #ffb703; color: #111; }
+  .colorPick .cp-green { background: #2a9d4a; } .colorPick .cp-blue { background: #2277dd; }
+
+  details.rules { font-size: 16px; line-height: 1.65; }
+  details.rules summary { font-weight: 900; font-size: 19px; cursor: pointer; }
+  .rankRow { display: flex; justify-content: space-between; font-size: 20px; font-weight: 900;
+    padding: 9px 12px; border-bottom: 2px dashed #ccc; }
+  @media (max-width: 560px) {
+    h1.logo { font-size: 34px; }
+    .unoCard { width: 84px; height: 126px; }
+    .unoCard .symbol { font-size: 48px; }
+    .unoCard.big { width: 112px; height: 168px; }
+    .unoCard.big .symbol { font-size: 66px; }
+    .handArea { min-height: 158px; }
+    .colorBanner { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="logo">UNO 線上對戰</h1>
+  <div class="subtitle">🎴 歡樂線上桌遊吧・2–8 人連線・可加 AI 補位</div>
+
+  <!-- 首頁 -->
+  <div id="homeScreen" class="panel hidden">
+    <label style="font-weight:900;font-size:18px">你的暱稱</label>
+    <input type="text" id="nickname" class="nickname" maxlength="12" placeholder="例如：小明">
+    <div class="row">
+      <button class="red" onclick="createRoom()">建立房間</button>
+    </div>
+    <hr style="border:2px dashed #bbb;margin:18px 0">
+    <label style="font-weight:900;font-size:18px">加入朋友的房間（輸入 5 碼代碼）</label>
+    <input type="text" id="joinCode" maxlength="5" placeholder="例如：AB3K9">
+    <div class="row">
+      <button class="blue" onclick="joinRoom()">加入房間</button>
+    </div>
+  </div>
+
+  <!-- 大廳 -->
+  <div id="lobbyScreen" class="panel hidden">
+    <div style="text-align:center;font-weight:900;font-size:18px">房間代碼（傳給朋友）</div>
+    <div class="roomCodeBig" id="roomCodeBig">-----</div>
+    <div id="lobbyPlayers"></div>
+    <div id="hostControls" style="margin-top:14px">
+      <div class="row">
+        <button class="blue" id="addAiBtn" onclick="addAI()">＋ 加入 AI</button>
+        <button class="green" id="startBtn" onclick="startGame()">開始遊戲</button>
+      </div>
+      <p class="small">2–8 位玩家可開始，人不夠就加 AI 陪玩。</p>
+    </div>
+    <p id="waitHost" class="small" style="text-align:center;font-size:17px">等待房主開始遊戲…</p>
+    <div class="row" style="margin-top:10px">
+      <button onclick="leaveRoom()">離開房間</button>
+    </div>
+  </div>
+
+  <!-- 遊戲 -->
+  <div id="gameScreen" class="hidden">
+    <div class="panel">
+      <div class="statusBar">
+        <span class="badge" id="roundBadge">第 1 回合</span>
+        <span class="badge turn" id="turnBadge">等待中…</span>
+        <span class="badge" id="dirBadge">↻ 順時針</span>
+      </div>
+      <div class="playersGrid" id="playersGrid" style="margin-top:14px"></div>
+      <div class="tableArea">
+        <div class="pileWrap">
+          <button class="deckBtn" id="deckBtn" onclick="drawCard()" title="抽一張牌"></button>
+          <div class="pileLabel" id="deckLabel">牌堆</div>
+        </div>
+        <div class="dirArrow" id="dirArrow">↻</div>
+        <div class="pileWrap">
+          <div id="discardPile"></div>
+          <div class="pileLabel">棄牌堆</div>
+        </div>
+      </div>
+      <div class="colorBanner" id="colorBanner"></div>
+      <div class="unoBtns">
+        <button id="unoBtn" class="hidden" onclick="declareUno()">UNO！</button>
+        <button id="catchBtn" class="hidden" onclick="catchUno()">🫵 抓！沒喊 UNO</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="blue" id="drawBtn" onclick="drawCard()">抽一張牌</button>
+        <button id="passBtn" onclick="passTurn()">結束回合</button>
+      </div>
+      <p class="small" id="hintText" style="text-align:center;font-size:16px;font-weight:700"></p>
+    </div>
+    <div class="panel">
+      <div style="font-weight:900;font-size:19px">你的手牌 <span id="handCount"></span></div>
+      <div class="handArea" id="handArea"></div>
+    </div>
+    <div class="panel">
+      <div style="font-weight:900;font-size:19px;margin-bottom:8px">📢 戰況紀錄</div>
+      <div class="logBox" id="logBox"></div>
+    </div>
+  </div>
+
+  <!-- 回合結束 / 比賽結束 -->
+  <div id="endScreen" class="panel hidden">
+    <h2 id="endTitle" style="text-align:center;margin:4px 0 12px"></h2>
+    <div id="rankList"></div>
+    <div id="endHostControls" style="margin-top:16px">
+      <div class="row">
+        <button class="green" id="nextRoundBtn" onclick="nextRound()">下一回合</button>
+        <button class="red" onclick="rematch()">重開比賽（回大廳）</button>
+      </div>
+    </div>
+    <p id="endWaitHost" class="small" style="text-align:center;font-size:17px">等待房主…</p>
+    <div class="row" style="margin-top:10px">
+      <button onclick="leaveRoom()">離開房間</button>
+    </div>
+    <div style="font-weight:900;font-size:19px;margin:16px 0 8px">📢 戰況紀錄</div>
+    <div class="logBox" id="endLogBox"></div>
+  </div>
+
+  <div class="panel">
+    <details class="rules">
+      <summary>📖 玩法規則</summary>
+      <ul>
+        <li>2–8 人，每人發 7 張牌。輪到你時，打出一張與棄牌堆最上面<b>同色、同數字或同符號</b>的牌；萬用牌隨時可出並指定顏色。</li>
+        <li>沒牌可出（或不想出）就<b>抽 1 張</b>：抽到的牌若能出，可以馬上打出，也可以選擇結束回合。</li>
+        <li><b>🚫 跳過</b>：下一位跳過一回合。<b>🔄 迴轉</b>：方向反轉（2 人時等同跳過）。<b>+2</b>：下一位抽 2 張並跳過。<b>萬用 +4</b>：指定顏色，下一位抽 4 張並跳過。</li>
+        <li>本遊戲採輕鬆規則：+2 / +4 <b>不能疊加</b>反擊，萬用 +4 <b>不能質疑</b>。</li>
+        <li>打到剩 <b>1 張</b>時，要在 6 秒內按下大大的 <b>UNO！</b> 按鈕宣告；被別人按下「抓！」或超時沒喊，罰抽 2 張。</li>
+        <li>最先出完手牌的人贏得該回合，得到其他人剩餘手牌的分數（數字牌 = 牌面分、功能牌 20 分、萬用牌 50 分）。</li>
+        <li>比賽共 5 回合（或有人先到 500 分），累計分數最高者是總冠軍。</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- 選色視窗 -->
+<div id="colorModal" class="modal hidden">
+  <div class="modalBox">
+    <div style="font-size:26px;font-weight:900">選擇要變成的顏色</div>
+    <div class="colorPick">
+      <button class="cp-red" onclick="pickColor('red')">🔴 紅色</button>
+      <button class="cp-yellow" onclick="pickColor('yellow')">🟡 黃色</button>
+      <button class="cp-green" onclick="pickColor('green')">🟢 綠色</button>
+      <button class="cp-blue" onclick="pickColor('blue')">🔵 藍色</button>
+    </div>
+    <button style="margin-top:16px" onclick="cancelColor()">取消</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+let S = null;
+let session = JSON.parse(localStorage.getItem('uno_session') || 'null');
+let pendingWildIndex = -1;
+let unoCountdownTimer = null;
+const $ = id => document.getElementById(id);
+const COLOR_NAMES = { red: '紅色', yellow: '黃色', green: '綠色', blue: '藍色' };
+const COLOR_HEX = { red: '#e63946', yellow: '#ffb703', green: '#2a9d4a', blue: '#2277dd' };
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = 'none', 3600);
+}
+async function api(method, path, body) {
+  const res = await fetch(path, {
+    method, headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('請求失敗 ' + res.status));
+  return data;
+}
+function saveSession() { localStorage.setItem('uno_session', JSON.stringify(session)); }
+function clearSession() { session = null; localStorage.removeItem('uno_session'); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function playerName(id) { const p = S && S.players.find(p => p.id === id); return p ? p.name : ''; }
+
+async function refresh() {
+  if (!session) { render(); return; }
+  try {
+    S = await api('GET', 'api/rooms/' + session.roomCode + '/state?token=' + session.token);
+  } catch (e) {
+    if (/身分驗證|找不到這個房間/.test(e.message)) { clearSession(); S = null; toast('已離開房間'); }
+  }
+  render();
+}
+setInterval(refresh, 1500);
+
+function show(id) {
+  for (const s of ['homeScreen', 'lobbyScreen', 'gameScreen', 'endScreen']) {
+    $(s).classList.toggle('hidden', s !== id);
+  }
+}
+function render() {
+  if (!session || !S) { show('homeScreen'); return; }
+  if (S.phase === 'lobby') { renderLobby(); show('lobbyScreen'); }
+  else if (S.phase === 'playing') { renderGame(); show('gameScreen'); }
+  else { renderEnd(); show('endScreen'); }
+}
+
+function renderLobby() {
+  $('roomCodeBig').textContent = S.roomCode;
+  $('lobbyPlayers').innerHTML = S.players.map(p =>
+    '<div class="playerRow"><span class="online' + (p.online ? '' : ' offline') + '"></span>' +
+    '<b>' + esc(p.name) + '</b>' + (p.isHost ? ' 👑房主' : '') + (p.isAI ? ' 🤖' : '') +
+    (p.id === S.you.playerId ? '（你）' : '') + '</div>').join('') +
+    '<p class="small">目前 ' + S.players.length + ' 位玩家（2–8 位可開始）</p>';
+  $('hostControls').classList.toggle('hidden', !S.you.isHost);
+  $('waitHost').classList.toggle('hidden', S.you.isHost);
+  $('addAiBtn').disabled = S.players.length >= 8;
+  $('startBtn').disabled = S.players.length < 2;
+}
+
+function cardSymbol(card) {
+  if (card.type === 'number') return String(card.value);
+  if (card.type === 'skip') return '🚫';
+  if (card.type === 'reverse') return '🔄';
+  if (card.type === 'draw2') return '+2';
+  return '';
+}
+function cardHtml(card, big) {
+  const cls = 'unoCard' + (big ? ' big' : '');
+  if (!card) return '<div class="' + cls + ' back"><div class="backText">UNO</div></div>';
+  if (card.type === 'wild' || card.type === 'wild4') {
+    return '<div class="' + cls + ' wild">' +
+      '<div class="corner tl">' + (card.type === 'wild4' ? '+4' : '★') + '</div>' +
+      '<div class="symbol"><div class="wildCircle"></div></div>' +
+      (card.type === 'wild4' ? '<div class="wildPlus">+4</div>' : '') +
+      '<div class="corner br">' + (card.type === 'wild4' ? '+4' : '★') + '</div></div>';
+  }
+  const sym = cardSymbol(card);
+  return '<div class="' + cls + ' ' + card.color + '">' +
+    '<div class="corner tl">' + sym + '</div><div class="oval"></div>' +
+    '<div class="symbol">' + sym + '</div>' +
+    '<div class="corner br">' + sym + '</div></div>';
+}
+
+function renderGame() {
+  $('roundBadge').textContent = '第 ' + S.round + ' / ' + S.maxRounds + ' 回合';
+  const myTurn = S.you.isCurrent;
+  $('turnBadge').textContent = myTurn ? '⭐ 輪到你了！' : '輪到 ' + playerName(S.currentPlayerId);
+  $('dirBadge').textContent = S.direction === 1 ? '↻ 順時針' : '↺ 逆時針';
+  $('dirArrow').textContent = S.direction === 1 ? '↻' : '↺';
+
+  $('playersGrid').innerHTML = S.players.map(p => {
+    const isCurrent = p.id === S.currentPlayerId;
+    const showUno = p.handCount === 1;
+    return '<div class="playerCard' + (isCurrent ? ' current' : '') + (p.id === S.you.playerId ? ' me' : '') + '">' +
+      (showUno ? '<div class="unoTag">UNO!</div>' : '') +
+      '<div class="pname">' + (p.isAI ? '🤖 ' : '') + esc(p.name) + (p.id === S.you.playerId ? '（你）' : '') + '</div>' +
+      '<div class="pcount">🎴 ' + p.handCount + ' 張</div>' +
+      '<div class="pscore">' + p.score + ' 分' + (isCurrent ? '・出牌中' : '') + '</div></div>';
+  }).join('');
+
+  $('deckBtn').innerHTML = cardHtml(null, true);
+  $('deckBtn').disabled = !S.you.canDraw;
+  $('deckLabel').textContent = '牌堆（剩 ' + S.deckCount + ' 張）' + (S.you.canDraw ? '・點我抽牌' : '');
+  $('discardPile').innerHTML = cardHtml(S.topCard, true);
+  $('colorBanner').innerHTML = S.currentColor
+    ? '<span class="colorDot" style="background:' + COLOR_HEX[S.currentColor] + '"></span>現在要出：' + COLOR_NAMES[S.currentColor]
+    : '';
+
+  // UNO 按鈕
+  const pending = S.pendingUno;
+  const showUnoBtn = pending && pending.playerId === S.you.playerId;
+  const showCatchBtn = pending && pending.playerId !== S.you.playerId;
+  $('unoBtn').classList.toggle('hidden', !showUnoBtn);
+  $('catchBtn').classList.toggle('hidden', !showCatchBtn);
+  if (pending) {
+    const secs = Math.ceil(pending.msLeft / 1000);
+    if (showUnoBtn) $('unoBtn').textContent = 'UNO！（' + secs + ' 秒）';
+    if (showCatchBtn) $('catchBtn').textContent = '🫵 抓！' + playerName(pending.playerId) + ' 沒喊 UNO（' + secs + ' 秒）';
+    // 本地倒數, 讓按鈕秒數即時更新 (伺服器仍是最終判定)
+    clearTimeout(unoCountdownTimer);
+    unoCountdownTimer = setTimeout(refresh, 500);
+  }
+
+  $('drawBtn').disabled = !S.you.canDraw;
+  $('passBtn').disabled = !S.you.canPass;
+  $('hintText').textContent = !myTurn ? '等待 ' + playerName(S.currentPlayerId) + ' 出牌…'
+    : S.you.canPass ? '你抽到一張可以出的牌！點它打出，或按「結束回合」'
+    : S.you.playable.some(Boolean) ? '點一張發亮的牌打出，或按「抽一張牌」'
+    : '沒有可以出的牌，請抽一張牌';
+
+  $('handCount').textContent = '（' + S.you.hand.length + ' 張）';
+  $('handArea').innerHTML = S.you.hand.map((c, i) => {
+    const playable = S.you.playable[i];
+    return '<div class="handCard' + (playable ? ' playable' : (myTurn ? ' dim' : '')) + '"' +
+      (playable ? ' onclick="playCard(' + i + ')"' : '') + '>' + cardHtml(c, false) + '</div>';
+  }).join('');
+
+  renderLog($('logBox'));
+}
+function renderLog(box) {
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = S.log.map(m => '<div>' + esc(m) + '</div>').join('');
+  if (nearBottom) box.scrollTop = box.scrollHeight;
+}
+
+function renderEnd() {
+  const finished = S.phase === 'finished';
+  const winner = S.players.find(p => p.id === S.roundWinnerId);
+  $('endTitle').textContent = finished
+    ? '🏆 比賽結束！'
+    : '🎉 第 ' + S.round + ' 回合結束';
+  const ranked = [...S.players].sort((a, b) => b.score - a.score);
+  $('rankList').innerHTML =
+    (winner ? '<p style="text-align:center;font-size:20px;font-weight:900">' +
+      esc(winner.name) + ' 贏得本回合，得到 ' + S.lastRoundPoints + ' 分！</p>' : '') +
+    ranked.map((p, i) =>
+      '<div class="rankRow"><span>' + (i === 0 ? '👑 ' : (i + 1) + '. ') + esc(p.name) +
+      (p.id === S.you.playerId ? '（你）' : '') + '</span><span>' + p.score + ' 分</span></div>').join('');
+  $('endHostControls').classList.toggle('hidden', !S.you.isHost);
+  $('endWaitHost').classList.toggle('hidden', S.you.isHost);
+  $('nextRoundBtn').classList.toggle('hidden', finished);
+  renderLog($('endLogBox'));
+}
+
+// ---------- 動作 ----------
+function nickname() { return $('nickname').value.trim() || '玩家'; }
+async function createRoom() {
+  try {
+    const data = await api('POST', 'api/rooms', { nickname: nickname() });
+    session = { roomCode: data.roomCode, playerId: data.playerId, token: data.token };
+    saveSession();
+    await refresh();
+  } catch (e) { toast(e.message); }
+}
+async function joinRoom() {
+  const code = $('joinCode').value.trim().toUpperCase();
+  if (code.length !== 5) { toast('請輸入 5 碼房間代碼'); return; }
+  try {
+    const data = await api('POST', 'api/rooms/' + code + '/join', { nickname: nickname() });
+    session = { roomCode: code, playerId: data.playerId, token: data.token };
+    saveSession();
+    await refresh();
+  } catch (e) { toast(e.message); }
+}
+function leaveRoom() { clearSession(); S = null; render(); }
+async function roomAction(action, body) {
+  try {
+    await api('POST', 'api/rooms/' + session.roomCode + '/' + action,
+      Object.assign({ token: session.token }, body || {}));
+    await refresh();
+  } catch (e) { toast(e.message); }
+}
+function addAI() { roomAction('ai'); }
+function startGame() { roomAction('start'); }
+function nextRound() { roomAction('next-round'); }
+function rematch() { roomAction('rematch'); }
+function drawCard() { roomAction('draw'); }
+function passTurn() { roomAction('pass'); }
+function declareUno() { roomAction('uno'); }
+function catchUno() { roomAction('catch'); }
+function playCard(index) {
+  const card = S.you.hand[index];
+  if (card.type === 'wild' || card.type === 'wild4') {
+    pendingWildIndex = index;
+    $('colorModal').classList.remove('hidden');
+    return;
+  }
+  roomAction('play', { cardIndex: index });
+}
+function pickColor(color) {
+  $('colorModal').classList.add('hidden');
+  if (pendingWildIndex >= 0) roomAction('play', { cardIndex: pendingWildIndex, color });
+  pendingWildIndex = -1;
+}
+function cancelColor() {
+  $('colorModal').classList.add('hidden');
+  pendingWildIndex = -1;
+}
+
+refresh();
+</script>
+</body>
+</html>
