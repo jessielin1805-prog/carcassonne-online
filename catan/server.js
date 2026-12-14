@@ -39,8 +39,11 @@ function genBoard() {
   for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) {
     const s = -q - r; if (Math.abs(s) <= 2) coords.push([q, r]);
   }
-  const terrains = shuffle(['forest','forest','forest','forest','pasture','pasture','pasture','pasture',
-    'fields','fields','fields','fields','hills','hills','hills','mountains','mountains','mountains','desert']);
+  // desert always sits in the exact center hex (0,0); other terrains shuffle around it
+  const centerIdx = coords.findIndex(([q, r]) => q === 0 && r === 0);
+  const others = shuffle(['forest','forest','forest','forest','pasture','pasture','pasture','pasture',
+    'fields','fields','fields','fields','hills','hills','hills','mountains','mountains','mountains']);
+  const terrains = coords.map((_, i) => i === centerIdx ? 'desert' : others.pop());
   const tokensPool = [2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12];
   const adj = (a, b) => { const dq = a[0]-b[0], dr = a[1]-b[1]; return Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq+dr)) === 1; };
   let hexes;

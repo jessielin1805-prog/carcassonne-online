@@ -20,6 +20,9 @@ for (let i = 0; i < 30; i++) {
   for (const a of b.hexes) for (const c of b.hexes)
     if (a.id < c.id && adj(a, c)) assert.ok(!([6,8].includes(a.number) && [6,8].includes(c.number)), 'no adjacent 6/8');
   assert.strictEqual(b.hexes[b.robber].terrain, 'desert');
+  const center = b.hexes.find(h => h.q === 0 && h.r === 0);
+  assert.strictEqual(center.terrain, 'desert', 'desert in exact center');
+  assert.strictEqual(b.robber, center.id, 'robber starts on center desert');
   const portEdges = b.edges.filter(e => e.port);
   assert.strictEqual(portEdges.length, 9, '9 ports, got ' + portEdges.length);
   assert.strictEqual(portEdges.filter(e => e.port === 'any').length, 4);
