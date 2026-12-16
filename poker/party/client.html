@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>派對小遊戲大集合 | 歡樂線上桌遊吧</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#141414;
+    background:#fff6e0;background-image:radial-gradient(#f2d492 1.6px,transparent 1.7px);background-size:22px 22px}
+  header{background:#e63946;border-bottom:4px solid #141414;padding:14px 16px;text-align:center;position:relative;overflow:hidden}
+  header h1{margin:0;color:#fff;font-size:clamp(26px,6vw,44px);letter-spacing:2px;text-shadow:3px 3px 0 #141414}
+  header p{margin:4px 0 0;color:#ffe9a8;font-weight:700}
+  .burst{display:inline-block;background:#ffd60a;border:3px solid #141414;border-radius:999px;padding:2px 14px;
+    font-weight:900;transform:rotate(-2deg);box-shadow:3px 3px 0 #141414}
+  main{max-width:1080px;margin:0 auto;padding:16px}
+  .panel{background:#fffdf4;border:3px solid #141414;border-radius:16px;box-shadow:6px 6px 0 #141414;padding:18px;margin-bottom:18px}
+  .btn{display:inline-block;border:3px solid #141414;border-radius:12px;padding:12px 22px;font-size:18px;font-weight:900;
+    background:#ffd60a;color:#141414;cursor:pointer;box-shadow:4px 4px 0 #141414;min-height:52px}
+  .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}
+  .btn.red{background:#e63946;color:#fff}.btn.blue{background:#1d6fd1;color:#fff}.btn.green{background:#06d6a0}
+  .btn.small{padding:8px 14px;font-size:15px;min-height:44px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  input,select{border:3px solid #141414;border-radius:12px;padding:12px;font-size:18px;font-weight:700;background:#fff;min-height:52px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .players{display:flex;gap:10px;flex-wrap:wrap}
+  .pcard{border:3px solid #141414;border-radius:14px;padding:10px 14px;background:#fff;min-width:128px;text-align:center;box-shadow:3px 3px 0 #141414}
+  .pcard .av{font-size:36px}.pcard .nm{font-weight:900;font-size:17px}
+  .code{font-size:34px;font-weight:900;letter-spacing:6px;background:#141414;color:#ffd60a;border-radius:12px;padding:6px 18px;display:inline-block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .gcard{border:3px solid #141414;border-radius:14px;padding:12px;background:#fff;cursor:pointer;box-shadow:4px 4px 0 #141414;text-align:left}
+  .gcard:active{transform:translate(2px,2px)}
+  .gcard .em{font-size:38px}.gcard .gn{font-weight:900;font-size:17px;margin:4px 0}
+  .tag{display:inline-block;background:#141414;color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800}
+  .tag.diff{background:#ffd60a;color:#141414;border:2px solid #141414}
+  #timerbar{height:22px;border:3px solid #141414;border-radius:999px;background:#fff;overflow:hidden}
+  #timerfill{height:100%;background:repeating-linear-gradient(45deg,#06d6a0 0 16px,#05b98a 16px 32px);width:100%}
+  #playarea{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden;user-select:none}
+  .bigbtn{width:min(72vw,340px);height:min(72vw,340px);border-radius:50%;border:5px solid #141414;font-size:34px;font-weight:900;
+    cursor:pointer;box-shadow:6px 6px 0 #141414;color:#fff}
+  .bigbtn:active{transform:scale(.96)}
+  .optbtn{border:3px solid #141414;border-radius:14px;background:#fff;font-size:24px;font-weight:900;padding:16px 10px;cursor:pointer;box-shadow:3px 3px 0 #141414;min-height:64px}
+  .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(92vw,560px)}
+  .cells{display:grid;gap:6px;width:min(94vw,560px)}
+  .cell{border:3px solid #141414;border-radius:10px;background:#fff;font-size:clamp(22px,6vw,36px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:10px 0}
+  .pod{text-align:center;border:3px solid #141414;border-radius:12px 12px 0 0;padding:10px 14px;background:#fff;min-width:96px}
+  table{width:100%;border-collapse:collapse;font-size:17px}
+  td,th{padding:8px;border-bottom:2px dashed #cbbf9d;text-align:left}
+  .hidden{display:none!important}
+  .muted{color:#6b6250;font-weight:700}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#141414;color:#ffd60a;font-weight:900;
+    padding:12px 22px;border-radius:999px;border:3px solid #ffd60a;z-index:50}
+  .scorepop{font-size:44px;font-weight:900}
+  @media(max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎉 派對小遊戲大集合</h1>
+  <p><span class="burst">80 款原創小遊戲</span> 2–8 人連線 · AI 補位 · 每局 30 秒決勝負！</p>
+</header>
+<main>
+  <!-- 首頁 -->
+  <section id="home" class="panel">
+    <h2>開始派對</h2>
+    <div class="row">
+      <input id="nickname" placeholder="你的暱稱" maxlength="12" style="flex:1;min-width:160px">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn red" onclick="createRoom()">建立房間</button>
+      <input id="joincode" placeholder="房間代碼" maxlength="5" style="width:150px;text-transform:uppercase">
+      <button class="btn blue" onclick="joinRoom()">加入房間</button>
+    </div>
+    <p class="muted">一個人建立房間，把代碼傳給朋友加入；人不夠可以加 AI 補位，最多 8 人一起玩。</p>
+  </section>
+
+  <!-- 大廳 -->
+  <section id="lobby" class="panel hidden">
+    <div class="row" style="justify-content:space-between">
+      <div>房間代碼 <span class="code" id="roomcode"></span></div>
+      <div class="muted" id="lobbyhint"></div>
+    </div>
+    <h3>玩家（<span id="pcount"></span>/8）</h3>
+    <div class="players" id="players"></div>
+    <div id="hostcontrols" class="hidden">
+      <div class="row" style="margin:16px 0">
+        <button class="btn small green" onclick="addAI(4)">AI 補滿 4 人</button>
+        <button class="btn small" onclick="addAI()">＋加一位 AI</button>
+        <button class="btn small" onclick="removeAI()">－移除 AI</button>
+        <button class="btn small blue" onclick="randomGame()">🎲 隨機一款開玩</button>
+      </div>
+      <div class="panel" style="background:#fff3c4">
+        <h3 style="margin-top:0">🏆 派對模式（連續多回合累積金幣）</h3>
+        <div class="row">
+          <select id="partyrounds"><option value="3">3 回合</option><option value="5" selected>5 回合</option><option value="10">10 回合</option></select>
+          <button class="btn red" onclick="startParty()">開始派對模式</button>
+        </div>
+      </div>
+      <h3>挑一款小遊戲（共 80 款）</h3>
+      <div class="row" style="margin-bottom:12px">
+        <input id="search" placeholder="搜尋遊戲名稱…" style="flex:1;min-width:160px" oninput="renderPicker()">
+        <select id="typefilter" onchange="renderPicker()"><option value="">全部類型</option></select>
+      </div>
+      <div class="grid" id="picker"></div>
+    </div>
+    <p class="muted hidden" id="waithost">等待房主開始遊戲…</p>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="game" class="panel hidden">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="gametitle" style="margin:0"></h2>
+      <span class="tag" id="roundinfo"></span>
+    </div>
+    <p id="gamehow" style="font-weight:800;font-size:18px"></p>
+    <div id="timerbar"><div id="timerfill"></div></div>
+    <div id="playarea"></div>
+    <p class="muted" id="submitinfo"></p>
+  </section>
+
+  <!-- 結果 -->
+  <section id="results" class="panel hidden">
+    <h2 id="resulttitle"></h2>
+    <div class="podium" id="podium"></div>
+    <div id="resulttable"></div>
+    <h3>🏆 累積排行榜</h3>
+    <div id="rankingtable"></div>
+    <div class="row" style="margin-top:16px" id="resultbtns"></div>
+  </section>
+</main>
+<div id="toast" class="hidden"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let session = JSON.parse(sessionStorage.getItem('partySession') || 'null');
+let GAMES = [], S = null, lastKey = '', engineCleanup = null, localDone = false, timeoutFn = null;
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2600); }
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : undefined);
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error || '連線失敗');
+  return d;
+}
+async function loadGames(){
+  const d = await api('api/minigames'); GAMES = d.games;
+  const types = [...new Set(GAMES.map(g=>g.type))];
+  $('typefilter').innerHTML = '<option value="">全部類型</option>' + types.map(t=>`<option>${t}</option>`).join('');
+}
+async function createRoom(){
+  try{ const d = await api('api/rooms',{nickname:$('nickname').value.trim()||'玩家'});
+    session={code:d.roomCode,token:d.token,playerId:d.playerId};
+    sessionStorage.setItem('partySession',JSON.stringify(session)); poll();
+  }catch(e){ toast(e.message); }
+}
+async function joinRoom(){
+  try{ const code=$('joincode').value.trim().toUpperCase();
+    const d = await api('api/rooms/'+code+'/join',{nickname:$('nickname').value.trim()||'玩家'});
+    session={code:d.roomCode,token:d.token,playerId:d.playerId};
+    sessionStorage.setItem('partySession',JSON.stringify(session)); poll();
+  }catch(e){ toast(e.message); }
+}
+const isHost = () => S && S.hostId === S.youId;
+async function act(action, body){
+  try{ S = await api('api/rooms/'+session.code+'/'+action, Object.assign({token:session.token},body||{})); render(true); }
+  catch(e){ toast(e.message); }
+}
+const addAI = fillTo => act('ai', fillTo ? {fillTo} : {});
+const removeAI = () => act('removeAi');
+const startGame = gameId => act('start',{mode:'single',gameId});
+const randomGame = () => startGame(GAMES[Math.floor(Math.random()*GAMES.length)].id);
+const startParty = () => act('start',{mode:'party',rounds:Number($('partyrounds').value)});
+const nextRound = () => act('next');
+const backLobby = () => act('lobby');
+
+function renderPicker(){
+  const q = $('search').value.trim(), t = $('typefilter').value;
+  $('picker').innerHTML = GAMES.filter(g=>(!t||g.type===t)&&(!q||g.name.includes(q))).map(g=>`
+    <button class="gcard" onclick="startGame('${g.id}')" style="background:linear-gradient(160deg,#fff 55%,${g.color}33)">
+      <div class="em">${g.emoji}</div><div class="gn">NO.${g.no} ${g.name}</div>
+      <span class="tag">${g.type}</span> <span class="tag diff">${'★'.repeat(g.difficulty)}</span>
+      <div class="muted" style="font-size:13px;margin-top:6px">${g.duration} 秒</div>
+    </button>`).join('') || '<p class="muted">找不到符合的遊戲</p>';
+}
+function playersHTML(){
+  return S.players.map(p=>`<div class="pcard" style="border-top:10px solid ${p.color}">
+    <div class="av">${p.avatar}</div><div class="nm">${p.name}${p.id===S.youId?'（你）':''}${p.id===S.hostId?' 👑':''}</div>
+    <div>🪙 ${p.coins} · 🏆 ${p.wins}</div>${S.phase==='playing'?`<div>${p.submitted?'✅ 已完成':'⏳ 進行中'}</div>`:''}
+  </div>`).join('');
+}
+function show(id){ ['home','lobby','game','results'].forEach(x=>$(x).classList.toggle('hidden',x!==id)); }
+
+function render(force){
+  if(!S) return;
+  const key = S.phase+'|'+S.roundIndex+'|'+(S.currentGame?S.currentGame.id:'')+'|'+S.players.length;
+  if(S.phase==='lobby'){
+    show('lobby'); $('roomcode').textContent=S.code;
+    $('pcount').textContent=S.players.length; $('players').innerHTML=playersHTML();
+    $('hostcontrols').classList.toggle('hidden',!isHost());
+    $('waithost').classList.toggle('hidden',isHost());
+    $('lobbyhint').textContent = isHost() ? '你是房主，挑一款開始吧！' : '';
+    if(key!==lastKey && isHost()) renderPicker();
+  } else if(S.phase==='playing'){
+    show('game');
+    if(key!==lastKey) startLocalGame();
+    $('submitinfo').textContent = '已完成：'+S.players.filter(p=>p.submitted).map(p=>p.name).join('、');
+  } else if(S.phase==='results' || S.phase==='finished'){
+    show('results');
+    if(key!==lastKey) renderResults();
+  }
+  lastKey = key;
+}
+function renderResults(){
+  const fin = S.phase==='finished';
+  $('resulttitle').textContent = fin
+    ? (S.mode==='party' ? '🎊 派對結束！最終排名' : '🎊 遊戲結束！')
+    : `第 ${S.roundIndex+1}/${S.totalRounds} 回合結果`;
+  const top = (S.results||[]).slice(0,3);
+  const heights=[150,110,85], medals=['🥇','🥈','🥉'];
+  $('podium').innerHTML = [top[1],top[0],top[2]].filter(Boolean).map(r=>{
+    const i=r.place-1;
+    return `<div class="pod" style="height:${heights[i]}px;background:${['#ffd60a','#e8e8e8','#f4a261'][i]}">
+      <div style="font-size:34px">${r.avatar}</div><div style="font-weight:900">${medals[i]} ${r.name}</div>
+      <div>${r.score} 分 · +${r.points} 🪙</div></div>`;
+  }).join('');
+  $('resulttable').innerHTML = '<table><tr><th>名次</th><th>玩家</th><th>本局分數</th><th>金幣</th></tr>'+
+    (S.results||[]).map(r=>`<tr><td>${r.place}</td><td>${r.avatar} ${r.name}${r.isAI?' (AI)':''}</td><td>${r.score}</td><td>+${r.points}（共 ${r.coins}）</td></tr>`).join('')+'</table>';
+  $('rankingtable').innerHTML = '<table><tr><th>名次</th><th>玩家</th><th>🪙 金幣</th><th>🏆 冠軍次數</th></tr>'+
+    S.ranking.map((r,i)=>`<tr><td>${i+1}</td><td>${r.avatar} ${r.name}${r.isAI?' (AI)':''}</td><td>${r.coins}</td><td>${r.wins}</td></tr>`).join('')+'</table>';
+  $('resultbtns').innerHTML = isHost()
+    ? (fin ? `<button class="btn red" onclick="backLobby()">回大廳再玩</button>`
+           : `<button class="btn red" onclick="nextRound()">下一回合 ▶</button><button class="btn" onclick="backLobby()">回大廳</button>`)
+    : '<span class="muted">等待房主繼續…</span>';
+}
+
+async function poll(){
+  if(!session) return;
+  try{ S = await api('api/rooms/'+session.code+'/state?token='+session.token); render(); }
+  catch(e){ /* room gone */ }
+}
+/* ---------------- 本地遊戲引擎 ---------------- */
+function startLocalGame(){
+  if(engineCleanup) engineCleanup();
+  localDone = false; timeoutFn = null;
+  const g = S.currentGame;
+  $('gametitle').textContent = `${g.emoji} NO.${g.no} ${g.name}`;
+  $('gamehow').textContent = g.how;
+  $('roundinfo').textContent = S.mode==='party' ? `派對模式 第 ${S.roundIndex+1}/${S.totalRounds} 回合` : g.type;
+  const area = $('playarea');
+  const offset = S.serverNow - Date.now();
+  const startLocal = S.startAt - offset, endLocal = S.endsAt - offset;
+  area.innerHTML = `<div style="font-size:90px">${g.emoji}</div><div class="scorepop" id="countdown">準備…</div>
+    <p style="font-weight:800">${g.how}</p>`;
+  const timers = [];
+  const ctx = {
+    area, game: g, challenge: S.challenge || {},
+    every(ms, fn){ const t=setInterval(fn,ms); timers.push(t); return t; },
+    after(ms, fn){ const t=setTimeout(fn,ms); timers.push(t); return t; },
+    onTimeout(fn){ timeoutFn = fn; },
+    done(score, answers){ submitLocal(score, answers); },
+    async guess(round, value){
+      const d = await api('api/rooms/'+session.code+'/guess',{token:session.token,round,value});
+      return d;
+    },
+  };
+  engineCleanup = () => timers.forEach(t=>{clearInterval(t);clearTimeout(t);});
+  const tick = setInterval(()=>{
+    const now = Date.now();
+    const remain = Math.max(0, endLocal - now);
+    $('timerfill').style.width = (remain/(g.duration*1000)*100)+'%';
+    const cd = $('countdown');
+    if(cd && now < startLocal) cd.textContent = Math.ceil((startLocal-now)/1000);
+    if(now >= endLocal){
+      clearInterval(tick);
+      if(!localDone){ const r = timeoutFn ? timeoutFn() : [0,null]; submitLocal(r[0], r[1]); }
+    }
+  }, 100);
+  timers.push(tick);
+  const wait = Math.max(0, startLocal - Date.now());
+  ctx.after(wait, ()=>{ if(!localDone) ENGINES[g.mechanic](ctx); });
+}
+async function submitLocal(score, answers){
+  if(localDone) return; localDone = true;
+  if(engineCleanup) engineCleanup();
+  $('playarea').innerHTML = `<div class="scorepop">✅ 完成！</div><p style="font-weight:800">等待其他玩家…</p>`;
+  try{ S = await api('api/rooms/'+session.code+'/submit',{token:session.token,score:score||0,answers}); render(true); }
+  catch(e){ toast(e.message); }
+}
+const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; };
+
+const ENGINES = {
+  reaction(ctx){
+    let signalAt = 0, best = null, tries = 0, falseStarts = 0;
+    const btn = el('button','bigbtn','等訊號…'); btn.style.background='#888';
+    const info = el('div','scorepop',''); ctx.area.innerHTML=''; ctx.area.append(btn, info);
+    const arm = () => { btn.textContent='等訊號…別搶跑！'; btn.style.background='#888'; signalAt=0;
+      ctx.after(900+Math.random()*2600, ()=>{ signalAt=performance.now(); btn.textContent='點！'; btn.style.background='#06d6a0'; }); };
+    btn.onclick = () => {
+      if(!signalAt){ falseStarts++; info.textContent='搶跑！扣分'; arm(); return; }
+      const ms = Math.round(performance.now()-signalAt); tries++;
+      best = best==null ? ms : Math.min(best, ms);
+      info.textContent = ms+' ms！';
+      if(tries>=3) ctx.done(Math.max(0, 1000-best-falseStarts*100));
+      else arm();
+    };
+    ctx.onTimeout(()=>[best==null?0:Math.max(0,1000-best-falseStarts*100),null]);
+    arm();
+  },
+  mash(ctx){
+    let count = 0;
+    const btn = el('button','bigbtn',ctx.game.emoji+' 狂點！'); btn.style.background=ctx.game.color;
+    const info = el('div','scorepop','0'); ctx.area.innerHTML=''; ctx.area.append(btn, info);
+    btn.onclick = () => { count++; info.textContent=count; btn.style.transform=`scale(${1+Math.min(.12,count/600)})`; };
+    ctx.onTimeout(()=>[count,null]);
+  },
+  timing(ctx){
+    let pos=0, dir=1, tries=0, score=0;
+    const zoneW = 26 - ctx.game.difficulty*4;
+    ctx.area.innerHTML = `<div style="position:relative;width:min(92vw,560px);height:64px;border:4px solid #141414;border-radius:14px;background:#fff;overflow:hidden">
+      <div style="position:absolute;left:${50-zoneW/2}%;width:${zoneW}%;top:0;bottom:0;background:#06d6a0"></div>
+      <div id="needle" style="position:absolute;top:0;bottom:0;width:8px;background:#e63946;left:0"></div></div>`;
+    const info = el('div','scorepop','第 1/5 次'); const btn = el('button','btn red','停止！');
+    ctx.area.append(info, btn);
+    ctx.every(16, ()=>{ pos += dir*(0.9+ctx.game.difficulty*0.35); if(pos>100||pos<0)dir*=-1; pos=Math.max(0,Math.min(100,pos));
+      const n=$('needle'); if(n)n.style.left=`calc(${pos}% - 4px)`; });
+    btn.onclick = () => { const dist=Math.abs(pos-50); score += Math.max(0, Math.round(200-dist*6)); tries++;
+      info.textContent = tries>=5 ? '完成！' : `第 ${tries+1}/5 次（${score} 分）`;
+      if(tries>=5) ctx.done(score); };
+    ctx.onTimeout(()=>[score,null]);
+  },
+  memory(ctx){
+    const seqs = ctx.challenge.sequences || [[0,1,2,3]];
+    const colors=['#e63946','#1d6fd1','#ffd60a','#06d6a0'];
+    let round=0, input=[], answers=[], accepting=false;
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop','看好順序…'); const grid=el('div','cells'); grid.style.gridTemplateColumns='1fr 1fr'; grid.style.width='min(80vw,380px)';
+    const pads=colors.map((c,i)=>{ const b=el('button','cell',''); b.style.background=c; b.style.minHeight='120px';
+      b.onclick=()=>{ if(!accepting)return; flash(i); input.push(i);
+        if(input.length>=seqs[round].length){ answers.push(input); round++; input=[];
+          if(round>=seqs.length) ctx.done(0,answers); else playSeq(); } };
+      grid.append(b); return b; });
+    ctx.area.append(info,grid);
+    const flash=i=>{ pads[i].style.filter='brightness(1.9)'; ctx.after(320,()=>pads[i].style.filter=''); };
+    function playSeq(){ accepting=false; info.textContent=`第 ${round+1} 關：看好…`;
+      seqs[round].forEach((v,k)=>ctx.after(600+k*650,()=>flash(v)));
+      ctx.after(600+seqs[round].length*650,()=>{ accepting=true; info.textContent='換你了！'; }); }
+    ctx.onTimeout(()=>[0,answers.concat([input])]);
+    playSeq();
+  },
+  match(ctx){
+    const pool=['🍎','🍌','🍇','🍓','🦁','🐸','🚗','✈️','⚽','🎸','🌸','🍩'];
+    let score=0, target='';
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop',''); const grid=el('div','cells'); grid.style.gridTemplateColumns='repeat(4,1fr)';
+    ctx.area.append(info,grid);
+    const deal=()=>{ target=pool[Math.floor(Math.random()*pool.length)];
+      info.innerHTML=`找：<span style="font-size:64px">${target}</span>　${score} 分`;
+      const cells=Array.from({length:12},()=>pool[Math.floor(Math.random()*pool.length)]);
+      cells[Math.floor(Math.random()*12)]=target;
+      grid.innerHTML=''; cells.forEach(c=>{ const b=el('button','cell',c);
+        b.onclick=()=>{ if(c===target){score+=100;deal();} else {score=Math.max(0,score-40); b.style.opacity=.3;} };
+        grid.append(b); }); };
+    ctx.onTimeout(()=>[score,null]); deal();
+  },
+  quiz(ctx){
+    const qs=ctx.challenge.questions||[]; let i=0; const answers=[];
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop',''); const opts=el('div','optgrid'); ctx.area.append(info,opts);
+    const show=()=>{ if(i>=qs.length) return ctx.done(0,answers);
+      info.textContent=`${i+1}/${qs.length}　${qs[i].q}`; opts.innerHTML='';
+      qs[i].options.forEach((o,k)=>{ const b=el('button','optbtn',o);
+        b.onclick=()=>{ answers.push(k); i++; show(); }; opts.append(b); }); };
+    ctx.onTimeout(()=>[0,answers]); show();
+  },
+  target(ctx){
+    let score=0;
+    ctx.area.innerHTML=`<div class="scorepop" id="tscore">0 分</div>
+      <div id="tfield" style="position:relative;width:min(94vw,620px);height:380px;border:4px solid #141414;border-radius:16px;background:#bde0fe;overflow:hidden"></div>`;
+    const field=$('tfield');
+    const spawn=()=>{ const bomb=Math.random()<0.18;
+      const b=el('button','',bomb?'💣':ctx.game.emoji);
+      const size=54+Math.random()*30;
+      b.style.cssText=`position:absolute;font-size:${size}px;background:none;border:none;cursor:pointer;left:${Math.random()*82}%;top:${Math.random()*78}%`;
+      b.onclick=()=>{ score=Math.max(0,score+(bomb?-150:100)); $('tscore').textContent=score+' 分'; b.remove(); };
+      field.append(b); ctx.after(650+Math.random()*500,()=>b.remove()); };
+    ctx.every(520-ctx.game.difficulty*60, spawn); spawn();
+    ctx.onTimeout(()=>[score,null]);
+  },
+  collect(ctx){
+    let score=0, x=50;
+    ctx.area.innerHTML=`<div class="scorepop" id="cscore">0 分</div>
+      <div id="cfield" style="position:relative;width:min(94vw,620px);height:380px;border:4px solid #141414;border-radius:16px;background:#caf0f8;overflow:hidden">
+      <div id="basket" style="position:absolute;bottom:6px;font-size:56px;left:50%;transform:translateX(-50%)">🧺</div></div>
+      <div class="row"><button class="btn blue" id="left">◀ 左</button><button class="btn blue" id="right">右 ▶</button></div>`;
+    const field=$('cfield'), basket=$('basket');
+    const move=d=>{ x=Math.max(6,Math.min(94,x+d)); basket.style.left=x+'%'; };
+    $('left').onclick=()=>move(-9); $('right').onclick=()=>move(9);
+    field.onclick=e=>{ const r=field.getBoundingClientRect(); x=(e.clientX-r.left)/r.width*100; move(0); };
+    const drop=()=>{ const bad=Math.random()<0.25;
+      const it=el('div','',bad?'💣':ctx.game.emoji);
+      const ix=4+Math.random()*90; let iy=-8;
+      it.style.cssText=`position:absolute;font-size:40px;left:${ix}%;top:${iy}%`; field.append(it);
+      const fall=setInterval(()=>{ iy+=2.4+ctx.game.difficulty*0.5; it.style.top=iy+'%';
+        if(iy>82){ clearInterval(fall); it.remove();
+          if(Math.abs(ix-x)<11){ score=Math.max(0,score+(bad?-120:100)); $('cscore').textContent=score+' 分'; } } },50);
+      ctx.after(ctx.game.duration*1000,()=>clearInterval(fall)); };
+    ctx.every(620-ctx.game.difficulty*70, drop); drop();
+    ctx.onTimeout(()=>[score,null]);
+  },
+  rhythm(ctx){
+    let score=0, ring=100;
+    ctx.area.innerHTML=`<div class="scorepop" id="rscore">0 分</div>
+      <div style="position:relative;width:300px;height:300px">
+        <div style="position:absolute;inset:70px;border:6px solid #141414;border-radius:50%;background:#fff3c4"></div>
+        <div id="ring" style="position:absolute;border:8px solid #e63946;border-radius:50%"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px">${ctx.game.emoji}</div>
+      </div><button class="btn red" id="tap" style="font-size:26px;padding:18px 44px">打拍子！</button>`;
+    const ringEl=$('ring');
+    const reset=()=>{ ring=150; };
+    ctx.every(16,()=>{ ring-=0.85+ctx.game.difficulty*0.25; if(ring<20)reset();
+      const s=ring*2; ringEl.style.cssText=`position:absolute;border:8px solid #e63946;border-radius:50%;width:${s}px;height:${s}px;left:${150-ring}px;top:${150-ring}px`; });
+    $('tap').onclick=()=>{ const dist=Math.abs(ring-80); score+=Math.max(0,Math.round(150-dist*2.2));
+      $('rscore').textContent=score+' 分'; reset(); };
+    ctx.onTimeout(()=>[score,null]); reset();
+  },
+  count(ctx){
+    const rounds=ctx.challenge.rounds||[]; let i=0; const answers=[];
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop',''); const field=el('div','');
+    field.style.cssText='position:relative;width:min(94vw,620px);height:320px;border:4px solid #141414;border-radius:16px;background:#fff;overflow:hidden';
+    const opts=el('div','optgrid'); ctx.area.append(info,field,opts);
+    const show=()=>{ if(i>=rounds.length) return ctx.done(0,answers);
+      info.textContent=`第 ${i+1}/${rounds.length} 題：有幾個 ${ctx.game.emoji}？`;
+      field.innerHTML=rounds[i].items.map(it=>`<span style="position:absolute;left:${it.x}%;top:${it.y}%;font-size:${it.s}px">${ctx.game.emoji}</span>`).join('');
+      opts.innerHTML=''; rounds[i].options.forEach((o,k)=>{ const b=el('button','optbtn',o+' 個');
+        b.onclick=()=>{ answers.push(k); i++; show(); }; opts.append(b); }); };
+    ctx.onTimeout(()=>[0,answers]); show();
+  },
+  odd(ctx){
+    const rounds=ctx.challenge.rounds||[]; let i=0; const answers=[];
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop',''); const grid=el('div','cells'); ctx.area.append(info,grid);
+    const show=()=>{ if(i>=rounds.length) return ctx.done(0,answers);
+      const r=rounds[i]; info.textContent=`第 ${i+1}/${rounds.length} 題：找不同！`;
+      const cols=Math.ceil(Math.sqrt(r.size)); grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+      grid.innerHTML='';
+      const oddIdx = r.oddIdx;
+      for(let k=0;k<r.size;k++){ const b=el('button','cell',k===oddIdx?r.odd:r.main);
+        b.onclick=()=>{ answers.push(k); i++; show(); }; grid.append(b); } };
+    ctx.onTimeout(()=>[0,answers]); show();
+  },
+  balance(ctx){
+    let pos=50, vel=0, score=0;
+    ctx.area.innerHTML=`<div style="font-size:64px">${ctx.game.emoji}</div>
+      <div style="position:relative;width:min(92vw,560px);height:64px;border:4px solid #141414;border-radius:14px;background:#fff;overflow:hidden">
+        <div style="position:absolute;left:38%;width:24%;top:0;bottom:0;background:#06d6a0"></div>
+        <div id="bal" style="position:absolute;top:4px;font-size:44px;left:50%">⭐</div></div>
+      <div class="scorepop" id="bscore">0 分</div>
+      <div class="row"><button class="btn blue" id="bl">◀ 左推</button><button class="btn blue" id="br">右推 ▶</button></div>`;
+    $('bl').onclick=()=>vel-=1.6; $('br').onclick=()=>vel+=1.6;
+    ctx.every(50,()=>{ vel+=(Math.random()-0.5)*(0.55+ctx.game.difficulty*0.22); vel*=0.94; pos+=vel;
+      if(pos<2||pos>98){ vel*=-0.6; pos=Math.max(2,Math.min(98,pos)); }
+      $('bal').style.left=`calc(${pos}% - 24px)`;
+      if(pos>38&&pos<62){ score+=5; $('bscore').textContent=score+' 分'; } });
+    ctx.onTimeout(()=>[score,null]);
+  },
+  rps(ctx){
+    let score=0, streak=0;
+    const hands=['✊','✌️','🖐️'];
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop','出拳吧！'); const row=el('div','row');
+    ctx.area.append(info,row);
+    hands.forEach((h,i)=>{ const b=el('button','optbtn',h); b.style.fontSize='52px'; b.style.padding='18px 26px';
+      b.onclick=()=>{ const cpu=Math.floor(Math.random()*3);
+        if(i===cpu) info.textContent=`你 ${h} vs 電腦 ${hands[cpu]}：平手`;
+        else if((i-cpu+3)%3===2){ streak++; score+=100+streak*20; info.textContent=`你 ${h} vs 電腦 ${hands[cpu]}：贏了！${score} 分`; }
+        else { streak=0; score=Math.max(0,score-60); info.textContent=`你 ${h} vs 電腦 ${hands[cpu]}：輸了…${score} 分`; } };
+      row.append(b); });
+    ctx.onTimeout(()=>[score,null]);
+  },
+  guess(ctx){
+    let round=0; const max=ctx.challenge.max||100;
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop',`第 1/3 題：1–${max} 猜一個數字`);
+    const row=el('div','row');
+    const input=el('input'); input.type='number'; input.placeholder='輸入數字'; input.style.width='180px';
+    const btn=el('button','btn red','猜！');
+    row.append(input,btn); ctx.area.append(info,row);
+    btn.onclick=async()=>{ const v=Number(input.value); if(!v)return;
+      try{ const d=await ctx.guess(round,v);
+        if(d.hint==='hit'){ round++; input.value='';
+          if(round>=3) ctx.done(0); else info.textContent=`猜中了！第 ${round+1}/3 題：1–${max}`;
+        } else info.textContent=(d.hint==='higher'?'太小了，再大一點 ↑':'太大了，再小一點 ↓')+`（已猜 ${d.guesses} 次）`;
+      }catch(e){ toast(e.message); } };
+    ctx.onTimeout(()=>[0,null]);
+  },
+  order(ctx){
+    const total=12+ctx.game.difficulty*4; let next=1; const t0=performance.now();
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop','依序點 1 開始！'); const grid=el('div','cells');
+    grid.style.gridTemplateColumns='repeat(4,1fr)'; ctx.area.append(info,grid);
+    const nums=Array.from({length:total},(_,i)=>i+1).sort(()=>Math.random()-0.5);
+    nums.forEach(n=>{ const b=el('button','cell',n);
+      b.onclick=()=>{ if(n===next){ b.style.background='#06d6a0'; b.disabled=true; next++;
+          info.textContent=next>total?'完成！':`下一個：${next}`;
+          if(next>total){ const secs=(performance.now()-t0)/1000;
+            ctx.done(Math.max(100,Math.round(1000-secs*28))); } }
+        else { b.style.background='#e63946'; ctx.after(300,()=>b.style.background='#fff'); } };
+      grid.append(b); });
+    ctx.onTimeout(()=>[Math.round((next-1)/total*500),null]);
+  },
+  whack(ctx){
+    let score=0;
+    ctx.area.innerHTML='';
+    const info=el('div','scorepop','0 分'); const grid=el('div','cells');
+    grid.style.gridTemplateColumns='repeat(3,1fr)'; grid.style.width='min(88vw,440px)';
+    ctx.area.append(info,grid);
+    const holes=Array.from({length:9},()=>{ const b=el('button','cell','🕳️'); b.style.minHeight='104px';
+      b.onclick=()=>{ if(b.dataset.kind==='mole'){ score+=100; } else if(b.dataset.kind==='gold'){ score+=250; }
+        else if(b.dataset.kind==='bomb'){ score=Math.max(0,score-150); } else return;
+        info.textContent=score+' 分'; b.textContent='🕳️'; b.dataset.kind=''; };
+      grid.append(b); return b; });
+    const pop=()=>{ const b=holes[Math.floor(Math.random()*9)]; const r=Math.random();
+      b.dataset.kind=r<0.15?'bomb':r<0.3?'gold':'mole';
+      b.textContent=b.dataset.kind==='bomb'?'💣':b.dataset.kind==='gold'?'🌟':ctx.game.emoji;
+      ctx.after(620-ctx.game.difficulty*90,()=>{ b.textContent='🕳️'; b.dataset.kind=''; }); };
+    ctx.every(560-ctx.game.difficulty*70,pop); pop();
+    ctx.onTimeout(()=>[score,null]);
+  },
+};
+
+setInterval(poll, 700);
+loadGames().then(()=>{ if(session) poll(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"description":"歡樂線上桌遊吧派對小遊戲大集合（80款原創小遊戲）","engines":{"node":">=18"},"main":"server.js","name":"party-minigames","scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}

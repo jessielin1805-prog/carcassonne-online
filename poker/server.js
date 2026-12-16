@@ -15,6 +15,8 @@ const handlers = {};
 for (const g of GAMES) {
   handlers[g.path] = require('./' + g.path + '/server.js').createHandler();
 }
+// 派對小遊戲大集合（80 款）掛在同一服務 /party/，屬網站「桌上遊戲」分類，不列入撲克首頁
+handlers.party = require('./party/server.js').createHandler();
 
 function landing(res) {
   const cards = GAMES.map((g, i) => `
