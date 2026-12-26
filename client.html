@@ -217,7 +217,7 @@ async function api(method, path, body) {
   const res = await fetch(path, { method, headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ('請求失敗 ' + res.status));
-  return data;
+  window.__goneFails=0; return data;
 }
 function saveSession() { localStorage.setItem('carc_session', JSON.stringify(session)); }
 function clearSession() { session = null; localStorage.removeItem('carc_session'); }
@@ -506,7 +506,7 @@ async function poll(){
     const state = await api('GET', '/api/rooms/'+session.code+'/state?token='+encodeURIComponent(session.token));
     render(state);
   } catch (e) {
-    if (/驗證失敗|找不到/.test(e.message)){ clearSession(); show('homeScreen'); $('connInfo').textContent=''; }
+    if (/驗證失敗|找不到/.test(e.message) && (window.__goneFails=(window.__goneFails||0)+1)>20){ clearSession(); show('homeScreen'); $('connInfo').textContent=''; }
   }
 }
 setInterval(poll, 1500);
@@ -574,6 +574,12 @@ $('rulesModal').addEventListener('click', e=>{ if(e.target===$('rulesModal')) $(
 
 // 重新整理後自動回房間
 if (session){ recenter(); poll(); } else show('homeScreen');
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ poll(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>

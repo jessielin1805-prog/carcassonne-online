@@ -331,12 +331,12 @@ let lastDrawSeq = 0;
 let drawing = false;
 
 try {
-  const saved = JSON.parse(sessionStorage.getItem('oldmaid-session') || 'null');
+  const saved = JSON.parse(localStorage.getItem('oldmaid-session') || 'null');
   if (saved && saved.code && saved.token) session = saved;
 } catch (e) {}
 
 function saveSession() {
-  try { sessionStorage.setItem('oldmaid-session', JSON.stringify(session)); } catch (e) {}
+  try { localStorage.setItem('oldmaid-session', JSON.stringify(session)); } catch (e) {}
 }
 function showErr(msg) {
   const el = $('err');
@@ -353,7 +353,7 @@ async function api(path, body) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ('請求失敗（' + res.status + '）'));
-  return data;
+  window.__goneFails=0; return data;
 }
 function nickname() {
   return ($('nickname').value || '').trim() || '玩家';
@@ -392,9 +392,9 @@ async function poll() {
     state = await api('api/rooms/' + session.code + '/state?token=' + encodeURIComponent(session.token));
     render();
   } catch (e) {
-    if (/身分驗證|找不到這個房間/.test(e.message)) {
+    if (/身分驗證|找不到這個房間/.test(e.message) && (window.__goneFails=(window.__goneFails||0)+1)>20) {
       session = null; state = null;
-      try { sessionStorage.removeItem('oldmaid-session'); } catch (err) {}
+      try { localStorage.removeItem('oldmaid-session'); } catch (err) {}
       $('game').classList.add('hidden');
       $('entry').classList.remove('hidden');
     }
@@ -580,6 +580,12 @@ function renderLog() {
   el.innerHTML = state.log.map(m => '<div>' + esc(m) + '</div>').join('');
   if (atBottom) el.scrollTop = el.scrollHeight;
 }
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ poll(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>

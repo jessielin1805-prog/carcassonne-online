@@ -377,7 +377,7 @@ function api(path, body){
   return fetch(path, opt).then(function(r){
     return r.json().then(function(d){
       if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
-      return d;
+      window.__goneFails=0; return d;
     });
   });
 }
@@ -590,6 +590,12 @@ $('btnHint').addEventListener('click',function(){
 /* resume session */
 loadSession();
 if(S.roomCode&&S.token){ startPolling(); refresh(); }
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ refresh(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>

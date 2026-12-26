@@ -3,6 +3,7 @@
    Module contract: exports { createHandler }; handler serves GET / -> client.html
    and /api/... routes (url pre-stripped of mount prefix). Direct run: PORT 8805. */
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -10,7 +11,7 @@ const crypto = require('crypto');
 const CLIENT_HTML = fs.readFileSync(path.join(__dirname, 'client.html'), 'utf8');
 const MAX_BODY = 16 * 1024;
 const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
-const RATE_LIMIT = 900; // per IP per minute (polling friendly)
+const RATE_LIMIT = 2400; // per IP per minute (polling friendly)
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -393,7 +394,7 @@ const AI_NAMES = ['AI 阿九', 'AI 小十', 'AI 牌神', 'AI 籌碼王'];
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = clientIp(req) || 'unknown';
   if (rateLimited(ip)) return sendJSON(res, 429, { error: '請求太頻繁，請稍等一下' });
 
   if (req.method === 'GET' && pathname === '/') {

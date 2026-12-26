@@ -14,6 +14,7 @@
 // - First to empty hand wins, but final play may be challenged; if next
 //   player follows, or all others pass, the emptied player wins.
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -332,10 +333,10 @@ function createHandler(){
   const clientHtml = fs.readFileSync(path.join(__dirname,'client.html'),'utf8');
   return async (req,res)=>{
     try{
-      const ip=req.socket.remoteAddress||'?';
+      const ip=clientIp(req)||'?';
       const now=Date.now();
       const hits=(rate.get(ip)||[]).filter(t=>now-t<60000); hits.push(now); rate.set(ip,hits);
-      if(hits.length>900) return send(res,429,{error:'太頻繁了，稍等一下'});
+      if(hits.length>2400) return send(res,429,{error:'太頻繁了，稍等一下'});
       const url=new URL(req.url,'http://x');
       const parts=url.pathname.split('/').filter(Boolean);
       if(req.method==='GET' && parts.length===0){

@@ -3,6 +3,7 @@
 // 直接執行: node server.js (PORT 預設 8803; HOST/RENDER 存在時綁 0.0.0.0, 否則 127.0.0.1)
 'use strict';
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -252,7 +253,7 @@ function rateLimited(ip) {
   const now = Date.now();
   let e = rateMap.get(ip);
   if (!e || now - e.start > 60000) { e = { start: now, count: 0 }; rateMap.set(ip, e); }
-  return ++e.count > 900;
+  return ++e.count > 2400;
 }
 function sendJSON(res, status, obj) {
   const body = JSON.stringify(obj);
@@ -285,7 +286,7 @@ function createHandler() {
         return res.end(clientHTML);
       }
       if (parts[0] !== 'api') return sendJSON(res, 404, { error: '找不到頁面' });
-      if (rateLimited(req.socket.remoteAddress || '?')) return sendJSON(res, 429, { error: '請求太頻繁' });
+      if (rateLimited(clientIp(req) || '?')) return sendJSON(res, 429, { error: '請求太頻繁' });
       // POST /api/rooms
       if (req.method === 'POST' && parts.length === 2 && parts[1] === 'rooms') {
         const body = await readBody(req);

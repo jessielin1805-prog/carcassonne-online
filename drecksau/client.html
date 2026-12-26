@@ -512,9 +512,9 @@ function render(){
 function refresh(){
   if (!session) return Promise.resolve();
   return api('api/rooms/' + session.code + '/state?token=' + encodeURIComponent(session.token))
-    .then(function(s){ state = s; render(); })
+    .then(function(s){ window.__goneFails=0; state = s; render(); })
     .catch(function(e){
-      if (/驗證|找不到這個房間/.test(e.message)) { showErr('房間已不存在，請重新建立或加入'); clearSession(); }
+      if (/驗證|找不到這個房間/.test(e.message) && (window.__goneFails=(window.__goneFails||0)+1)>20) { showErr('房間已不存在，請重新建立或加入'); clearSession(); }
     });
 }
 function startPolling(){
@@ -568,6 +568,12 @@ $('btnLeave').onclick = function(){ clearSession(); };
 var saved = loadSession();
 if (saved && saved.code && saved.token) enterRoom(saved.code, saved.token);
 else render();
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ refresh(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>

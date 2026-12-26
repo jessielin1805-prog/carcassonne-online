@@ -240,7 +240,7 @@ async function api(path, body) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || '連線失敗，請稍後再試');
-  return data;
+  window.__goneFails=0; return data;
 }
 function saveSession() {
   localStorage.setItem('werewolf_room', roomCode);
@@ -256,7 +256,7 @@ async function poll() {
     state = s;
     render();
   } catch (e) {
-    if (/驗證|找不到/.test(e.message)) {
+    if (/驗證|找不到/.test(e.message) && (window.__goneFails=(window.__goneFails||0)+1)>20) {
       roomCode = ''; token = ''; saveSession(); state = null; render();
     }
   }
@@ -543,6 +543,12 @@ function renderLogs(s) {
     : '<p class="hint">遊戲開始後，你的秘密資訊會出現在這裡。</p>';
 }
 if (roomCode && token) poll(); else render();
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ poll(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>

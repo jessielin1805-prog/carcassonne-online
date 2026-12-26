@@ -273,7 +273,7 @@ async function api(path, body){
   } : undefined);
   const data = await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(data.error || '連線失敗');
-  return data;
+  window.__goneFails=0; return data;
 }
 function cardEl(c, opts){
   opts = opts || {};
@@ -402,7 +402,7 @@ async function refresh(){
 }
 function enterRoom(data){
   roomCode = data.roomCode; token = data.token;
-  try { sessionStorage.setItem('pickred', JSON.stringify({ roomCode, token })); } catch(e){}
+  try { localStorage.setItem('pickred', JSON.stringify({ roomCode, token })); } catch(e){}
   refresh();
   clearInterval(pollTimer); pollTimer = setInterval(refresh, 1500);
 }
@@ -422,10 +422,16 @@ $('btnDiscard').onclick = () => { if(selectedCardId) act('play', { cardId: selec
 $('btnNextRound').onclick = () => act('next-round');
 $('btnRematch').onclick = () => act('rematch');
 try {
-  const saved = JSON.parse(sessionStorage.getItem('pickred') || 'null');
+  const saved = JSON.parse(localStorage.getItem('pickred') || 'null');
   if(saved && saved.roomCode && saved.token){ roomCode = saved.roomCode; token = saved.token; refresh(); pollTimer = setInterval(refresh, 1500); }
 } catch(e){}
 render();
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ refresh(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>

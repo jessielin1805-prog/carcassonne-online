@@ -2,6 +2,7 @@
 // 啟動: node server.js (PORT 預設 8789; HOST 或 RENDER 存在時綁 0.0.0.0)
 'use strict';
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -627,7 +628,7 @@ function rateLimited(ip) {
   arr.push(now);
   rateMap.set(ip, arr);
   if (rateMap.size > 10000) rateMap.clear();
-  return arr.length > (Number(process.env.RATE_LIMIT) || 900);
+  return arr.length > (Number(process.env.RATE_LIMIT) || 2400);
 }
 function sendJson(res, status, obj) {
   const body = JSON.stringify(obj);
@@ -656,7 +657,7 @@ function authPlayer(room, token) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const ip = req.socket.remoteAddress || 'unknown';
+    const ip = clientIp(req) || 'unknown';
     if (rateLimited(ip)) return sendJson(res, 429, { error: '請求太頻繁，請稍後再試' });
     const url = new URL(req.url, 'http://localhost');
     const pathname = url.pathname;

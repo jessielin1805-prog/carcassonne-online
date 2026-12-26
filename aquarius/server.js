@@ -3,6 +3,7 @@
 // 面板以它佔據的邊段定義；相鄰牌在共享邊上段位對應（我的 E0 對鄰居 W0 等），
 // 兩側面板同元素即相連。牌內面板依版型有內部相鄰關係（四格 2x2 邊相鄰等）。
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -487,11 +488,11 @@ function createHandler() {
       res.end(body);
     };
     try {
-      const ip = req.socket.remoteAddress || '?';
+      const ip = clientIp(req) || '?';
       const now = Date.now();
       const h = (hits.get(ip) || []).filter(t => now - t < 60000);
       h.push(now); hits.set(ip, h);
-      if (h.length > 900) return send(429, { error: '太頻繁了' });
+      if (h.length > 2400) return send(429, { error: '太頻繁了' });
       const url = new URL(req.url, 'http://localhost');
       const seg = url.pathname.split('/').filter(Boolean);
       if (req.method === 'GET' && seg.length === 0) return send(200, clientHtml, 'text/html; charset=utf-8');

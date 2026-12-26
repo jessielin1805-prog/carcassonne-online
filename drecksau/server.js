@@ -3,6 +3,7 @@
 // HOST 環境變數或 RENDER 環境存在時綁定 0.0.0.0, 否則綁定 127.0.0.1
 'use strict';
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -426,7 +427,7 @@ function rateLimited(ip) {
   arr.push(now);
   rateMap.set(ip, arr);
   if (rateMap.size > 10000) rateMap.clear();
-  return arr.length > 900; // 輪詢型客戶端約 40 次/分鐘/人, 同 IP 多人遊玩需較高上限
+  return arr.length > 2400; // 輪詢型客戶端約 40 次/分鐘/人, 同 IP 多人遊玩需較高上限
 }
 function sendJson(res, status, obj) {
   const body = JSON.stringify(obj);
@@ -459,7 +460,7 @@ function authPlayer(room, token) {
 function createHandler() {
   return async (req, res) => {
     try {
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req) || 'unknown';
       if (rateLimited(ip)) return sendJson(res, 429, { error: '請求太頻繁，請稍後再試' });
       const url = new URL(req.url, 'http://localhost');
       const pathname = url.pathname;

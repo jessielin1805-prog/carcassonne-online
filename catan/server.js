@@ -3,6 +3,7 @@
    Exports createHandler() (req.url pre-stripped of mount prefix);
    direct run listens on PORT (default 8790). */
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -784,7 +785,7 @@ function rateOk(ip) {
   const now = Date.now();
   const arr = (rateMap.get(ip) || []).filter(t => now - t < 60000);
   arr.push(now); rateMap.set(ip, arr);
-  return arr.length <= 900;
+  return arr.length <= 2400;
 }
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -814,7 +815,7 @@ function createHandler() {
         return res.end(CLIENT_HTML);
       }
       if (parts[0] !== 'api') { res.writeHead(404); return res.end('not found'); }
-      if (!rateOk(req.socket.remoteAddress || 'x')) return send(res, 429, { error: '太頻繁了' });
+      if (!rateOk(clientIp(req) || 'x')) return send(res, 429, { error: '太頻繁了' });
       if (req.method === 'POST' && parts.length === 2 && parts[1] === 'rooms') {
         const body = await readBody(req);
         const nickname = String(body.nickname || '玩家').trim().slice(0, 12) || '玩家';

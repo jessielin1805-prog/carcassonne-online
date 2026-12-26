@@ -366,7 +366,7 @@ async function api(path, body) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || '連線失敗');
-  return data;
+  window.__goneFails=0; return data;
 }
 function gem(color, size) { return '<span class="gem ' + color + (size ? ' ' + size : '') + '"></span>'; }
 function me() { return state && state.players.find(p => p.id === myId); }
@@ -449,7 +449,7 @@ async function refresh() {
     state = await api('api/rooms/' + roomCode + '/state?token=' + encodeURIComponent(token));
     render();
   } catch (e) {
-    if (/驗證|找不到/.test(e.message)) {
+    if (/驗證|找不到/.test(e.message) && (window.__goneFails=(window.__goneFails||0)+1)>20) {
       localStorage.removeItem('splendor_room'); localStorage.removeItem('splendor_token');
       roomCode = ''; token = ''; state = null; render();
     }
@@ -648,6 +648,12 @@ function renderNobleChoice() {
 }
 
 if (roomCode && token) startPolling(); else render();
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ refresh(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>

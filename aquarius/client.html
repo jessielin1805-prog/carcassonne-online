@@ -168,9 +168,9 @@ async function api(path, body){
   const r = await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   const d = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error||'發生錯誤');
-  return d;
+  window.__goneFails=0; return d;
 }
-function saveSession(){ try{sessionStorage.setItem('aquarius_room',JSON.stringify(session));}catch(e){} }
+function saveSession(){ try{localStorage.setItem('aquarius_room',JSON.stringify(session));}catch(e){} }
 async function createRoom(){
   const d=await api('api/rooms',{nickname:$('nickname').value||'玩家'});
   session={code:d.roomCode,token:d.token,id:d.playerId}; saveSession(); poll();
@@ -364,6 +364,12 @@ $('createBtn').onclick=()=>createRoom().catch(e=>alert(e.message));
 $('joinBtn').onclick=()=>joinRoom().catch(e=>alert(e.message));
 $('aiBtn').onclick=()=>act('ai');
 $('startBtn').onclick=()=>{ fitted=false; act('start'); };
-try{ const s=sessionStorage.getItem('aquarius_room'); if(s){ session=JSON.parse(s); poll(); } }catch(e){}
+try{ const s=localStorage.getItem('aquarius_room'); if(s){ session=JSON.parse(s); poll(); } }catch(e){}
 setInterval(poll,1500);
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ poll(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script></body></html>

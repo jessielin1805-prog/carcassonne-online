@@ -5,6 +5,7 @@
      GET / or /index.html -> client.html
      API under /api/... relative to mount point. */
 const http = require('http');
+function clientIp(req){ const x=req.headers&&req.headers['x-forwarded-for']; if(x) return String(x).split(',')[0].trim(); return req.socket.remoteAddress||'unknown'; } // Render 代理後 remoteAddress 是代理 IP，全體玩家共用會誤觸限流；改用 XFF 真實 IP
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -420,7 +421,7 @@ function rateLimited(ip) {
   arr.push(now);
   rateMap.set(ip, arr);
   if (rateMap.size > 5000) rateMap.clear();
-  return arr.length > 900; // generous: polling every 1.5s = 40/min
+  return arr.length > 2400; // generous: polling every 1.5s = 40/min
 }
 setInterval(() => {
   const now = Date.now();
@@ -479,7 +480,7 @@ function createHandler() {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(CLIENT_HTML);
       }
-      const ip = req.socket.remoteAddress || 'unknown';
+      const ip = clientIp(req) || 'unknown';
       if (rateLimited(ip)) return sendJSON(res, 429, { error: '太頻繁了，請稍候' });
 
       const parts = pathname.split('/').filter(Boolean); // ['api','rooms',...]
@@ -508,6 +509,7 @@ function createHandler() {
       if (req.method === 'GET' && action === 'state') {
         const token = url.searchParams.get('token') || '';
         const me = room.players.find(p => p.token === token) || null;
+        room.updatedAt = Date.now(); // 輪詢也算活動，避免長局被閒置淘汰
         return sendJSON(res, 200, publicState(room, me));
       }
       if (req.method !== 'POST') return sendJSON(res, 405, { error: 'method not allowed' });

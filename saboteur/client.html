@@ -612,7 +612,7 @@ async function api(method, path, body) {
     body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ('請求失敗 ' + res.status));
-  return data;
+  window.__goneFails=0; return data;
 }
 function saveSession() { localStorage.setItem('sab_session', JSON.stringify(session)); }
 function clearSession() { session = null; localStorage.removeItem('sab_session'); }
@@ -623,7 +623,7 @@ async function refresh() {
     S = await api('GET', '/api/rooms/' + session.roomCode + '/state?token=' + session.token);
     $('connInfo').textContent = '房間 ' + session.roomCode;
   } catch (e) {
-    if (/身分驗證|找不到這個房間/.test(e.message)) { clearSession(); S = null; toast('已離開房間'); }
+    if (/身分驗證|找不到這個房間/.test(e.message) && (window.__goneFails=(window.__goneFails||0)+1)>20) { clearSession(); S = null; toast('已離開房間'); }
   }
   render();
 }
@@ -970,6 +970,12 @@ document.addEventListener('keydown', e => {
 });
 refresh();
 
+
+// 切回分頁/喚醒手機時立即重新同步，避免看似被退出
+window.__resumePoll=function(){ try{ refresh(); }catch(e){} };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
+window.addEventListener('focus',window.__resumePoll);
+window.addEventListener('online',window.__resumePoll);
 </script>
 </body>
 </html>
