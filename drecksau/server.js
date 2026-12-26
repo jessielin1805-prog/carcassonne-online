@@ -494,6 +494,14 @@ function createHandler() {
         const body = await readBody(req);
 
         if (action === 'join') {
+          // 暱稱回收: 同名真人玩家離線逾 30 秒時, 用原暱稱重新加入即可回到座位
+          const reclaimName = cleanNickname(body.nickname);
+          const reclaim = room.players.find(p => !p.isAI && p.name === reclaimName && (!p.lastSeen || Date.now() - p.lastSeen > 30000));
+          if (reclaim) {
+            reclaim.lastSeen = Date.now();
+            log(room, reclaim.name + ' 重新連線回到座位');
+            return sendJson(res, 200, { playerId: reclaim.id, token: reclaim.token, rejoined: true });
+          }
           if (room.phase !== 'lobby') return sendJson(res, 400, { error: '遊戲已經開始，無法加入' });
           if (room.players.length >= MAX_PLAYERS) return sendJson(res, 400, { error: '房間已滿（最多 4 人）' });
           const p = newPlayer(cleanNickname(body.nickname), false);

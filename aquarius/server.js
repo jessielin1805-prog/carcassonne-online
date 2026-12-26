@@ -471,7 +471,7 @@ function addPlayer(room, name, isAI) {
     id: crypto.randomBytes(4).toString('hex'),
     token: crypto.randomBytes(8).toString('hex'),
     name: String(name || '玩家').slice(0, 12), isAI: !!isAI,
-    hand: [], goal: null, score: 0, lastRoundPts: 0,
+    hand: [], goal: null, score: 0, lastRoundPts: 0, lastSeen: Date.now(),
   };
   room.players.push(p);
   return p;
@@ -512,6 +512,14 @@ function createHandler() {
       room.lastActive = Date.now();
       const me = room.players.find(p => p.token === (body.token || url.searchParams.get('token')));
       if (req.method === 'POST' && seg[3] === 'join') {
+        // 暱稱回收: 同名真人玩家離線逾 30 秒時, 用原暱稱重新加入即可回到座位
+        const reclaimName = String(body.nickname || '玩家').slice(0, 12);
+        const reclaim = room.players.find(p => !p.isAI && p.name === reclaimName && (!p.lastSeen || Date.now() - p.lastSeen > 30000));
+        if (reclaim) {
+          reclaim.lastSeen = Date.now();
+          log(room, reclaim.name + ' 重新連線回到座位');
+          return send(200, { roomCode: room.code, playerId: reclaim.id, token: reclaim.token, rejoined: true });
+        }
         if (room.phase !== 'lobby') throw new GameError('遊戲已經開始');
         if (room.players.length >= 5) throw new GameError('房間已滿（最多 5 人）');
         const p = addPlayer(room, body.nickname, false);
@@ -519,6 +527,7 @@ function createHandler() {
         return send(200, { roomCode: room.code, playerId: p.id, token: p.token });
       }
       if (!me) return send(403, { error: '身分驗證失敗' });
+      me.lastSeen = Date.now();
       if (req.method === 'GET' && seg[3] === 'state') return send(200, publicState(room, me));
       const hostOnly = () => { if (me.id !== room.hostId) throw new GameError('只有房主可以這樣做', 403); };
       const myTurn = () => {

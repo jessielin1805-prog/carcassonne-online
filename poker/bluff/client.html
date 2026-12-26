@@ -200,7 +200,7 @@ async function api(path, body){
     body:body?JSON.stringify(body):undefined});
   const d=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error||'發生錯誤');
-  window.__goneFails=0; return d;
+  window.__goneFails=0; window.__goneSince=0; return d;
 }
 function saveSession(){ localStorage.setItem('bluff_room',roomCode); localStorage.setItem('bluff_token',token); }
 
@@ -356,6 +356,69 @@ window.__resumePoll=function(){ try{ poll(); }catch(e){} };
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__resumePoll(); });
 window.addEventListener('focus',window.__resumePoll);
 window.addEventListener('online',window.__resumePoll);
+/* __reconnectBanner: 連線中斷/身分失效提示 + 時間制離房寬限 */
+(function () {
+  try {
+    if (window.__reconnectInstalled) return;
+    window.__reconnectInstalled = true;
+    window.__goneLong = function () {
+      var n = Date.now();
+      if (!window.__goneSince) window.__goneSince = n;
+      return n - window.__goneSince > 90000;
+    };
+    var seq = 0;
+    function banner(msg) {
+      try {
+        var b = document.getElementById('__reconnectBanner');
+        if (!b) {
+          b = document.createElement('div');
+          b.id = '__reconnectBanner';
+          b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b91c1c;color:#fff;text-align:center;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.4;';
+          (document.body || document.documentElement).appendChild(b);
+        }
+        if (msg) { b.textContent = msg; b.style.display = 'block'; }
+        else b.style.display = 'none';
+      } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    if (typeof origFetch !== 'function') return;
+    window.fetch = function (input, init) {
+      var url = '', method = 'GET', isState = false;
+      try {
+        url = typeof input === 'string' ? input : (input && input.url) || '';
+        method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        isState = method === 'GET' && url.indexOf('/state') !== -1;
+      } catch (e) {}
+      var mySeq = isState ? ++seq : 0;
+      var p;
+      try { p = origFetch.apply(this, arguments); }
+      catch (e) { if (isState && mySeq === seq) banner('連線中斷，自動重連中…請不要關閉頁面'); throw e; }
+      if (!isState) return p;
+      return p.then(function (res) {
+        try {
+          if (!res || res.status !== 200) {
+            if (mySeq === seq) banner('連線中斷，自動重連中…請不要關閉頁面');
+          } else if (res.clone) {
+            res.clone().json().then(function (d) {
+              try {
+                if (mySeq !== seq) return;
+                var fields = ['you', 'youId', 'myId', 'yourId'];
+                var present = (d && typeof d === 'object') ? fields.filter(function (f) { return f in d; }) : [];
+                var hasId = present.some(function (f) { return d[f] !== null && d[f] !== undefined; });
+                if (present.length && !hasId) banner('身分已失效：請用原本的暱稱重新加入同一房間代碼即可回到座位');
+                else banner(null);
+              } catch (e) {}
+            }).catch(function () { if (mySeq === seq) banner(null); });
+          } else if (mySeq === seq) banner(null);
+        } catch (e) {}
+        return res;
+      }, function (err) {
+        try { if (mySeq === seq) banner('連線中斷，自動重連中…請不要關閉頁面'); } catch (e) {}
+        throw err;
+      });
+    };
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>

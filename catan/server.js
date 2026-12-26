@@ -143,7 +143,7 @@ const rooms = new Map();
 function log(room, msg) { room.log.push(msg); if (room.log.length > 40) room.log.shift(); }
 function newPlayer(name, isAI) {
   return { id: crypto.randomBytes(4).toString('hex'), name, isAI, token: crypto.randomBytes(12).toString('hex'),
-    resources: emptyRes(), dev: [], knights: 0 };
+    resources: emptyRes(), dev: [], knights: 0, lastSeen: Date.now() };
 }
 function createRoom(nickname) {
   let code; do { code = Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join(''); } while (rooms.has(code));
@@ -830,12 +830,21 @@ function createHandler() {
         const token = url.searchParams.get('token');
         const viewer = room.players.find(p => p.token === token);
         if (!viewer) return send(res, 403, { error: '身分驗證失敗' });
+        viewer.lastSeen = Date.now();
         room.lastActive = Date.now();
         return send(res, 200, publicState(room, viewer));
       }
       if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
       const body = await readBody(req);
       if (action === 'join') {
+        // 暱稱回收: 同名真人玩家離線逾 30 秒時, 用原暱稱重新加入即可回到座位
+        const reclaimName = String(body.nickname || '玩家').trim().slice(0, 12) || '玩家';
+        const reclaim = room.players.find(p => !p.isAI && p.name === reclaimName && (!p.lastSeen || Date.now() - p.lastSeen > 30000));
+        if (reclaim) {
+          reclaim.lastSeen = Date.now();
+          log(room, reclaim.name + ' 重新連線回到座位');
+          return send(res, 200, { roomCode: room.code, playerId: reclaim.id, token: reclaim.token, rejoined: true });
+        }
         if (room.phase !== 'lobby') throw new GameError('遊戲已經開始');
         if (room.players.length >= 4) throw new GameError('房間已滿（最多 4 人）');
         const nickname = String(body.nickname || '玩家').trim().slice(0, 12) || '玩家';
@@ -846,6 +855,7 @@ function createHandler() {
       }
       const player = room.players.find(p => p.token === body.token);
       if (!player) return send(res, 403, { error: '身分驗證失敗' });
+      player.lastSeen = Date.now();
       room.lastActive = Date.now();
       if (action === 'ai') {
         if (player.id !== room.hostId) throw new GameError('只有房主可以加 AI');

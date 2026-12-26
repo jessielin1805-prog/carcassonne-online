@@ -48,7 +48,7 @@ function createRoom(nickname){
 }
 function addPlayer(room, nickname, isAI){
   const p = { id:crypto.randomUUID(), token:crypto.randomUUID(),
-    name:(nickname||'玩家').toString().slice(0,12) || '玩家', isAI:!!isAI, hand:[], score:0 };
+    name:(nickname||'玩家').toString().slice(0,12) || '玩家', isAI:!!isAI, hand:[], score:0, lastSeen:Date.now() };
   room.players.push(p); return p;
 }
 const AI_NAMES = ['AI 阿牛','AI 小謊','AI 老千','AI 吹吹','AI 面不改色'];
@@ -354,11 +354,20 @@ function createHandler(){
       const action=parts[3];
       if(req.method==='GET' && action==='state'){
         const me=room.players.find(p=>p.token===url.searchParams.get('token'));
+        if(me) me.lastSeen=Date.now();
         return send(res,200,publicState(room,me));
       }
       if(req.method!=='POST') return send(res,405,{error:'方法不支援'});
       const b=await readBody(req);
       if(action==='join'){
+        // 暱稱回收: 同名真人玩家離線逾 30 秒時, 用原暱稱重新加入即可回到座位
+        const reclaimName = (b.nickname || '玩家').toString().slice(0, 12) || '玩家';
+        const reclaim = room.players.find(p => !p.isAI && p.name === reclaimName && (!p.lastSeen || Date.now() - p.lastSeen > 30000));
+        if (reclaim) {
+          reclaim.lastSeen = Date.now();
+          log(room, reclaim.name + ' 重新連線回到座位');
+          return send(res, 200, { roomCode: room.code, playerId: reclaim.id, token: reclaim.token, rejoined: true });
+        }
         if(room.phase!=='lobby') throw new GameError('遊戲已經開始');
         if(room.players.length>=MAX_PLAYERS) throw new GameError('房間滿了（最多 6 人）');
         const p=addPlayer(room,b.nickname,false);
@@ -367,6 +376,7 @@ function createHandler(){
       }
       const me=room.players.find(p=>p.token===b.token);
       if(!me) return send(res,403,{error:'身分驗證失敗'});
+      me.lastSeen=Date.now();
       const hostOnly=()=>{ if(me.id!==room.hostId) throw new GameError('只有房主可以操作'); };
       switch(action){
         case 'ai': hostOnly();
